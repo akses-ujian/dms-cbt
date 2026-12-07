@@ -6591,29 +6591,59 @@
   })();
 </script>
 <!-- =====================================================================
-     MODUL TAMBAHAN NON-DESTRUKTIF: MENU MENGATUR SESI PESERTA (ADMIN ONLY)
+     MODUL TAMBAHAN NON-DESTRUKTIF: MENU ADMINISTRATOR "MENGATUR SESI PESERTA"
      ===================================================================== -->
 <style>
-  #adminSessionMenuItem.hidden {
+  #adminMenuSesiPeserta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #1e3a8a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+    transition: background 0.15s ease;
+  }
+  #adminMenuSesiPeserta:hover {
+    background: #1d4ed8;
+  }
+  #adminMenuSesiPeserta.hidden {
     display: none !important;
   }
-  #adminSessionModalBackdrop {
+
+  /* Floating fallback bar jika sidebar/navbar tidak terdeteksi otomatis */
+  #adminSesiFloatingDock {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 9400;
+  }
+  #adminSesiFloatingDock.hidden {
+    display: none !important;
+  }
+
+  #sesiManagerModalBackdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.6);
+    background: rgba(15, 23, 42, 0.62);
     z-index: 9950;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
   }
-  #adminSessionModalBackdrop.hidden {
-    display: none;
+  #sesiManagerModalBackdrop.hidden {
+    display: none !important;
   }
-  .asm-modal-card {
+  .sm-modal-card {
     width: 100%;
-    max-width: 980px;
-    max-height: 92vh;
+    max-width: 1020px;
+    max-height: 94vh;
     background: #ffffff;
     border-radius: 14px;
     box-shadow: 0 24px 55px rgba(15, 23, 42, 0.35);
@@ -6621,8 +6651,8 @@
     flex-direction: column;
     overflow: hidden;
   }
-  .asm-modal-header {
-    padding: 14px 18px;
+  .sm-modal-header {
+    padding: 14px 20px;
     background: #0f172a;
     color: #ffffff;
     display: flex;
@@ -6630,38 +6660,37 @@
     justify-content: space-between;
     gap: 12px;
   }
-  .asm-main-tabs {
+  .sm-main-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    padding: 12px 18px 0;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
+    gap: 6px;
+    padding: 10px 20px;
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
   }
-  .asm-tab-btn {
-    padding: 9px 14px;
-    border: 1px solid transparent;
-    border-bottom: none;
-    border-radius: 9px 9px 0 0;
-    background: #e2e8f0;
-    color: #334155;
+  .sm-main-tab {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
   }
-  .asm-tab-btn.active {
-    background: #ffffff;
-    color: #1d4ed8;
-    border-color: #cbd5e1;
+  .sm-main-tab.active {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #1d4ed8;
   }
-  .asm-modal-body {
-    padding: 16px 18px;
+  .sm-modal-body {
+    padding: 16px 20px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
-  .asm-toolbar {
+  .sm-toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -6671,7 +6700,7 @@
     padding: 12px;
     border-radius: 10px;
   }
-  .asm-field {
+  .sm-field {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -6679,8 +6708,8 @@
     font-weight: 600;
     color: #334155;
   }
-  .asm-field input,
-  .asm-field select {
+  .sm-field input,
+  .sm-field select {
     padding: 6px 10px;
     border: 1px solid #cbd5e1;
     border-radius: 7px;
@@ -6688,181 +6717,201 @@
     background: #ffffff;
     color: #0f172a;
   }
-  .asm-summary-grid {
+  .sm-summary-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 10px;
   }
-  .asm-summary-card {
+  .sm-summary-box {
+    border: 1px solid #dbeafe;
     background: #eff6ff;
-    border: 1px solid #bfdbfe;
     border-radius: 9px;
     padding: 8px 12px;
     font-size: 12px;
   }
-  .asm-summary-card strong {
+  .sm-summary-box strong {
     display: block;
     color: #1e3a8a;
     font-size: 13px;
   }
-  .asm-table-wrap {
+  .sm-table-wrap {
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     overflow: auto;
-    max-height: 340px;
+    max-height: 360px;
   }
-  .asm-table {
+  .sm-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
   }
-  .asm-table th,
-  .asm-table td {
+  .sm-table th,
+  .sm-table td {
     padding: 8px 10px;
     border-bottom: 1px solid #f1f5f9;
     text-align: left;
   }
-  .asm-table th {
+  .sm-table th {
     position: sticky;
     top: 0;
     background: #f1f5f9;
-    color: #1e293b;
+    color: #0f172a;
     font-weight: 700;
     z-index: 1;
   }
-  .asm-preview-box {
+  .sm-preview-box {
     border: 1px solid #cbd5e1;
     border-radius: 10px;
-    padding: 18px;
+    padding: 20px;
     background: #ffffff;
-    min-height: 320px;
     color: #0f172a;
   }
-  .asm-modal-footer {
-    padding: 12px 18px;
+  .sm-modal-footer {
+    padding: 12px 20px;
     background: #f8fafc;
     border-top: 1px solid #e2e8f0;
     display: flex;
-    justify-content: flex-end;
-    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
   }
 
-  /* Kop & Dokumen Cetak dengan Logo Sekolah */
-  .asm-kop-header {
+  /* Gaya Kop & Dokumen Cetak */
+  .sm-kop-wrapper {
     display: flex;
     align-items: center;
     gap: 14px;
-    border-bottom: 2.5px solid #0f172a;
+    border-bottom: 3px double #0f172a;
     padding-bottom: 10px;
     margin-bottom: 14px;
   }
-  .asm-kop-logo {
-    width: 66px;
-    height: 66px;
+  .sm-kop-logo {
+    width: 64px;
+    height: 64px;
     object-fit: contain;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 3px;
-    background: #fff;
     flex-shrink: 0;
   }
-  .asm-kop-logo-placeholder {
-    width: 66px;
-    height: 66px;
-    border: 1.5px dashed #64748b;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    color: #475569;
-    text-align: center;
-    flex-shrink: 0;
-  }
-  .asm-kop-text {
+  .sm-kop-text {
     flex: 1;
     text-align: center;
   }
-  .asm-kop-text h3 {
-    margin: 0;
-    font-size: 15.5px;
-    text-transform: uppercase;
-    color: #0f172a;
-  }
-  .asm-kop-text p {
-    margin: 2px 0 0;
+  .sm-kop-text .instansi {
     font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .sm-kop-text .sekolah {
+    font-size: 16px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin: 2px 0;
+  }
+  .sm-kop-text .alamat {
+    font-size: 11px;
     color: #334155;
   }
-  .asm-kartu-grid {
+  .sm-doc-title {
+    text-align: center;
+    margin: 10px 0 14px;
+  }
+  .sm-doc-title h4 {
+    margin: 0;
+    font-size: 14.5px;
+    text-transform: uppercase;
+    text-decoration: underline;
+  }
+  .sm-doc-title p {
+    margin: 4px 0 0;
+    font-size: 12px;
+  }
+
+  /* Kartu Peserta Grid */
+  .sm-kartu-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
   }
-  .asm-kartu-card {
-    border: 1.5px solid #1e293b;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 11.8px;
-    background: #fff;
+  .sm-kartu-box {
+    border: 1.5px solid #0f172a;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 11.5px;
+    background: #ffffff;
     break-inside: avoid;
   }
-  .asm-kartu-top {
+  .sm-kartu-kop {
     display: flex;
     align-items: center;
     gap: 8px;
-    border-bottom: 1px solid #cbd5e1;
+    border-bottom: 1.5px solid #0f172a;
     padding-bottom: 6px;
     margin-bottom: 7px;
   }
-  .asm-kartu-logo {
-    width: 36px;
-    height: 36px;
+  .sm-kartu-kop img {
+    width: 34px;
+    height: 34px;
     object-fit: contain;
   }
-  .asm-kartu-row {
+  .sm-kartu-kop-title {
+    flex: 1;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .sm-kartu-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  .sm-kartu-table td {
+    padding: 2.5px 3px;
+    vertical-align: top;
+  }
+  .sm-kartu-login-box {
+    margin-top: 6px;
+    padding: 5px 8px;
+    background: #f8fafc;
+    border: 1px dashed #475569;
+    border-radius: 4px;
     display: flex;
-    margin-bottom: 3px;
+    justify-content: space-between;
+    font-size: 11.5px;
   }
-  .asm-kartu-label {
-    width: 105px;
-    color: #475569;
-    font-weight: 600;
-  }
-  .asm-doc-table {
+
+  .sm-doc-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
     margin-top: 8px;
   }
-  .asm-doc-table th,
-  .asm-doc-table td {
-    border: 1px solid #334155;
+  .sm-doc-table th,
+  .sm-doc-table td {
+    border: 1px solid #0f172a;
     padding: 6px 8px;
     text-align: left;
   }
-  .asm-doc-table th {
+  .sm-doc-table th {
     background: #f1f5f9;
   }
-  .asm-ba-table {
+  .sm-ba-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
     margin-bottom: 14px;
   }
-  .asm-ba-table td {
+  .sm-ba-table td {
     padding: 5px 6px;
     vertical-align: top;
   }
-  .asm-ttd-grid {
+  .sm-ttd-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 24px;
-    margin-top: 24px;
-    font-size: 12.5px;
+    margin-top: 26px;
+    font-size: 12px;
     text-align: center;
   }
-  .asm-ttd-space {
+  .sm-ttd-space {
     height: 60px;
   }
 
@@ -6870,754 +6919,744 @@
     body * {
       visibility: hidden !important;
     }
-    #asmPrintArea,
-    #asmPrintArea * {
+    #smPrintArea,
+    #smPrintArea * {
       visibility: visible !important;
     }
-    #asmPrintArea {
+    #smPrintArea {
       position: fixed !important;
       left: 0 !important;
       top: 0 !important;
       width: 100% !important;
-      padding: 12px !important;
+      padding: 10px !important;
+      border: none !important;
       background: #ffffff !important;
       z-index: 99999 !important;
     }
-    .asm-no-print {
+    .no-print {
       display: none !important;
     }
   }
 </style>
 
-<!-- Menu Sidebar / Navigasi khusus Administrator -->
-<button type="button" id="adminSessionMenuItem" class="nav-item hidden" onclick="openAdminSessionManagerModal('atur')">
-  <i class="fa-solid fa-users-gear"></i>
-  <span>Mengatur Sesi Peserta</span>
-</button>
+<!-- Dock Tombol Menu Khusus Administrator CBT -->
+<div id="adminSesiFloatingDock" class="hidden no-print">
+  <button type="button" id="adminMenuSesiPeserta" onclick="openAdminSesiManagerModal()">
+    <i class="fa-solid fa-users-gear"></i> Mengatur Sesi Peserta
+  </button>
+</div>
 
-<div id="adminSessionModalBackdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="asmModalTitle">
-  <div class="asm-modal-card">
-    <div class="asm-modal-header asm-no-print">
+<!-- Modal Utama Mengatur Sesi Peserta -->
+<div id="sesiManagerModalBackdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="smModalTitle">
+  <div class="sm-modal-card">
+    <div class="sm-modal-header no-print">
       <div>
-        <div id="asmModalTitle" style="font-size:15px; font-weight:700;">
-          <i class="fa-solid fa-users-gear"></i> Mengatur Sesi Peserta (Administrator)
+        <div id="smModalTitle" style="font-size:15.5px; font-weight:700;">
+          <i class="fa-solid fa-users-gear"></i> Mengatur Sesi Peserta (Administrator CBT)
         </div>
-        <div id="asmModalSubtitle" style="font-size:12px; color:#cbd5e1; margin-top:2px;">
-          Pembagian sesi & cetak Kartu Peserta, Daftar Hadir, serta Berita Acara
+        <div id="smModalSubtitle" style="font-size:12px; color:#cbd5e1; margin-top:2px;">
+          Pembagian Sesi & Cetak Dokumen Ujian Berkop Logo Sekolah
         </div>
       </div>
-      <button type="button" onclick="closeAdminSessionManagerModal()" style="background:transparent; border:none; color:#fff; font-size:18px; cursor:pointer;">
+      <button type="button" onclick="closeAdminSesiManagerModal()" style="background:transparent; border:none; color:#fff; font-size:18px; cursor:pointer;">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
-    <div class="asm-main-tabs asm-no-print">
-      <button type="button" id="asmTabAtur" class="asm-tab-btn active" onclick="switchAsmTab('atur')">
-        1. Atur Pembagian Sesi
+    <div class="sm-main-tabs no-print">
+      <button type="button" id="smTabDivide" class="sm-main-tab active" onclick="switchSesiManagerTab('divide')">
+        <i class="fa-solid fa-layer-group"></i> 1. Pembagian Peserta Per Sesi
       </button>
-      <button type="button" id="asmTabKartu" class="asm-tab-btn" onclick="switchAsmTab('kartu')">
-        2. Cetak Kartu Peserta
+      <button type="button" id="smTabKartu" class="sm-main-tab" onclick="switchSesiManagerTab('kartu')">
+        <i class="fa-solid fa-id-card"></i> 2. Cetak Kartu Peserta
       </button>
-      <button type="button" id="asmTabHadir" class="asm-tab-btn" onclick="switchAsmTab('hadir')">
-        3. Cetak Daftar Hadir
+      <button type="button" id="smTabHadir" class="sm-main-tab" onclick="switchSesiManagerTab('hadir')">
+        <i class="fa-solid fa-clipboard-list"></i> 3. Cetak Daftar Hadir
       </button>
-      <button type="button" id="asmTabBerita" class="asm-tab-btn" onclick="switchAsmTab('berita')">
-        4. Cetak Berita Acara
+      <button type="button" id="smTabBerita" class="sm-main-tab" onclick="switchSesiManagerTab('berita')">
+        <i class="fa-solid fa-file-signature"></i> 4. Cetak Berita Acara
       </button>
     </div>
 
-    <div class="asm-modal-body">
-      <!-- Baris Kontrol Umum & Logo Sekolah -->
-      <div class="asm-toolbar asm-no-print">
-        <div class="asm-field">
-          <label for="asmExamSelect">Jadwal Ujian</label>
-          <select id="asmExamSelect" onchange="onAsmExamOrSessionChange()"></select>
+    <div class="sm-modal-body">
+      <!-- Filter Global & Identitas Kop Sekolah -->
+      <div class="sm-toolbar no-print">
+        <div class="sm-field" style="min-width:210px;">
+          <label for="smExamSelect">Pilih Jadwal Ujian</label>
+          <select id="smExamSelect" onchange="onSesiManagerExamChange()"></select>
         </div>
-        <div class="asm-field">
-          <label for="asmSessionSelect">Sesi Aktif</label>
-          <select id="asmSessionSelect" onchange="onAsmSessionSelectChange()">
-            <option value="1">Sesi 1</option>
-          </select>
+        <div class="sm-field">
+          <label for="smLogoUpload">Logo Sekolah (Kop)</label>
+          <input type="file" id="smLogoUpload" accept="image/*" onchange="handleSchoolLogoUpload(event)" style="width:195px; padding:4px;">
         </div>
-        <div class="asm-field">
-          <label for="asmSchoolNameInput">Nama Sekolah (Kop)</label>
-          <input type="text" id="asmSchoolNameInput" placeholder="Nama Sekolah / Instansi" oninput="saveAsmSchoolMeta(); renderAsmCurrentView();" style="width:185px;">
+        <div class="sm-field" style="flex:1; min-width:180px;">
+          <label for="smSchoolNameInput">Nama Sekolah</label>
+          <input type="text" id="smSchoolNameInput" placeholder="Nama Sekolah..." oninput="saveKopSettingsAndRender()">
         </div>
-        <div class="asm-field">
-          <label for="asmSchoolLogoFile">Logo Sekolah (Kop)</label>
-          <input type="file" id="asmSchoolLogoFile" accept="image/*" onchange="handleAsmLogoUpload(event)" style="width:175px; padding:4px;">
+        <div class="sm-field" style="flex:1; min-width:190px;">
+          <label for="smSchoolAddressInput">Sub-Kop / Alamat Sekolah</label>
+          <input type="text" id="smSchoolAddressInput" placeholder="Alamat / Panitia Ujian CBT..." oninput="saveKopSettingsAndRender()">
         </div>
       </div>
 
-      <!-- TAB 1: ATUR PEMBAGIAN SESI -->
-      <div id="asmViewAtur" class="asm-no-print">
-        <div class="asm-toolbar" style="margin-bottom:12px;">
-          <div class="asm-field">
-            <label for="asmTotalSessionsInput">Jumlah Sesi</label>
-            <input type="number" id="asmTotalSessionsInput" min="1" max="25" value="2" style="width:74px;">
+      <!-- PANEL 1: PEMBAGIAN PESERTA PER SESI -->
+      <div id="smPanelDivide">
+        <div class="sm-toolbar" style="margin-bottom:12px;">
+          <div class="sm-field">
+            <label for="smSesiCountInput">Jumlah Sesi</label>
+            <input type="number" id="smSesiCountInput" min="1" max="20" value="2" style="width:74px;">
           </div>
-          <div class="asm-field">
-            <label for="asmQuotaInput">Kuota / Sesi (0 = Rata)</label>
-            <input type="number" id="asmQuotaInput" min="0" max="500" value="0" style="width:125px;">
+          <div class="sm-field">
+            <label for="smSesiCapInput">Kuota / Sesi (0 = Rata)</label>
+            <input type="number" id="smSesiCapInput" min="0" max="500" value="0" style="width:125px;">
           </div>
-          <div class="asm-field">
-            <label for="asmClassFilter">Filter Kelas</label>
-            <select id="asmClassFilter" onchange="renderAsmAssignmentTable()">
+          <div class="sm-field">
+            <label for="smClassFilterSelect">Filter Kelas</label>
+            <select id="smClassFilterSelect" onchange="renderDivideStudentTable()">
               <option value="">Semua Kelas</option>
             </select>
           </div>
-          <div class="asm-field" style="flex:1; min-width:150px;">
-            <label for="asmSearchInput">Cari Siswa</label>
-            <input type="text" id="asmSearchInput" placeholder="NISN / Username / Nama..." oninput="renderAsmAssignmentTable()">
+          <div class="sm-field" style="flex:1; min-width:150px;">
+            <label for="smSearchStudentInput">Cari NISN / Nama</label>
+            <input type="text" id="smSearchStudentInput" placeholder="Cari peserta..." oninput="renderDivideStudentTable()">
           </div>
-          <div class="asm-field">
-            <label for="asmSessionRule">Validasi Login Sesi</label>
-            <select id="asmSessionRule">
-              <option value="warn">Info Sesi Saja</option>
-              <option value="strict">Wajib Sesuai Sesi</option>
+          <div class="sm-field">
+            <label for="smStrictRuleSelect">Aturan Login Sesi</label>
+            <select id="smStrictRuleSelect">
+              <option value="warn">Peringatan saja</option>
+              <option value="strict">Wajib sesuai sesi</option>
             </select>
           </div>
-          <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:12px;" onclick="autoDistributeAsmSessions()">
+          <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:12px;" onclick="autoDistributeStudentsToSessions()">
             <i class="fa-solid fa-wand-magic-sparkles"></i> Bagi Otomatis
-          </button>
-          <button type="button" class="btn" style="background:#0f766e; color:#fff; padding:7px 12px; font-size:12px;" onclick="saveAsmSessionAssignments()">
-            <i class="fa-solid fa-floppy-disk"></i> Simpan Sesi
           </button>
         </div>
 
-        <div id="asmSummaryGrid" class="asm-summary-grid" style="margin-bottom:12px;"></div>
+        <div id="smSessionSummaryGrid" class="sm-summary-grid" style="margin-bottom:12px;"></div>
 
-        <div class="asm-table-wrap">
-          <table class="asm-table">
+        <div class="sm-table-wrap">
+          <table class="sm-table">
             <thead>
               <tr>
                 <th style="width:42px;">No</th>
                 <th>NISN / ID</th>
-                <th>Username Login</th>
-                <th>Nama Siswa</th>
+                <th>Nama Peserta</th>
                 <th>Kelas</th>
-                <th style="width:170px;">Pembagian Sesi</th>
+                <th>Username Login</th>
+                <th style="width:170px;">Sesi Ujian</th>
               </tr>
             </thead>
-            <tbody id="asmAssignmentTableBody"></tbody>
+            <tbody id="smDivideTableBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- TAB 2, 3, 4: PREVIEW & CETAK DOKUMEN PERSESI -->
-      <div id="asmViewPrint" class="hidden">
-        <div class="asm-toolbar asm-no-print" style="margin-bottom:12px;">
-          <div class="asm-field">
-            <label for="asmRuangInput">Ruang Ujian</label>
-            <input type="text" id="asmRuangInput" value="Lab Komputer 01" oninput="renderAsmPrintDocument()" style="width:165px;">
+      <!-- PANEL 2, 3, 4: DOKUMEN CETAK PERSESI -->
+      <div id="smPanelDocument" class="hidden">
+        <div class="sm-toolbar no-print" style="margin-bottom:12px;">
+          <div class="sm-field">
+            <label for="smDocSesiSelect">Pilih Sesi Cetak</label>
+            <select id="smDocSesiSelect" onchange="renderActiveSesiDocument()">
+              <option value="1">Sesi 1</option>
+            </select>
           </div>
-          <div class="asm-field">
-            <label for="asmWaktuSesiInput">Waktu Sesi</label>
-            <input type="text" id="asmWaktuSesiInput" placeholder="07.30 - 09.30 WIB" oninput="renderAsmPrintDocument()" style="width:155px;">
+          <div class="sm-field">
+            <label for="smDocRuangInput">Ruang Ujian</label>
+            <input type="text" id="smDocRuangInput" value="Lab Komputer 01" oninput="renderActiveSesiDocument()" style="width:165px;">
           </div>
-          <div class="asm-field">
-            <label for="asmPengawasInput">Nama Pengawas</label>
-            <input type="text" id="asmPengawasInput" placeholder="Nama pengawas..." oninput="renderAsmPrintDocument()" style="width:175px;">
+          <div class="sm-field">
+            <label for="smDocWaktuInput">Waktu / Jam Sesi</label>
+            <input type="text" id="smDocWaktuInput" value="07.30 - 09.30 WIB" oninput="renderActiveSesiDocument()" style="width:165px;">
           </div>
-          <div class="asm-field">
-            <label for="asmProktorInput">Nama Proktor</label>
-            <input type="text" id="asmProktorInput" placeholder="Nama proktor..." oninput="renderAsmPrintDocument()" style="width:175px;">
+          <div class="sm-field" style="flex:1; min-width:170px;">
+            <label for="smDocPengawasInput">Nama Pengawas</label>
+            <input type="text" id="smDocPengawasInput" placeholder="Nama pengawas ruang..." oninput="renderActiveSesiDocument()">
           </div>
         </div>
 
-        <div id="asmPrintArea" class="asm-preview-box">
-          <div id="asmPrintContent"></div>
+        <div id="smPrintArea" class="sm-preview-box">
+          <div id="smDocumentOutput"></div>
         </div>
       </div>
     </div>
 
-    <div class="asm-modal-footer asm-no-print">
-      <button type="button" id="asmPrintBtn" class="btn btn-primary hidden" style="padding:7px 14px; font-size:12.5px;" onclick="triggerAsmPrint()">
-        <i class="fa-solid fa-print"></i> Cetak Dokumen Sesi Ini
-      </button>
-      <button type="button" class="btn" style="background:#e2e8f0; color:#1e293b; padding:7px 14px; font-size:12.5px;" onclick="closeAdminSessionManagerModal()">
-        Tutup
-      </button>
+    <div class="sm-modal-footer no-print">
+      <div style="font-size:11.5px; color:#64748b;">
+        * Data peserta & akun login diambil otomatis dari master data siswa CBT.
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn" style="background:#e2e8f0; color:#1e293b; padding:7px 14px; font-size:12.5px;" onclick="closeAdminSesiManagerModal()">
+          Tutup
+        </button>
+        <button type="button" id="smBtnSaveDivide" class="btn btn-primary" style="padding:7px 14px; font-size:12.5px;" onclick="saveSesiDivisionConfig()">
+          <i class="fa-solid fa-floppy-disk"></i> Simpan Pembagian Sesi
+        </button>
+        <button type="button" id="smBtnPrintDoc" class="btn btn-primary hidden" style="padding:7px 14px; font-size:12.5px;" onclick="triggerPrintSesiDocument()">
+          <i class="fa-solid fa-print"></i> Cetak Dokumen
+        </button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  (function initAdminSessionManagerAddon() {
-    const SESSION_STORAGE_KEY = 'DAP_CBT_EXAM_SESSIONS_V1';
-    const SCHOOL_META_KEY = 'DAP_CBT_SCHOOL_KOP_META_V1';
+  (function initAdminSesiManagerAddon() {
+    const SESSION_STORE_KEY = 'DAP_CBT_EXAM_SESSIONS_V1';
+    const KOP_STORE_KEY = 'DAP_CBT_SCHOOL_KOP_V1';
 
-    const asmState = {
-      activeTab: 'atur', // 'atur' | 'kartu' | 'hadir' | 'berita'
+    // Default SVG Logo Sekolah jika admin belum mengunggah file logo khusus
+    const DEFAULT_SCHOOL_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+      '<polygon points="50,5 92,25 92,65 50,95 8,65 8,25" fill="#1e3a8a" stroke="#f59e0b" stroke-width="4"/>' +
+      '<circle cx="50" cy="46" r="18" fill="#ffffff"/>' +
+      '<path d="M32,72 Q50,58 68,72" stroke="#f59e0b" stroke-width="5" fill="none"/>' +
+      '<text x="50" y="51" font-size="13" font-family="Arial,sans-serif" font-weight="bold" fill="#1e3a8a" text-anchor="middle">CBT</text>' +
+      '</svg>'
+    );
+
+    const smState = {
+      activeTab: 'divide', // 'divide' | 'kartu' | 'hadir' | 'berita'
       examId: '',
-      sessionNum: 1,
       draftAssignments: {},
-      draftRule: 'warn'
+      draftStrictMode: 'warn'
     };
 
-    function esc(str) {
-      return String(str || '')
+    function esc(v) {
+      return String(v || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    function isAdministratorUser() {
-      const u = (typeof STATE !== 'undefined' && STATE.user) ? STATE.user : null;
-      if (!u) return false;
-      const roleStr = String(u.Role || u.role || u.UserRole || u.Level || '').trim().toLowerCase();
-      return roleStr === 'administrator' || roleStr === 'admin';
+    // Deteksi apakah user yang sedang login adalah Administrator CBT
+    function isCurrentUserCbtAdmin() {
+      if (typeof STATE === 'undefined' || !STATE.user) return false;
+      const u = STATE.user;
+      const role = String(u.Role || u.UserRole || u.Level || u.Type || '').trim().toLowerCase();
+      const uname = String(u.Username || u.UserID || '').trim().toLowerCase();
+      // Hanya tampil jika role admin / administrator (bukan siswa & bukan guru biasa jika dibedakan)
+      if (role === 'admin' || role === 'administrator' || role === 'admin cbt' || role === 'administrator cbt') {
+        return true;
+      }
+      if (!role && uname === 'admin') {
+        return true;
+      }
+      return false;
     }
 
     function syncAdminMenuVisibility() {
-      const menuBtn = document.getElementById('adminSessionMenuItem');
-      if (!menuBtn) return;
+      const isAdmin = isCurrentUserCbtAdmin();
+      const dock = document.getElementById('adminSesiFloatingDock');
+      const inlineBtn = document.getElementById('adminMenuSesiPeserta');
 
-      // Tempatkan menu di sidebar jika elemen sidebar tersedia
-      const sidebar = document.querySelector('.sidebar nav, .sidebar .nav-list, aside nav, #sidebar');
-      if (sidebar && menuBtn.parentElement !== sidebar) {
-        sidebar.appendChild(menuBtn);
-      }
+      // Cek apakah user sedang berada di dashboard (bukan halaman login)
+      const loginView = document.getElementById('loginView');
+      const isLoggedIn = loginView ? loginView.classList.contains('hidden') : Boolean(typeof STATE !== 'undefined' && STATE.user);
 
-      if (isAdministratorUser()) {
-        menuBtn.classList.remove('hidden');
+      const shouldShow = isAdmin && isLoggedIn;
+
+      // Coba sisipkan juga ke sidebar / nav admin jika ada
+      if (shouldShow && inlineBtn) {
+        const navTarget = document.querySelector('#adminNav, .sidebar-nav, .admin-menu, #sidebarMenu, nav');
+        if (navTarget && inlineBtn.parentElement !== navTarget) {
+          inlineBtn.style.width = '100%';
+          inlineBtn.style.justifyContent = 'flex-start';
+          inlineBtn.style.marginTop = '6px';
+          navTarget.appendChild(inlineBtn);
+          if (dock) dock.classList.add('hidden');
+        } else if (dock && inlineBtn.parentElement === dock) {
+          dock.classList.remove('hidden');
+        }
+        inlineBtn.classList.remove('hidden');
       } else {
-        menuBtn.classList.add('hidden');
-        closeAdminSessionManagerModal();
+        if (inlineBtn) inlineBtn.classList.add('hidden');
+        if (dock) dock.classList.add('hidden');
       }
     }
 
-    function getExams() {
+    function getAllExams() {
       return (typeof STATE !== 'undefined' && STATE.master && Array.isArray(STATE.master.exams))
         ? STATE.master.exams
         : [];
     }
 
-    function getStudents() {
+    function getAllStudents() {
       return (typeof STATE !== 'undefined' && STATE.master && Array.isArray(STATE.master.students))
         ? STATE.master.students
         : [];
     }
 
-    function getStudentKey(st) {
+    function getStudentUniqueKey(st) {
       return String(st.StudentID || st.NISN || st.UserID || st.Username || st.FullName || '').trim();
     }
 
     function getStudentLoginUsername(st) {
-      return String(st.Username || st.NISN || st.StudentID || st.UserID || '').trim();
+      return String(st.Username || st.NISN || st.StudentID || st.UserID || '-').trim();
     }
 
     function getStudentLoginPassword(st) {
-      return String(st.Password || st.Pass || st.PIN || st.BirthDate || 'Sesuai Akun Siswa').trim();
+      return String(st.Password || st.Pass || st.PIN || st.Token || 'Sesuai Akun Siswa').trim();
     }
 
     function loadSessionStore() {
       try {
-        return JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || '{}') || {};
+        return JSON.parse(localStorage.getItem(SESSION_STORE_KEY) || '{}') || {};
       } catch (e) {
         return {};
       }
     }
 
-    function saveSessionStore(data) {
+    function saveSessionStore(obj) {
       try {
-        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(data || {}));
+        localStorage.setItem(SESSION_STORE_KEY, JSON.stringify(obj || {}));
       } catch (e) {}
     }
 
-    function getSchoolMeta() {
-      let saved = {};
-      try {
-        saved = JSON.parse(localStorage.getItem(SCHOOL_META_KEY) || '{}') || {};
-      } catch (e) {}
-
-      const cfgObj = (typeof STATE !== 'undefined' && STATE.master && STATE.master.config) ? STATE.master.config : {};
-      const schoolName = saved.schoolName || cfgObj.SchoolName || cfgObj.InstitutionName || 'SEKOLAH / INSTANSI PENYELENGGARA';
-      const logoUrl = saved.logoDataUrl || cfgObj.SchoolLogo || cfgObj.LogoUrl || '';
-      return { schoolName, logoUrl };
-    }
-
-    window.saveAsmSchoolMeta = function () {
-      const nameInput = document.getElementById('asmSchoolNameInput');
-      const current = getSchoolMeta();
-      const payload = {
-        schoolName: nameInput ? nameInput.value : current.schoolName,
-        logoDataUrl: current.logoUrl || ''
+    function loadKopSettings() {
+      const existingLogoEl = document.querySelector('#loginView img, .brand-logo img, header img');
+      const fallbackSchoolName = (typeof STATE !== 'undefined' && STATE.settings && STATE.settings.SchoolName)
+        ? STATE.settings.SchoolName
+        : 'PANITIA PELAKSANA UJIAN CBT SEKOLAH';
+      const defaultData = {
+        logoDataUrl: (existingLogoEl && existingLogoEl.src) ? existingLogoEl.src : DEFAULT_SCHOOL_LOGO_SVG,
+        schoolName: fallbackSchoolName,
+        schoolAddress: 'Sistem Ujian Berbasis Komputer (Computer Based Test)'
       };
       try {
-        localStorage.setItem(SCHOOL_META_KEY, JSON.stringify(payload));
+        const saved = JSON.parse(localStorage.getItem(KOP_STORE_KEY) || 'null');
+        return saved ? Object.assign(defaultData, saved) : defaultData;
+      } catch (e) {
+        return defaultData;
+      }
+    }
+
+    window.saveKopSettingsAndRender = function () {
+      const current = loadKopSettings();
+      const nameEl = document.getElementById('smSchoolNameInput');
+      const addrEl = document.getElementById('smSchoolAddressInput');
+      if (nameEl) current.schoolName = nameEl.value;
+      if (addrEl) current.schoolAddress = addrEl.value;
+      try {
+        localStorage.setItem(KOP_STORE_KEY, JSON.stringify(current));
       } catch (e) {}
+      if (smState.activeTab !== 'divide') {
+        renderActiveSesiDocument();
+      }
     };
 
-    window.handleAsmLogoUpload = function (event) {
-      const file = event && event.target && event.target.files && event.target.files[0];
+    window.handleSchoolLogoUpload = function (ev) {
+      const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (e) {
-        const meta = getSchoolMeta();
-        meta.logoDataUrl = e.target.result;
+        const current = loadKopSettings();
+        current.logoDataUrl = e.target.result;
         try {
-          localStorage.setItem(SCHOOL_META_KEY, JSON.stringify(meta));
+          localStorage.setItem(KOP_STORE_KEY, JSON.stringify(current));
         } catch (err) {}
-        renderAsmCurrentView();
-        if (typeof showToast === 'function') showToast('Logo sekolah untuk kop berhasil diperbarui.', 'success');
+        if (typeof showToast === 'function') {
+          showToast('Logo sekolah untuk kop dokumen berhasil diperbarui.', 'success');
+        }
+        if (smState.activeTab !== 'divide') {
+          renderActiveSesiDocument();
+        }
       };
       reader.readAsDataURL(file);
     };
 
-    function buildKopWithLogoHtml(titleText, examObj, sesiNum) {
-      const meta = getSchoolMeta();
-      const ruang = (document.getElementById('asmRuangInput') || {}).value || '-';
-      const waktu = (document.getElementById('asmWaktuSesiInput') || {}).value || '-';
-      const examTitle = examObj ? (examObj.ExamTitle || examObj.Title || examObj.ExamID) : (asmState.examId || 'Ujian CBT');
-
-      const logoHtml = meta.logoUrl
-        ? `<img src="${esc(meta.logoUrl)}" alt="Logo Sekolah" class="asm-kop-logo">`
-        : `<div class="asm-kop-logo-placeholder">LOGO<br>SEKOLAH</div>`;
-
-      return `
-        <div class="asm-kop-header">
-          ${logoHtml}
-          <div class="asm-kop-text">
-            <div style="font-size:12.5px; font-weight:700; letter-spacing:0.4px;">${esc(meta.schoolName)}</div>
-            <h3>${esc(titleText)}</h3>
-            <p><strong>Ujian:</strong> ${esc(examTitle)} &nbsp;|&nbsp; <strong>Sesi:</strong> Sesi ${esc(sesiNum)}</p>
-            <p><strong>Ruang:</strong> ${esc(ruang)} &nbsp;|&nbsp; <strong>Waktu:</strong> ${esc(waktu)}</p>
-          </div>
-        </div>
-      `;
-    }
-
-    function getSessionsForExam(examId) {
-      const store = loadSessionStore();
-      const cfg = store[String(examId || '')] || { assignments: {} };
-      const nums = Object.values(cfg.assignments || {})
-        .map(n => parseInt(n, 10))
-        .filter(n => !isNaN(n) && n > 0);
-      const unique = Array.from(new Set(nums)).sort((a, b) => a - b);
-      return unique.length ? unique : [1, 2];
-    }
-
-    function getParticipantsBySession(examId, sessionNum) {
-      const store = loadSessionStore();
-      const cfg = store[String(examId || '')] || { assignments: {} };
-      const assignments = cfg.assignments || {};
-      const students = getStudents();
-      const target = parseInt(sessionNum, 10);
-
-      const matched = students.filter(st => parseInt(assignments[getStudentKey(st)], 10) === target);
-      if (!matched.length && Object.keys(assignments).length === 0 && target === 1) {
-        return students;
+    window.openAdminSesiManagerModal = function (presetExamId = '', presetTab = 'divide') {
+      if (!isCurrentUserCbtAdmin()) {
+        if (typeof showToast === 'function') {
+          showToast('Menu ini hanya dapat diakses oleh Administrator CBT.', 'error');
+        }
+        return;
       }
-      return matched;
+
+      const kop = loadKopSettings();
+      document.getElementById('smSchoolNameInput').value = kop.schoolName || '';
+      document.getElementById('smSchoolAddressInput').value = kop.schoolAddress || '';
+
+      const exams = getAllExams();
+      const examSel = document.getElementById('smExamSelect');
+      examSel.innerHTML = exams.length
+        ? exams.map(ex => `<option value="${esc(ex.ExamID)}">${esc(ex.ExamTitle || ex.Title || ex.ExamID)} (${esc(ex.ExamID)})</option>`).join('')
+        : '<option value="DEFAULT_EXAM">Ujian CBT Aktif</option>';
+
+      if (presetExamId && exams.some(ex => String(ex.ExamID) === String(presetExamId))) {
+        examSel.value = String(presetExamId);
+      }
+
+      smState.examId = examSel.value;
+      loadDraftForExam(smState.examId);
+      populateClassFilter();
+      switchSesiManagerTab(presetTab || 'divide');
+      document.getElementById('sesiManagerModalBackdrop').classList.remove('hidden');
+    };
+
+    window.closeAdminSesiManagerModal = function () {
+      document.getElementById('sesiManagerModalBackdrop').classList.add('hidden');
+    };
+
+    function loadDraftForExam(examId) {
+      const store = loadSessionStore();
+      const cfg = store[String(examId || '')] || { strictMode: 'warn', assignments: {} };
+      smState.draftAssignments = Object.assign({}, cfg.assignments || {});
+      smState.draftStrictMode = cfg.strictMode || 'warn';
+      document.getElementById('smStrictRuleSelect').value = smState.draftStrictMode;
+
+      const nums = Object.values(smState.draftAssignments).map(n => parseInt(n, 10)).filter(n => !isNaN(n) && n > 0);
+      const maxSesi = nums.length ? Math.max(...nums) : 2;
+      document.getElementById('smSesiCountInput').value = Math.max(1, maxSesi);
     }
+
+    window.onSesiManagerExamChange = function () {
+      smState.examId = document.getElementById('smExamSelect').value;
+      loadDraftForExam(smState.examId);
+      if (smState.activeTab === 'divide') {
+        renderDivideStudentTable();
+      } else {
+        populateDocSessionDropdown();
+        renderActiveSesiDocument();
+      }
+    };
+
+    window.switchSesiManagerTab = function (tabName) {
+      smState.activeTab = tabName;
+      const tabIds = {
+        divide: 'smTabDivide',
+        kartu: 'smTabKartu',
+        hadir: 'smTabHadir',
+        berita: 'smTabBerita'
+      };
+      Object.keys(tabIds).forEach(k => {
+        const el = document.getElementById(tabIds[k]);
+        if (el) el.classList.toggle('active', k === tabName);
+      });
+
+      const isDivide = tabName === 'divide';
+      document.getElementById('smPanelDivide').classList.toggle('hidden', !isDivide);
+      document.getElementById('smPanelDocument').classList.toggle('hidden', isDivide);
+      document.getElementById('smBtnSaveDivide').classList.toggle('hidden', !isDivide);
+      document.getElementById('smBtnPrintDoc').classList.toggle('hidden', isDivide);
+
+      if (isDivide) {
+        renderDivideStudentTable();
+      } else {
+        populateDocSessionDropdown();
+        renderActiveSesiDocument();
+      }
+    };
 
     function populateClassFilter() {
-      const sel = document.getElementById('asmClassFilter');
-      if (!sel) return;
-      const students = getStudents();
-      const prev = sel.value;
+      const sel = document.getElementById('smClassFilterSelect');
+      const students = getAllStudents();
       const classes = Array.from(new Set(
         students.map(s => String(s.ClassName || s.Class || s.Kelas || '').trim()).filter(Boolean)
       )).sort();
-
       sel.innerHTML = '<option value="">Semua Kelas</option>' +
         classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      if (classes.includes(prev)) sel.value = prev;
     }
 
-    function populateSessionDropdown() {
-      const sel = document.getElementById('asmSessionSelect');
-      if (!sel) return;
-      const totalInput = parseInt((document.getElementById('asmTotalSessionsInput') || {}).value, 10) || 0;
-      const fromStore = getSessionsForExam(asmState.examId);
-      const maxNum = Math.max(totalInput, ...fromStore, asmState.sessionNum || 1, 1);
-
-      const prev = parseInt(sel.value, 10) || asmState.sessionNum || 1;
-      const options = [];
-      for (let i = 1; i <= maxNum; i++) {
-        options.push(`<option value="${i}">Sesi ${i}</option>`);
-      }
-      sel.innerHTML = options.join('');
-      sel.value = String(Math.min(prev, maxNum));
-      asmState.sessionNum = parseInt(sel.value, 10) || 1;
-    }
-
-    window.openAdminSessionManagerModal = function (initialTab = 'atur') {
-      if (!isAdministratorUser()) {
-        if (typeof showToast === 'function') showToast('Menu ini hanya tersedia untuk Administrator.', 'warning');
-        return;
-      }
-
-      const exams = getExams();
-      const examSelect = document.getElementById('asmExamSelect');
-      if (examSelect) {
-        examSelect.innerHTML = exams.length
-          ? exams.map(ex => `<option value="${esc(ex.ExamID)}">${esc(ex.ExamTitle || ex.Title || ex.ExamID)} (${esc(ex.ExamID)})</option>`).join('')
-          : '<option value="EXAM_DEFAULT">Ujian CBT</option>';
-        asmState.examId = examSelect.value;
-      }
-
-      const meta = getSchoolMeta();
-      const schoolInput = document.getElementById('asmSchoolNameInput');
-      if (schoolInput) schoolInput.value = meta.schoolName;
-
-      const store = loadSessionStore();
-      const savedCfg = store[asmState.examId] || { strictMode: 'warn', assignments: {} };
-      asmState.draftAssignments = Object.assign({}, savedCfg.assignments || {});
-      asmState.draftRule = savedCfg.strictMode || 'warn';
-      const ruleEl = document.getElementById('asmSessionRule');
-      if (ruleEl) ruleEl.value = asmState.draftRule;
-
-      const assignedNums = Object.values(asmState.draftAssignments)
-        .map(n => parseInt(n, 10))
-        .filter(n => !isNaN(n) && n > 0);
-      const totalSesiInput = document.getElementById('asmTotalSessionsInput');
-      if (totalSesiInput) {
-        totalSesiInput.value = String(assignedNums.length ? Math.max(...assignedNums) : 2);
-      }
-
-      populateClassFilter();
-      populateSessionDropdown();
-      switchAsmTab(initialTab);
-      document.getElementById('adminSessionModalBackdrop').classList.remove('hidden');
-    };
-
-    window.closeAdminSessionManagerModal = function () {
-      document.getElementById('adminSessionModalBackdrop').classList.add('hidden');
-    };
-
-    window.onAsmExamOrSessionChange = function () {
-      const examSelect = document.getElementById('asmExamSelect');
-      asmState.examId = examSelect ? examSelect.value : '';
-      const store = loadSessionStore();
-      const cfg = store[asmState.examId] || { strictMode: 'warn', assignments: {} };
-      asmState.draftAssignments = Object.assign({}, cfg.assignments || {});
-      asmState.draftRule = cfg.strictMode || 'warn';
-      const ruleEl = document.getElementById('asmSessionRule');
-      if (ruleEl) ruleEl.value = asmState.draftRule;
-
-      populateSessionDropdown();
-      renderAsmCurrentView();
-    };
-
-    window.onAsmSessionSelectChange = function () {
-      const sel = document.getElementById('asmSessionSelect');
-      asmState.sessionNum = sel ? (parseInt(sel.value, 10) || 1) : 1;
-      renderAsmCurrentView();
-    };
-
-    window.switchAsmTab = function (tabName) {
-      asmState.activeTab = tabName;
-      const tabMap = {
-        atur: 'asmTabAtur',
-        kartu: 'asmTabKartu',
-        hadir: 'asmTabHadir',
-        berita: 'asmTabBerita'
-      };
-      Object.keys(tabMap).forEach(k => {
-        const btn = document.getElementById(tabMap[k]);
-        if (btn) btn.classList.toggle('active', k === tabName);
-      });
-
-      const viewAtur = document.getElementById('asmViewAtur');
-      const viewPrint = document.getElementById('asmViewPrint');
-      const printBtn = document.getElementById('asmPrintBtn');
-
-      if (tabName === 'atur') {
-        if (viewAtur) viewAtur.classList.remove('hidden');
-        if (viewPrint) viewPrint.classList.add('hidden');
-        if (printBtn) printBtn.classList.add('hidden');
-      } else {
-        if (viewAtur) viewAtur.classList.add('hidden');
-        if (viewPrint) viewPrint.classList.remove('hidden');
-        if (printBtn) printBtn.classList.remove('hidden');
-      }
-
-      renderAsmCurrentView();
-    };
-
-    window.renderAsmCurrentView = function () {
-      if (asmState.activeTab === 'atur') {
-        renderAsmAssignmentTable();
-      } else {
-        renderAsmPrintDocument();
-      }
-    };
-
-    function getFilteredAsmStudents() {
-      const students = getStudents();
-      const clsFilter = String((document.getElementById('asmClassFilter') || {}).value || '').trim().toLowerCase();
-      const search = String((document.getElementById('asmSearchInput') || {}).value || '').trim().toLowerCase();
-
+    function getFilteredStudents() {
+      const students = getAllStudents();
+      const clsFilter = String((document.getElementById('smClassFilterSelect') || {}).value || '').trim().toLowerCase();
+      const q = String((document.getElementById('smSearchStudentInput') || {}).value || '').trim().toLowerCase();
       return students.filter(st => {
         const cls = String(st.ClassName || st.Class || st.Kelas || '').trim().toLowerCase();
-        const id = getStudentKey(st).toLowerCase();
-        const uname = getStudentLoginUsername(st).toLowerCase();
+        const key = getStudentUniqueKey(st).toLowerCase();
         const name = String(st.FullName || st.Name || '').toLowerCase();
-
-        const okCls = !clsFilter || cls === clsFilter;
-        const okSearch = !search || id.includes(search) || uname.includes(search) || name.includes(search);
-        return okCls && okSearch;
+        return (!clsFilter || cls === clsFilter) && (!q || key.includes(q) || name.includes(q));
       });
     }
 
-    window.onAsmStudentSessionChange = function (studentKey, val) {
-      const num = parseInt(val, 10);
-      if (!studentKey) return;
-      if (!num || num < 1) {
-        delete asmState.draftAssignments[studentKey];
-      } else {
-        asmState.draftAssignments[studentKey] = num;
-      }
-      renderAsmSummary();
-    };
+    window.autoDistributeStudentsToSessions = function () {
+      const countVal = parseInt(document.getElementById('smSesiCountInput').value, 10);
+      const capVal = parseInt(document.getElementById('smSesiCapInput').value, 10);
+      const sessionCount = (!isNaN(countVal) && countVal > 0) ? countVal : 1;
+      const cap = (!isNaN(capVal) && capVal > 0) ? capVal : 0;
 
-    window.autoDistributeAsmSessions = function () {
-      const countVal = parseInt((document.getElementById('asmTotalSessionsInput') || {}).value, 10);
-      const capVal = parseInt((document.getElementById('asmQuotaInput') || {}).value, 10);
-      const totalSessions = (!isNaN(countVal) && countVal > 0) ? countVal : 2;
-      const quota = (!isNaN(capVal) && capVal > 0) ? capVal : 0;
-
-      const list = getFilteredAsmStudents();
+      const list = getFilteredStudents();
       if (!list.length) {
-        if (typeof showToast === 'function') showToast('Tidak ada data siswa yang cocok.', 'warning');
+        if (typeof showToast === 'function') showToast('Data siswa kosong pada filter saat ini.', 'warning');
         return;
       }
 
-      if (quota > 0) {
+      smState.draftAssignments = {};
+      if (cap > 0) {
         list.forEach((st, idx) => {
-          const key = getStudentKey(st);
-          const sesi = Math.min(totalSessions, Math.floor(idx / quota) + 1);
-          if (key) asmState.draftAssignments[key] = sesi;
+          const key = getStudentUniqueKey(st);
+          if (key) smState.draftAssignments[key] = Math.min(sessionCount, Math.floor(idx / cap) + 1);
         });
       } else {
         const total = list.length;
-        const base = Math.floor(total / totalSessions);
-        const rem = total % totalSessions;
+        const base = Math.floor(total / sessionCount);
+        const rem = total % sessionCount;
         let ptr = 0;
-        for (let s = 1; s <= totalSessions; s++) {
+        for (let s = 1; s <= sessionCount; s++) {
           const size = base + (s <= rem ? 1 : 0);
-          for (let i = 0; i < size && ptr < total; i++, ptr++) {
-            const key = getStudentKey(list[ptr]);
-            if (key) asmState.draftAssignments[key] = s;
+          for (let j = 0; j < size && ptr < total; j++, ptr++) {
+            const key = getStudentUniqueKey(list[ptr]);
+            if (key) smState.draftAssignments[key] = s;
           }
         }
       }
 
-      populateSessionDropdown();
-      renderAsmAssignmentTable();
-      if (typeof showToast === 'function') showToast(`Pembagian otomatis ke ${totalSessions} sesi selesai.`, 'success');
+      renderDivideStudentTable();
+      if (typeof showToast === 'function') {
+        showToast(`Berhasil membagi ${list.length} peserta ke dalam ${sessionCount} sesi.`, 'success');
+      }
     };
 
-    function renderAsmSummary() {
-      const grid = document.getElementById('asmSummaryGrid');
-      if (!grid) return;
-      const totalSessions = Math.max(
-        parseInt((document.getElementById('asmTotalSessionsInput') || {}).value, 10) || 2,
-        ...Object.values(asmState.draftAssignments).map(n => parseInt(n, 10) || 0)
-      );
-      const students = getStudents();
+    window.updateSingleStudentSesi = function (studentKey, val) {
+      const sNum = parseInt(val, 10);
+      if (!studentKey) return;
+      if (!sNum || sNum < 1) {
+        delete smState.draftAssignments[studentKey];
+      } else {
+        smState.draftAssignments[studentKey] = sNum;
+      }
+      renderDivideSummary();
+    };
+
+    function renderDivideSummary() {
+      const grid = document.getElementById('smSessionSummaryGrid');
+      const countVal = parseInt(document.getElementById('smSesiCountInput').value, 10);
+      const sessionCount = (!isNaN(countVal) && countVal > 0) ? countVal : 2;
+      const students = getAllStudents();
+
       const counts = {};
-      for (let s = 1; s <= totalSessions; s++) counts[s] = 0;
+      for (let s = 1; s <= sessionCount; s++) counts[s] = 0;
       let unassigned = 0;
 
       students.forEach(st => {
-        const s = parseInt(asmState.draftAssignments[getStudentKey(st)], 10);
+        const s = parseInt(smState.draftAssignments[getStudentUniqueKey(st)], 10);
         if (s > 0) counts[s] = (counts[s] || 0) + 1;
-        else unassigned += 1;
+        else unassigned++;
       });
 
-      const cards = [];
-      for (let s = 1; s <= totalSessions; s++) {
-        cards.push(`
-          <div class="asm-summary-card">
-            <strong>Sesi ${s}</strong>
-            <span>${counts[s] || 0} siswa</span>
-          </div>
-        `);
+      const boxes = [];
+      for (let s = 1; s <= sessionCount; s++) {
+        boxes.push(`<div class="sm-summary-box"><strong>Sesi ${s}</strong><span>${counts[s] || 0} peserta</span></div>`);
       }
-      cards.push(`
-        <div class="asm-summary-card" style="background:#f8fafc; border-color:#e2e8f0;">
-          <strong style="color:#475569;">Belum Terbagi</strong>
-          <span>${unassigned} siswa</span>
-        </div>
-      `);
-      grid.innerHTML = cards.join('');
+      boxes.push(`<div class="sm-summary-box" style="background:#f8fafc; border-color:#e2e8f0;"><strong style="color:#475569;">Belum Diatur</strong><span>${unassigned} peserta</span></div>`);
+      grid.innerHTML = boxes.join('');
     }
 
-    window.renderAsmAssignmentTable = function () {
-      const tbody = document.getElementById('asmAssignmentTableBody');
-      if (!tbody) return;
-      const totalSessions = Math.max(
-        parseInt((document.getElementById('asmTotalSessionsInput') || {}).value, 10) || 2,
-        ...Object.values(asmState.draftAssignments).map(n => parseInt(n, 10) || 0)
+    window.renderDivideStudentTable = function () {
+      const tbody = document.getElementById('smDivideTableBody');
+      const countVal = parseInt(document.getElementById('smSesiCountInput').value, 10);
+      const maxSesi = Math.max(
+        (!isNaN(countVal) && countVal > 0) ? countVal : 2,
+        ...Object.values(smState.draftAssignments).map(n => parseInt(n, 10) || 0)
       );
-      const list = getFilteredAsmStudents();
 
+      const list = getFilteredStudents();
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">Data siswa tidak ditemukan.</td></tr>';
-        renderAsmSummary();
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#64748b;">Tidak ada data siswa ditemukan.</td></tr>';
+        renderDivideSummary();
         return;
       }
 
-      const optsBase = ['<option value="">-- Belum Diatur --</option>'];
-      for (let s = 1; s <= totalSessions; s++) {
-        optsBase.push(`<option value="${s}">Sesi ${s}</option>`);
-      }
-
       tbody.innerHTML = list.map((st, idx) => {
-        const key = getStudentKey(st);
-        const uname = getStudentLoginUsername(st);
+        const key = getStudentUniqueKey(st);
         const name = st.FullName || st.Name || '-';
         const cls = st.ClassName || st.Class || st.Kelas || '-';
-        const assigned = asmState.draftAssignments[key] || '';
+        const uname = getStudentLoginUsername(st);
+        const assigned = String(smState.draftAssignments[key] || '');
 
-        const opts = optsBase.map(o => {
-          const m = o.match(/value="(\d*)"/);
-          const v = m ? m[1] : '';
-          return String(assigned) === v ? o.replace('<option ', '<option selected ') : o;
-        }).join('');
+        let optionsHtml = '<option value="">-- Belum Diatur --</option>';
+        for (let s = 1; s <= maxSesi; s++) {
+          optionsHtml += `<option value="${s}" ${assigned === String(s) ? 'selected' : ''}>Sesi ${s}</option>`;
+        }
 
         return `
           <tr>
             <td>${idx + 1}</td>
             <td><strong>${esc(key)}</strong></td>
-            <td>${esc(uname)}</td>
             <td>${esc(name)}</td>
             <td>${esc(cls)}</td>
+            <td><code>${esc(uname)}</code></td>
             <td>
-              <select onchange="onAsmStudentSessionChange('${esc(key)}', this.value)" style="width:100%; padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px;">
-                ${opts}
+              <select onchange="updateSingleStudentSesi('${esc(key)}', this.value)" style="width:100%; padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px;">
+                ${optionsHtml}
               </select>
             </td>
           </tr>
         `;
       }).join('');
 
-      renderAsmSummary();
+      renderDivideSummary();
     };
 
-    window.saveAsmSessionAssignments = function () {
-      if (!asmState.examId) return;
+    window.saveSesiDivisionConfig = function () {
+      const examId = smState.examId;
+      if (!examId) return;
       const store = loadSessionStore();
-      const rule = (document.getElementById('asmSessionRule') || {}).value || 'warn';
-      store[asmState.examId] = {
-        strictMode: rule,
-        assignments: Object.assign({}, asmState.draftAssignments),
+      store[examId] = {
+        strictMode: document.getElementById('smStrictRuleSelect').value || 'warn',
+        assignments: Object.assign({}, smState.draftAssignments),
         updatedAt: new Date().toISOString()
       };
       saveSessionStore(store);
-      populateSessionDropdown();
-      if (typeof window.renderExamsTable === 'function') window.renderExamsTable();
-      if (typeof showToast === 'function') showToast('Pembagian sesi peserta berhasil disimpan.', 'success');
+
+      if (typeof showToast === 'function') {
+        showToast('Pembagian peserta per sesi berhasil disimpan.', 'success');
+      }
     };
 
-    window.renderAsmPrintDocument = function () {
-      const box = document.getElementById('asmPrintContent');
-      if (!box) return;
+    function getSessionsForCurrentExam() {
+      const nums = Object.values(smState.draftAssignments)
+        .map(n => parseInt(n, 10))
+        .filter(n => !isNaN(n) && n > 0);
+      const unique = Array.from(new Set(nums)).sort((a, b) => a - b);
+      return unique.length ? unique : [1];
+    }
 
-      const examObj = getExams().find(e => String(e.ExamID) === String(asmState.examId)) || {
-        ExamID: asmState.examId,
-        ExamTitle: asmState.examId || 'Ujian CBT'
+    function populateDocSessionDropdown() {
+      const sel = document.getElementById('smDocSesiSelect');
+      const sessions = getSessionsForCurrentExam();
+      const prev = sel.value;
+      sel.innerHTML = sessions.map(s => `<option value="${s}">Sesi ${s}</option>`).join('');
+      if (sessions.includes(parseInt(prev, 10))) sel.value = prev;
+    }
+
+    function getParticipantsBySesi(sesiNum) {
+      const students = getAllStudents();
+      const target = parseInt(sesiNum, 10);
+      const hasAnyAssignment = Object.keys(smState.draftAssignments).length > 0;
+
+      if (!hasAnyAssignment && target === 1) {
+        return students;
+      }
+      return students.filter(st => parseInt(smState.draftAssignments[getStudentUniqueKey(st)], 10) === target);
+    }
+
+    function buildKopHeaderHtml() {
+      const kop = loadKopSettings();
+      return `
+        <div class="sm-kop-wrapper">
+          <img src="${esc(kop.logoDataUrl)}" alt="Logo Sekolah" class="sm-kop-logo">
+          <div class="sm-kop-text">
+            <div class="instansi">PANITIA PENYELENGGARA UJIAN BERBASIS KOMPUTER (CBT)</div>
+            <div class="sekolah">${esc(kop.schoolName || 'NAMA SEKOLAH')}</div>
+            <div class="alamat">${esc(kop.schoolAddress || '')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.renderActiveSesiDocument = function () {
+      const out = document.getElementById('smDocumentOutput');
+      if (!out) return;
+
+      const exams = getAllExams();
+      const examObj = exams.find(e => String(e.ExamID) === String(smState.examId)) || {
+        ExamID: smState.examId,
+        ExamTitle: 'Ujian CBT'
       };
-      const sesiNum = asmState.sessionNum || 1;
-      const ruang = (document.getElementById('asmRuangInput') || {}).value || '-';
-      const pengawas = (document.getElementById('asmPengawasInput') || {}).value || '_________________________';
-      const proktor = (document.getElementById('asmProktorInput') || {}).value || '_________________________';
-      const participants = getParticipantsBySession(asmState.examId, sesiNum);
-      const schoolMeta = getSchoolMeta();
+      const sesiNum = parseInt(document.getElementById('smDocSesiSelect').value, 10) || 1;
+      const ruang = document.getElementById('smDocRuangInput').value || '-';
+      const waktu = document.getElementById('smDocWaktuInput').value || '-';
+      const pengawas = document.getElementById('smDocPengawasInput').value || '...........................';
+      const participants = getParticipantsBySesi(sesiNum);
+      const kop = loadKopSettings();
 
-      if (asmState.activeTab === 'kartu') {
-        const cards = participants.length
-          ? participants.map((st, idx) => {
-              const id = getStudentKey(st);
-              const uname = getStudentLoginUsername(st);
-              const pwd = getStudentLoginPassword(st);
-              const name = st.FullName || st.Name || '-';
-              const cls = st.ClassName || st.Class || st.Kelas || '-';
-              const token = examObj.Token || examObj.ExamToken || '-';
+      // 2. CETAK KARTU PESERTA SESUAI SESI (DENGAN AKUN LOGIN DATA SISWA)
+      if (smState.activeTab === 'kartu') {
+        if (!participants.length) {
+          out.innerHTML = buildKopHeaderHtml() + `<p style="text-align:center; padding:20px; color:#64748b;">Belum ada peserta pada Sesi ${sesiNum}.</p>`;
+          return;
+        }
 
-              const miniLogo = schoolMeta.logoUrl
-                ? `<img src="${esc(schoolMeta.logoUrl)}" alt="Logo" class="asm-kartu-logo">`
-                : '';
+        const cardsHtml = participants.map((st, idx) => {
+          const nisn = getStudentUniqueKey(st);
+          const nama = st.FullName || st.Name || '-';
+          const kelas = st.ClassName || st.Class || st.Kelas || '-';
+          const username = getStudentLoginUsername(st);
+          const password = getStudentLoginPassword(st);
+          const token = examObj.Token || examObj.ExamToken || '-';
 
-              return `
-                <div class="asm-kartu-card">
-                  <div class="asm-kartu-top">
-                    ${miniLogo}
-                    <div style="flex:1;">
-                      <div style="font-weight:700; font-size:12px;">KARTU PESERTA UJIAN — SESI ${esc(sesiNum)}</div>
-                      <div style="font-size:10.5px; color:#475569;">${esc(schoolMeta.schoolName)}</div>
-                    </div>
-                  </div>
-                  <div class="asm-kartu-row"><span class="asm-kartu-label">No. / NISN</span><span>: ${idx + 1} / <strong>${esc(id)}</strong></span></div>
-                  <div class="asm-kartu-row"><span class="asm-kartu-label">Nama Siswa</span><span>: <strong>${esc(name)}</strong></span></div>
-                  <div class="asm-kartu-row"><span class="asm-kartu-label">Kelas</span><span>: ${esc(cls)}</span></div>
-                  <div class="asm-kartu-row"><span class="asm-kartu-label">Username Login</span><span>: <strong>${esc(uname)}</strong></span></div>
-                  <div class="asm-kartu-row"><span class="asm-kartu-label">Password / Akun</span><span>: ${esc(pwd)}</span></div>
-                  <div class="asm-kartu-row"><span class="asm-kartu-label">Token Ujian</span><span>: <strong>${esc(token)}</strong></span></div>
-                  <div class="asm-kartu-row"><span class="asm-kartu-label">Ruang</span><span>: ${esc(ruang)}</span></div>
+          return `
+            <div class="sm-kartu-box">
+              <div class="sm-kartu-kop">
+                <img src="${esc(kop.logoDataUrl)}" alt="Logo">
+                <div class="sm-kartu-kop-title">
+                  <div style="font-weight:800; font-size:11px; text-transform:uppercase;">${esc(kop.schoolName)}</div>
+                  <div style="font-weight:700; font-size:10.5px;">KARTU PESERTA UJIAN CBT • SESI ${sesiNum}</div>
                 </div>
-              `;
-            }).join('')
-          : '<p style="text-align:center; color:#64748b; padding:24px;">Belum ada siswa pada sesi ini.</p>';
+              </div>
+              <table class="sm-kartu-table">
+                <tr><td style="width:92px;">No. Peserta</td><td>: <strong>${String(idx + 1).padStart(3, '0')} / SESI-${sesiNum}</strong></td></tr>
+                <tr><td>NISN / ID</td><td>: ${esc(nisn)}</td></tr>
+                <tr><td>Nama Siswa</td><td>: <strong>${esc(nama)}</strong></td></tr>
+                <tr><td>Kelas</td><td>: ${esc(kelas)}</td></tr>
+                <tr><td>Ruang / Sesi</td><td>: ${esc(ruang)} / Sesi ${sesiNum} (${esc(waktu)})</td></tr>
+                <tr><td>Mata Ujian</td><td>: ${esc(examObj.ExamTitle || examObj.Title || examObj.ExamID)}</td></tr>
+              </table>
+              <div class="sm-kartu-login-box">
+                <span><strong>Username:</strong> ${esc(username)}</span>
+                <span><strong>Password:</strong> ${esc(password)}</span>
+                ${token !== '-' ? `<span><strong>Token:</strong> ${esc(token)}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
 
-        box.innerHTML = buildKopWithLogoHtml('KARTU PESERTA UJIAN PERSESI', examObj, sesiNum) +
-          `<div class="asm-kartu-grid">${cards}</div>`;
+        out.innerHTML = `
+          <div class="sm-kartu-grid">${cardsHtml}</div>
+        `;
         return;
       }
 
-      if (asmState.activeTab === 'hadir') {
-        const rows = participants.length
+      // 3. CETAK DAFTAR HADIR SESUAI SESI
+      if (smState.activeTab === 'hadir') {
+        const rowsHtml = participants.length
           ? participants.map((st, idx) => {
-              const id = getStudentKey(st);
-              const uname = getStudentLoginUsername(st);
-              const name = st.FullName || st.Name || '-';
-              const cls = st.ClassName || st.Class || st.Kelas || '-';
-              const ttd = (idx + 1) % 2 === 1
-                ? `${idx + 1}. ____________`
-                : `&nbsp;&nbsp;&nbsp;&nbsp;${idx + 1}. ____________`;
-
+              const nisn = getStudentUniqueKey(st);
+              const nama = st.FullName || st.Name || '-';
+              const kelas = st.ClassName || st.Class || st.Kelas || '-';
+              const ttd = (idx + 1) % 2 === 1 ? `${idx + 1}. __________` : `&nbsp;&nbsp;&nbsp;${idx + 1}. __________`;
               return `
                 <tr>
                   <td style="text-align:center;">${idx + 1}</td>
-                  <td>${esc(id)}</td>
-                  <td>${esc(uname)}</td>
-                  <td>${esc(name)}</td>
-                  <td>${esc(cls)}</td>
+                  <td>${esc(nisn)}</td>
+                  <td>${esc(nama)}</td>
+                  <td>${esc(kelas)}</td>
                   <td>${ttd}</td>
                 </tr>
               `;
             }).join('')
-          : '<tr><td colspan="6" style="text-align:center; color:#64748b; padding:18px;">Belum ada siswa pada sesi ini.</td></tr>';
+          : `<tr><td colspan="5" style="text-align:center; padding:18px; color:#64748b;">Belum ada peserta pada Sesi ${sesiNum}.</td></tr>`;
 
-        box.innerHTML = buildKopWithLogoHtml('DAFTAR HADIR PESERTA UJIAN PERSESI', examObj, sesiNum) + `
-          <table class="asm-doc-table">
+        out.innerHTML = buildKopHeaderHtml() + `
+          <div class="sm-doc-title">
+            <h4>DAFTAR HADIR PESERTA UJIAN CBT</h4>
+            <p>Ujian: <strong>${esc(examObj.ExamTitle || examObj.ExamID)}</strong> | Sesi: <strong>Sesi ${sesiNum}</strong> (${esc(waktu)}) | Ruang: <strong>${esc(ruang)}</strong></p>
+          </div>
+          <table class="sm-doc-table">
             <thead>
               <tr>
                 <th style="width:42px; text-align:center;">No</th>
-                <th style="width:110px;">NISN / ID</th>
-                <th style="width:115px;">Username</th>
-                <th>Nama Siswa</th>
-                <th style="width:95px;">Kelas</th>
-                <th style="width:165px;">Tanda Tangan</th>
+                <th style="width:125px;">NISN / ID</th>
+                <th>Nama Peserta</th>
+                <th style="width:105px;">Kelas</th>
+                <th style="width:170px;">Tanda Tangan</th>
               </tr>
             </thead>
-            <tbody>${rows}</tbody>
+            <tbody>${rowsHtml}</tbody>
           </table>
-          <div class="asm-ttd-grid">
+          <div class="sm-ttd-grid">
             <div>
-              <div>Proktor Ujian,</div>
-              <div><strong>Sesi ${esc(sesiNum)}</strong></div>
-              <div class="asm-ttd-space"></div>
-              <div>( ${esc(proktor)} )</div>
+              <div>Mengetahui,</div>
+              <div><strong>Proktor / Koordinator CBT</strong></div>
+              <div class="sm-ttd-space"></div>
+              <div>( _________________________ )</div>
             </div>
             <div>
               <div>Pengawas Ruangan,</div>
-              <div><strong>Sesi ${esc(sesiNum)}</strong></div>
-              <div class="asm-ttd-space"></div>
+              <div><strong>Sesi ${sesiNum}</strong></div>
+              <div class="sm-ttd-space"></div>
               <div>( ${esc(pengawas)} )</div>
             </div>
           </div>
@@ -7625,69 +7664,87 @@
         return;
       }
 
-      // Berita Acara
-      const tanggal = new Date().toLocaleDateString('id-ID', {
+      // 4. CETAK BERITA ACARA SESUAI SESI
+      const tanggalHariIni = new Date().toLocaleDateString('id-ID', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
         year: 'numeric'
       });
 
-      box.innerHTML = buildKopWithLogoHtml('BERITA ACARA PELAKSANAAN UJIAN PERSESI', examObj, sesiNum) + `
-        <table class="asm-ba-table">
-          <tr>
-            <td style="width:215px;"><strong>Hari / Tanggal</strong></td>
-            <td>: ${esc(tanggal)}</td>
-          </tr>
-          <tr>
-            <td><strong>Mata Ujian / Jadwal</strong></td>
-            <td>: ${esc(examObj.ExamTitle || examObj.ExamID)}</td>
-          </tr>
-          <tr>
-            <td><strong>Sesi / Ruang</strong></td>
-            <td>: Sesi ${esc(sesiNum)} / ${esc(ruang)}</td>
-          </tr>
-          <tr>
-            <td><strong>Jumlah Peserta Sesi</strong></td>
-            <td>: ${participants.length} siswa</td>
-          </tr>
-          <tr>
-            <td><strong>Hadir / Tidak Hadir</strong></td>
-            <td>: _______ siswa hadir &nbsp;|&nbsp; _______ siswa tidak hadir</td>
-          </tr>
-          <tr>
-            <td><strong>Catatan Pelaksanaan</strong></td>
-            <td>: _______________________________________________________<br>&nbsp;&nbsp;_______________________________________________________</td>
-          </tr>
-        </table>
-        <p style="font-size:12.5px; line-height:1.5;">
-          Demikian Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.
+      const kelasList = Array.from(new Set(
+        participants.map(s => String(s.ClassName || s.Class || s.Kelas || '').trim()).filter(Boolean)
+      )).join(', ') || '-';
+
+      out.innerHTML = buildKopHeaderHtml() + `
+        <div class="sm-doc-title">
+          <h4>BERITA ACARA PELAKSANAAN UJIAN CBT</h4>
+          <p>Sesi ${sesiNum} • ${esc(examObj.ExamTitle || examObj.ExamID)}</p>
+        </div>
+        <p style="font-size:12.5px; line-height:1.6;">
+          Pada hari ini <strong>${esc(tanggalHariIni)}</strong>, telah diselenggarakan Ujian Berbasis Komputer (CBT) dengan rincian pelaksanaan sebagai berikut:
         </p>
-        <div class="asm-ttd-grid">
+        <table class="sm-ba-table">
+          <tr><td style="width:225px;"><strong>Nama Sekolah</strong></td><td>: ${esc(kop.schoolName)}</td></tr>
+          <tr><td><strong>Mata Ujian / Jadwal</strong></td><td>: ${esc(examObj.ExamTitle || examObj.ExamID)}</td></tr>
+          <tr><td><strong>Sesi / Waktu Pelaksanaan</strong></td><td>: Sesi ${sesiNum} (${esc(waktu)})</td></tr>
+          <tr><td><strong>Ruang Ujian</strong></td><td>: ${esc(ruang)}</td></tr>
+          <tr><td><strong>Kelas Peserta Sesi ${sesiNum}</strong></td><td>: ${esc(kelasList)}</td></tr>
+          <tr><td><strong>Jumlah Peserta Seharusnya</strong></td><td>: <strong>${participants.length}</strong> peserta (sesuai daftar sesi)</td></tr>
+          <tr><td><strong>Jumlah Peserta Hadir</strong></td><td>: _________ peserta</td></tr>
+          <tr><td><strong>Jumlah Peserta Tidak Hadir</strong></td><td>: _________ peserta</td></tr>
+          <tr><td><strong>Catatan Selama Ujian</strong></td><td>: _________________________________________________________<br>&nbsp;&nbsp;_________________________________________________________</td></tr>
+        </table>
+        <p style="font-size:12.5px; line-height:1.6;">
+          Demikian Berita Acara pelaksanaan ujian sesi ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.
+        </p>
+        <div class="sm-ttd-grid">
           <div>
-            <div>Proktor / Teknisi,</div>
-            <div><strong>Sesi ${esc(sesiNum)}</strong></div>
-            <div class="asm-ttd-space"></div>
-            <div>( ${esc(proktor)} )</div>
+            <div>Proktor / Teknisi Ruang,</div>
+            <div><strong>Sesi ${sesiNum}</strong></div>
+            <div class="sm-ttd-space"></div>
+            <div>( _________________________ )</div>
           </div>
           <div>
             <div>Pengawas Ruangan,</div>
-            <div><strong>Sesi ${esc(sesiNum)}</strong></div>
-            <div class="asm-ttd-space"></div>
+            <div><strong>Sesi ${sesiNum}</strong></div>
+            <div class="sm-ttd-space"></div>
             <div>( ${esc(pengawas)} )</div>
           </div>
         </div>
       `;
     };
 
-    window.triggerAsmPrint = function () {
-      renderAsmPrintDocument();
-      setTimeout(() => {
-        window.print();
-      }, 120);
+    window.triggerPrintSesiDocument = function () {
+      renderActiveSesiDocument();
+      setTimeout(() => window.print(), 120);
     };
 
-    // Sinkronkan visibilitas menu khusus Administrator secara non-destruktif
+    // Validasi sesi saat peserta memulai ujian
+    const origLaunchExamSession = window.launchExamSession;
+    if (typeof origLaunchExamSession === 'function') {
+      window.launchExamSession = async function (examId, examToken) {
+        const store = loadSessionStore();
+        const cfg = store[String(examId || '')];
+        if (cfg && cfg.assignments && Object.keys(cfg.assignments).length > 0 && typeof STATE !== 'undefined' && STATE.user) {
+          const u = STATE.user;
+          const key = getStudentUniqueKey(u);
+          const userSesi = cfg.assignments[key];
+          if (!userSesi && cfg.strictMode === 'strict') {
+            if (typeof showToast === 'function') {
+              showToast('Anda tidak terdaftar pada sesi ujian ini. Hubungi Administrator CBT.', 'error');
+            }
+            return;
+          }
+          if (userSesi && typeof showToast === 'function') {
+            showToast(`Sesi Ujian Anda: Sesi ${userSesi}`, 'info');
+          }
+        }
+        return origLaunchExamSession.apply(this, arguments);
+      };
+    }
+
+    // Pantau perubahan status login/logout agar menu hanya tampil saat Administrator CBT login
     setInterval(syncAdminMenuVisibility, 800);
     document.addEventListener('DOMContentLoaded', syncAdminMenuVisibility);
   })();
