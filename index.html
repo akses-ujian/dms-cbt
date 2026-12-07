@@ -6592,34 +6592,35 @@
 </script>
 <!-- =====================================================================
      MODUL TAMBAHAN NON-DESTRUKTIF: MENU "MENGATUR SESI PESERTA"
-     (Pembagian Sesi + Cetak Kartu Peserta, Daftar Hadir, Berita Acara)
+     (Pembagian Sesi, Kartu Peserta Login, Daftar Hadir, Berita Acara)
      ===================================================================== -->
 <style>
-  #menuSesiPesertaOverlay {
+  #manageSessionMenuModal {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.58);
+    background: rgba(15, 23, 42, 0.62);
     z-index: 9950;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
   }
-  #menuSesiPesertaOverlay.hidden {
+  #manageSessionMenuModal.hidden {
     display: none;
   }
-  .msp-window {
+  .msm-card {
     width: 100%;
-    max-width: 1040px;
-    max-height: 92vh;
+    max-width: 1020px;
+    max-height: 94vh;
     background: #ffffff;
     border-radius: 14px;
-    box-shadow: 0 24px 55px rgba(15, 23, 42, 0.34);
+    box-shadow: 0 24px 55px rgba(15, 23, 42, 0.35);
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    color: #0f172a;
   }
-  .msp-header {
+  .msm-header {
     padding: 14px 20px;
     background: linear-gradient(135deg, #1e3a8a, #0f172a);
     color: #ffffff;
@@ -6628,40 +6629,41 @@
     justify-content: space-between;
     gap: 12px;
   }
-  .msp-nav-tabs {
+  .msm-nav-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    padding: 12px 20px;
+    gap: 6px;
+    padding: 10px 18px;
     background: #f1f5f9;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #cbd5e1;
   }
-  .msp-tab-btn {
+  .msm-tab-btn {
     padding: 8px 14px;
     border-radius: 8px;
     border: 1px solid #cbd5e1;
     background: #ffffff;
-    color: #1e293b;
+    color: #334155;
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    transition: all 0.15s ease;
   }
-  .msp-tab-btn.active {
+  .msm-tab-btn:hover {
+    background: #e2e8f0;
+  }
+  .msm-tab-btn.active {
     background: #1d4ed8;
     color: #ffffff;
     border-color: #1d4ed8;
   }
-  .msp-body {
+  .msm-body {
     padding: 16px 20px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
-  .msp-toolbar {
+  .msm-toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -6671,7 +6673,7 @@
     padding: 12px;
     border-radius: 10px;
   }
-  .msp-field {
+  .msm-field {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -6679,8 +6681,8 @@
     font-weight: 600;
     color: #334155;
   }
-  .msp-field input,
-  .msp-field select {
+  .msm-field input,
+  .msm-field select {
     padding: 7px 10px;
     border: 1px solid #cbd5e1;
     border-radius: 7px;
@@ -6688,57 +6690,55 @@
     background: #ffffff;
     color: #0f172a;
   }
-  .msp-summary-grid {
+  .msm-summary-row {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
   }
-  .msp-summary-card {
+  .msm-stat-box {
+    padding: 9px 12px;
+    border-radius: 9px;
     background: #eff6ff;
     border: 1px solid #bfdbfe;
-    border-radius: 9px;
-    padding: 9px 12px;
     font-size: 12px;
   }
-  .msp-summary-card strong {
+  .msm-stat-box strong {
     display: block;
     color: #1e3a8a;
     font-size: 13px;
   }
-  .msp-table-wrap {
-    border: 1px solid #e2e8f0;
+  .msm-table-wrap {
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
     overflow: auto;
-    max-height: 340px;
+    max-height: 360px;
   }
-  .msp-table {
+  .msm-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
   }
-  .msp-table th,
-  .msp-table td {
+  .msm-table th,
+  .msm-table td {
     padding: 8px 10px;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid #e2e8f0;
     text-align: left;
   }
-  .msp-table th {
+  .msm-table th {
     position: sticky;
     top: 0;
     background: #f1f5f9;
-    color: #0f172a;
     font-weight: 700;
     z-index: 1;
   }
-  .msp-print-preview {
+  .msm-preview-paper {
     border: 1px solid #cbd5e1;
     border-radius: 10px;
     padding: 20px;
     background: #ffffff;
-    color: #0f172a;
     min-height: 340px;
   }
-  .msp-footer {
+  .msm-footer {
     padding: 12px 20px;
     background: #f8fafc;
     border-top: 1px solid #e2e8f0;
@@ -6748,109 +6748,118 @@
     gap: 10px;
   }
 
-  /* Tata letak dokumen cetak */
-  .msp-doc-kop {
+  /* Format Dokumen Cetak */
+  .msm-kop {
     text-align: center;
-    border-bottom: 2px solid #0f172a;
+    border-bottom: 2.5px solid #0f172a;
     padding-bottom: 10px;
     margin-bottom: 14px;
   }
-  .msp-doc-kop h3 {
+  .msm-kop h3 {
     margin: 0;
     font-size: 16px;
     text-transform: uppercase;
+    letter-spacing: 0.4px;
   }
-  .msp-doc-kop p {
+  .msm-kop p {
     margin: 3px 0 0;
     font-size: 12px;
     color: #334155;
   }
-  .msp-kartu-grid {
+  .msm-kartu-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
   }
-  .msp-kartu-box {
+  .msm-kartu-box {
     border: 1.5px solid #1e293b;
     border-radius: 8px;
     padding: 10px 12px;
     font-size: 12px;
+    background: #ffffff;
     break-inside: avoid;
   }
-  .msp-kartu-head {
+  .msm-kartu-head {
     display: flex;
     justify-content: space-between;
-    border-bottom: 1px solid #cbd5e1;
+    align-items: center;
+    border-bottom: 1px solid #94a3b8;
     padding-bottom: 5px;
-    margin-bottom: 8px;
-    font-weight: 700;
+    margin-bottom: 7px;
+    font-weight: 800;
+    color: #0f172a;
   }
-  .msp-kartu-line {
+  .msm-kartu-line {
     display: flex;
-    margin-bottom: 4px;
+    margin-bottom: 3.5px;
   }
-  .msp-kartu-lbl {
-    width: 96px;
+  .msm-kartu-lbl {
+    width: 102px;
     color: #475569;
     font-weight: 600;
+    flex-shrink: 0;
   }
-  .msp-doc-table {
+  .msm-login-box {
+    margin-top: 6px;
+    padding: 5px 8px;
+    background: #f8fafc;
+    border: 1px dashed #64748b;
+    border-radius: 6px;
+    font-size: 11.5px;
+  }
+  .msm-doc-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
     margin-top: 8px;
   }
-  .msp-doc-table th,
-  .msp-doc-table td {
+  .msm-doc-table th,
+  .msm-doc-table td {
     border: 1px solid #334155;
     padding: 6px 8px;
-    text-align: left;
   }
-  .msp-doc-table th {
+  .msm-doc-table th {
     background: #f1f5f9;
   }
-  .msp-ba-table {
+  .msm-ba-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
     margin-bottom: 14px;
   }
-  .msp-ba-table td {
+  .msm-ba-table td {
     padding: 5px 6px;
     vertical-align: top;
   }
-  .msp-ttd-grid {
+  .msm-ttd-row {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 24px;
-    margin-top: 26px;
-    font-size: 12.5px;
+    margin-top: 28px;
     text-align: center;
-  }
-  .msp-ttd-space {
-    height: 62px;
+    font-size: 12.5px;
   }
 
-  /* Tombol menu fallback mengambang jika sidebar tidak terdeteksi */
-  #mspFloatingMenuBtn {
+  /* Tombol Menu Mengambang cadangan jika sidebar tidak terlihat */
+  #floatingManageSessionBtn {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
+    bottom: 18px;
+    right: 18px;
     z-index: 9400;
-    background: #1d4ed8;
+    background: #1e3a8a;
     color: #ffffff;
     border: none;
     border-radius: 999px;
     padding: 10px 16px;
     font-size: 12.5px;
     font-weight: 700;
-    box-shadow: 0 10px 25px rgba(29, 78, 216, 0.35);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  #mspFloatingMenuBtn.hidden {
+  #floatingManageSessionBtn.hidden {
     display: none;
   }
 
@@ -6858,17 +6867,17 @@
     body * {
       visibility: hidden !important;
     }
-    #mspPrintArea,
-    #mspPrintArea * {
+    #msmPrintableArea,
+    #msmPrintableArea * {
       visibility: visible !important;
     }
-    #mspPrintArea {
+    #msmPrintableArea {
       position: fixed !important;
-      left: 0 !important;
-      top: 0 !important;
+      inset: 0 !important;
       width: 100% !important;
-      padding: 12px !important;
+      padding: 14px !important;
       background: #ffffff !important;
+      border: none !important;
       z-index: 99999 !important;
     }
     .no-print {
@@ -6877,142 +6886,141 @@
   }
 </style>
 
-<!-- Tombol akses cepat jika menu sidebar admin belum tampil -->
-<button type="button" id="mspFloatingMenuBtn" class="hidden" onclick="openMenuSesiPeserta('bagi')">
+<!-- Tombol akses cepat untuk Admin/Proktor -->
+<button type="button" id="floatingManageSessionBtn" class="hidden" onclick="openManageSessionMenuModal('assign')">
   <i class="fa-solid fa-layer-group"></i> Mengatur Sesi Peserta
 </button>
 
 <!-- Modal Utama Menu Mengatur Sesi Peserta -->
-<div id="menuSesiPesertaOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="mspMainTitle">
-  <div class="msp-window">
-    <div class="msp-header no-print">
+<div id="manageSessionMenuModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="msmMainTitle">
+  <div class="msm-card">
+    <div class="msm-header no-print">
       <div>
-        <div id="mspMainTitle" style="font-size:15.5px; font-weight:700;">
-          <i class="fa-solid fa-layer-group"></i> Mengatur Sesi Peserta
+        <div id="msmMainTitle" style="font-size:15.5px; font-weight:800;">
+          <i class="fa-solid fa-layer-group"></i> Menu Mengatur Sesi Peserta
         </div>
-        <div id="mspMainSubtitle" style="font-size:12px; color:#cbd5e1; margin-top:2px;">
-          Pembagian Sesi &amp; Cetak Kartu Peserta, Daftar Hadir, dan Berita Acara
+        <div id="msmHeaderSubtitle" style="font-size:12px; color:#cbd5e1; margin-top:2px;">
+          Pembagian Sesi, Kartu Peserta Login, Daftar Hadir &amp; Berita Acara
         </div>
       </div>
-      <button type="button" onclick="closeMenuSesiPeserta()" style="background:transparent; border:none; color:#fff; font-size:19px; cursor:pointer;">
+      <button type="button" onclick="closeManageSessionMenuModal()" style="background:transparent; border:none; color:#fff; font-size:19px; cursor:pointer;">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
-    <!-- 4 Menu Utama Sesuai Kebutuhan -->
-    <div class="msp-nav-tabs no-print">
-      <button type="button" id="mspTabBagi" class="msp-tab-btn active" onclick="switchMspTab('bagi')">
-        <i class="fa-solid fa-users-gear"></i> 1. Pembagian Peserta per Sesi
+    <div class="msm-nav-tabs no-print">
+      <button type="button" id="msmTabAssign" class="msm-tab-btn active" onclick="switchManageSessionTab('assign')">
+        <i class="fa-solid fa-users-gear"></i> 1. Pembagian Peserta Per Sesi
       </button>
-      <button type="button" id="mspTabKartu" class="msp-tab-btn" onclick="switchMspTab('kartu')">
+      <button type="button" id="msmTabKartu" class="msm-tab-btn" onclick="switchManageSessionTab('kartu')">
         <i class="fa-solid fa-id-card"></i> 2. Cetak Kartu Peserta
       </button>
-      <button type="button" id="mspTabHadir" class="msp-tab-btn" onclick="switchMspTab('hadir')">
-        <i class="fa-solid fa-clipboard-list"></i> 3. Cetak Daftar Hadir
+      <button type="button" id="msmTabHadir" class="msm-tab-btn" onclick="switchManageSessionTab('hadir')">
+        <i class="fa-solid fa-clipboard-check"></i> 3. Cetak Daftar Hadir
       </button>
-      <button type="button" id="mspTabBerita" class="msp-tab-btn" onclick="switchMspTab('berita')">
+      <button type="button" id="msmTabBerita" class="msm-tab-btn" onclick="switchManageSessionTab('berita')">
         <i class="fa-solid fa-file-signature"></i> 4. Cetak Berita Acara
       </button>
     </div>
 
-    <div class="msp-body">
-      <!-- Bar Filter Ujian & Sesi Global -->
-      <div class="msp-toolbar no-print">
-        <div class="msp-field" style="min-width:220px;">
-          <label for="mspExamSelect">Pilih Jadwal Ujian</label>
-          <select id="mspExamSelect" onchange="onMspExamChange()"></select>
+    <div class="msm-body">
+      <!-- Filter Global Jadwal Ujian -->
+      <div class="msm-toolbar no-print">
+        <div class="msm-field" style="min-width:230px; flex:1;">
+          <label for="msmExamSelect">Pilih Jadwal Ujian</label>
+          <select id="msmExamSelect" onchange="onMsmExamChange()"></select>
         </div>
 
-        <!-- Kontrol khusus Tab 1 (Pembagian Sesi) -->
-        <div id="mspAssignControls" style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
-          <div class="msp-field">
-            <label for="mspSessionCountInput">Jumlah Sesi</label>
-            <input type="number" id="mspSessionCountInput" min="1" max="20" value="2" style="width:78px;" onchange="renderMspActiveView()">
+        <div class="msm-field" id="msmSesiFilterWrap">
+          <label for="msmSesiSelect">Pilih Sesi Cetak</label>
+          <select id="msmSesiSelect" onchange="renderMsmActiveView()">
+            <option value="1">Sesi 1</option>
+          </select>
+        </div>
+
+        <div class="msm-field" id="msmRuangWrap">
+          <label for="msmRuangInput">Ruang Ujian</label>
+          <input type="text" id="msmRuangInput" value="Lab Komputer 01" oninput="renderMsmActiveView()" style="width:155px;">
+        </div>
+
+        <div class="msm-field" id="msmPengawasWrap">
+          <label for="msmPengawasInput">Nama Pengawas</label>
+          <input type="text" id="msmPengawasInput" placeholder="Nama Pengawas..." oninput="renderMsmActiveView()" style="width:165px;">
+        </div>
+      </div>
+
+      <!-- PANEL 1: PEMBAGIAN PESERTA PER SESI -->
+      <div id="msmPanelAssign">
+        <div class="msm-toolbar" style="margin-bottom:12px;">
+          <div class="msm-field">
+            <label for="msmJumlahSesiInput">Jumlah Sesi</label>
+            <input type="number" id="msmJumlahSesiInput" min="1" max="20" value="2" style="width:76px;" onchange="renderMsmAssignTable()">
           </div>
-          <div class="msp-field">
-            <label for="mspCapacityInput">Kuota/Sesi (0=Rata)</label>
-            <input type="number" id="mspCapacityInput" min="0" max="500" value="0" style="width:120px;">
+          <div class="msm-field">
+            <label for="msmKuotaSesiInput">Kuota / Sesi (0 = Rata)</label>
+            <input type="number" id="msmKuotaSesiInput" min="0" max="500" value="0" style="width:125px;">
           </div>
-          <div class="msp-field">
-            <label for="mspClassFilter">Filter Kelas</label>
-            <select id="mspClassFilter" onchange="renderMspActiveView()">
+          <div class="msm-field">
+            <label for="msmFilterKelasSelect">Filter Kelas</label>
+            <select id="msmFilterKelasSelect" onchange="renderMsmAssignTable()">
               <option value="">Semua Kelas</option>
             </select>
           </div>
-          <div class="msp-field">
-            <label for="mspSearchInput">Cari Peserta</label>
-            <input type="text" id="mspSearchInput" placeholder="NISN / Nama..." oninput="renderMspActiveView()" style="width:155px;">
+          <div class="msm-field" style="flex:1; min-width:150px;">
+            <label for="msmSearchStudentInput">Cari Siswa</label>
+            <input type="text" id="msmSearchStudentInput" placeholder="Nama / NISN / Username..." oninput="renderMsmAssignTable()">
           </div>
-          <div class="msp-field">
-            <label for="mspStrictSelect">Aturan Login Sesi</label>
-            <select id="mspStrictSelect">
-              <option value="warn">Peringatan saja</option>
-              <option value="strict">Wajib sesuai sesi</option>
+          <div class="msm-field">
+            <label for="msmStrictModeSelect">Validasi Login Sesi</label>
+            <select id="msmStrictModeSelect">
+              <option value="warn">Peringatan Saja</option>
+              <option value="strict">Wajib Sesuai Sesi</option>
             </select>
           </div>
-          <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:12px;" onclick="mspAutoDistribute()">
+          <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:12px;" onclick="autoDistributeMsmSessions()">
             <i class="fa-solid fa-wand-magic-sparkles"></i> Bagi Otomatis
           </button>
         </div>
 
-        <!-- Kontrol khusus Tab 2, 3, 4 (Cetak per Sesi) -->
-        <div id="mspPrintControls" style="display:none; flex-wrap:wrap; gap:10px; align-items:flex-end;">
-          <div class="msp-field">
-            <label for="mspSessionFilterSelect">Pilih Sesi Cetak</label>
-            <select id="mspSessionFilterSelect" onchange="renderMspActiveView()">
-              <option value="1">Sesi 1</option>
-            </select>
-          </div>
-          <div class="msp-field">
-            <label for="mspRoomInput">Ruang Ujian</label>
-            <input type="text" id="mspRoomInput" value="Lab Komputer / Ruang 01" oninput="renderMspActiveView()" style="width:170px;">
-          </div>
-          <div class="msp-field">
-            <label for="mspProctorNameInput">Nama Pengawas</label>
-            <input type="text" id="mspProctorNameInput" placeholder="Nama pengawas..." oninput="renderMspActiveView()" style="width:170px;">
-          </div>
-        </div>
-      </div>
+        <div id="msmAssignSummaryRow" class="msm-summary-row" style="margin-bottom:12px;"></div>
 
-      <!-- Konten Tab 1: Tabel Pembagian Peserta per Sesi -->
-      <div id="mspAssignSection">
-        <div id="mspSummaryGrid" class="msp-summary-grid" style="margin-bottom:12px;"></div>
-        <div class="msp-table-wrap">
-          <table class="msp-table">
+        <div class="msm-table-wrap">
+          <table class="msm-table">
             <thead>
               <tr>
-                <th style="width:44px;">No</th>
-                <th style="width:130px;">NISN / ID</th>
+                <th style="width:42px;">No</th>
+                <th>NISN / Username</th>
+                <th>Password</th>
                 <th>Nama Peserta</th>
-                <th style="width:120px;">Kelas</th>
-                <th style="width:180px;">Sesi Ujian</th>
+                <th>Kelas</th>
+                <th style="width:170px;">Penempatan Sesi</th>
               </tr>
             </thead>
-            <tbody id="mspAssignTableBody"></tbody>
+            <tbody id="msmAssignTableBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Konten Tab 2, 3, 4: Pratinjau & Cetak Dokumen per Sesi -->
-      <div id="mspPrintSection" style="display:none;">
-        <div id="mspPrintArea" class="msp-print-preview">
-          <div id="mspPrintDocBody"></div>
+      <!-- PANEL 2, 3, 4: PRATINJAU DOKUMEN CETAK -->
+      <div id="msmPanelDocument" class="hidden">
+        <div id="msmPrintableArea" class="msm-preview-paper">
+          <div id="msmDocumentContent"></div>
         </div>
       </div>
     </div>
 
-    <div class="msp-footer no-print">
-      <div id="mspFooterHint" style="font-size:12px; color:#475569;">
-        Atur pembagian sesi lalu klik Simpan agar otomatis digunakan pada cetak Kartu, Daftar Hadir, dan Berita Acara.
+    <div class="msm-footer no-print">
+      <div id="msmFooterHint" style="font-size:12px; color:#475569;">
+        Data peserta dan kredensial login diambil otomatis dari Data Siswa.
       </div>
       <div style="display:flex; gap:8px;">
-        <button type="button" class="btn" style="background:#e2e8f0; color:#1e293b; padding:7px 14px; font-size:12.5px;" onclick="closeMenuSesiPeserta()">
+        <button type="button" class="btn" style="background:#e2e8f0; color:#1e293b; padding:7px 14px; font-size:12.5px;" onclick="closeManageSessionMenuModal()">
           Tutup
         </button>
-        <button type="button" id="mspSaveBtn" class="btn btn-primary" style="padding:7px 14px; font-size:12.5px;" onclick="mspSaveAssignments()">
+        <button type="button" id="msmBtnSaveAssign" class="btn btn-primary" style="padding:7px 14px; font-size:12.5px;" onclick="saveMsmSessionAssignments()">
           <i class="fa-solid fa-floppy-disk"></i> Simpan Pembagian Sesi
         </button>
-        <button type="button" id="mspPrintBtn" class="btn btn-primary" style="display:none; padding:7px 14px; font-size:12.5px;" onclick="mspTriggerPrint()">
+        <button type="button" id="msmBtnPrintDoc" class="btn btn-primary hidden" style="padding:7px 14px; font-size:12.5px;" onclick="printMsmDocument()">
           <i class="fa-solid fa-print"></i> Cetak Dokumen
         </button>
       </div>
@@ -7021,36 +7029,21 @@
 </div>
 
 <script>
-  (function initMenuMengaturSesiPeserta() {
-    const STORAGE_KEY = 'DAP_CBT_EXAM_SESSIONS_V1';
+  (function initManageSessionMenuAddon() {
+    const SESSION_STORAGE_KEY = 'DAP_CBT_EXAM_SESSIONS_V1';
 
-    const mspState = {
-      activeTab: 'bagi', // 'bagi' | 'kartu' | 'hadir' | 'berita'
+    const msmState = {
+      activeTab: 'assign', // 'assign' | 'kartu' | 'hadir' | 'berita'
       examId: '',
-      draftAssignments: {},
-      strictMode: 'warn'
+      draftAssignments: {} // { [studentKey]: sessionNum }
     };
 
     function esc(str) {
-      return String(str || '')
+      return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
-    }
-
-    function loadStore() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveStore(data) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data || {}));
-      } catch (e) {}
     }
 
     function getExams() {
@@ -7066,243 +7059,354 @@
     }
 
     function getStudentKey(st) {
-      return String(st.StudentID || st.NISN || st.UserID || st.Username || st.FullName || '').trim();
+      return String(st.StudentID || st.NISN || st.Username || st.UserID || st.FullName || '').trim();
     }
 
-    function loadDraftForExam(examId) {
-      const store = loadStore();
-      const cfg = store[String(examId || '')] || { strictMode: 'warn', assignments: {} };
-      mspState.draftAssignments = Object.assign({}, cfg.assignments || {});
-      mspState.strictMode = cfg.strictMode || 'warn';
-
-      const strictEl = document.getElementById('mspStrictSelect');
-      if (strictEl) strictEl.value = mspState.strictMode;
-
-      const vals = Object.values(mspState.draftAssignments).map(v => parseInt(v, 10)).filter(n => n > 0);
-      const maxSesi = vals.length ? Math.max(...vals) : 2;
-      const countEl = document.getElementById('mspSessionCountInput');
-      if (countEl) countEl.value = Math.max(1, maxSesi);
+    function getStudentLoginUsername(st) {
+      return String(st.Username || st.NISN || st.StudentID || st.UserID || '-').trim();
     }
 
-    function populateClassFilter() {
-      const sel = document.getElementById('mspClassFilter');
-      if (!sel) return;
-      const prev = sel.value;
-      const classes = Array.from(new Set(
-        getStudents().map(s => String(s.ClassName || s.Class || s.Kelas || '').trim()).filter(Boolean)
-      )).sort();
-      sel.innerHTML = '<option value="">Semua Kelas</option>' +
-        classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      if (classes.includes(prev)) sel.value = prev;
+    function getStudentLoginPassword(st) {
+      return String(st.Password || st.Pass || st.PIN || st.Token || st.BirthDate || '-').trim();
     }
 
-    function populatePrintSessionDropdown() {
-      const sel = document.getElementById('mspSessionFilterSelect');
-      if (!sel) return;
-      const prev = parseInt(sel.value, 10);
-      const assignedNums = Object.values(mspState.draftAssignments)
+    function getStudentName(st) {
+      return String(st.FullName || st.Name || st.Nama || '-').trim();
+    }
+
+    function getStudentClass(st) {
+      return String(st.ClassName || st.Class || st.Kelas || '-').trim();
+    }
+
+    function loadSessionStore() {
+      try {
+        return JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveSessionStore(data) {
+      try {
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(data || {}));
+      } catch (e) {}
+    }
+
+    function getSavedExamConfig(examId) {
+      const store = loadSessionStore();
+      return store[String(examId || '')] || { strictMode: 'warn', assignments: {} };
+    }
+
+    function getAvailableSessions(examId) {
+      const cfg = getSavedExamConfig(examId);
+      const merged = Object.assign({}, cfg.assignments || {}, msmState.draftAssignments || {});
+      const nums = Object.values(merged)
         .map(v => parseInt(v, 10))
         .filter(n => !isNaN(n) && n > 0);
-      const countInput = parseInt((document.getElementById('mspSessionCountInput') || {}).value, 10) || 2;
-      const maxSesi = Math.max(countInput, ...assignedNums, 1);
+      const unique = Array.from(new Set(nums)).sort((a, b) => a - b);
+      return unique.length ? unique : [1, 2];
+    }
 
-      const opts = [];
-      for (let s = 1; s <= maxSesi; s++) {
-        opts.push(`<option value="${s}">Sesi ${s}</option>`);
+    function getStudentsInSession(examId, sessionNum) {
+      const cfg = getSavedExamConfig(examId);
+      const map = Object.keys(msmState.draftAssignments || {}).length
+        ? msmState.draftAssignments
+        : (cfg.assignments || {});
+      const students = getStudents();
+      const target = parseInt(sessionNum, 10);
+
+      const list = students.filter(st => parseInt(map[getStudentKey(st)], 10) === target);
+      if (!list.length && Object.keys(map).length === 0 && target === 1) {
+        return students;
       }
-      sel.innerHTML = opts.join('');
-      if (prev >= 1 && prev <= maxSesi) {
-        sel.value = String(prev);
+      return list;
+    }
+
+    // 1. Suntikkan Item Menu "Mengatur Sesi Peserta" ke Sidebar Navigasi yang sudah ada
+    function injectSidebarMenuItem() {
+      if (document.getElementById('navItemMengaturSesiPeserta')) return;
+
+      // Cari container menu navigasi di aplikasi
+      const navCandidates = [
+        document.querySelector('#adminSidebar nav'),
+        document.querySelector('.sidebar-nav'),
+        document.querySelector('aside nav'),
+        document.querySelector('nav')
+      ].filter(Boolean);
+
+      if (navCandidates.length > 0) {
+        const navEl = navCandidates[0];
+        const sampleItem = navEl.querySelector('a, button, .nav-item, .menu-item');
+        const menuBtn = document.createElement(sampleItem && sampleItem.tagName === 'A' ? 'a' : 'button');
+        menuBtn.id = 'navItemMengaturSesiPeserta';
+        if (menuBtn.tagName === 'A') {
+          menuBtn.href = 'javascript:void(0)';
+        } else {
+          menuBtn.type = 'button';
+        }
+        if (sampleItem && sampleItem.className) {
+          menuBtn.className = sampleItem.className.replace(/\bactive\b/g, '').trim();
+        } else {
+          menuBtn.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border:none;background:transparent;color:inherit;font-weight:600;cursor:pointer;text-align:left;';
+        }
+        menuBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> <span>Mengatur Sesi Peserta</span>';
+        menuBtn.onclick = function (e) {
+          e.preventDefault();
+          window.openManageSessionMenuModal('assign');
+        };
+        navEl.appendChild(menuBtn);
+      }
+
+      // Tampilkan tombol akses cepat jika user adalah admin/guru/proktor
+      updateFloatingButtonVisibility();
+    }
+
+    function updateFloatingButtonVisibility() {
+      const floatBtn = document.getElementById('floatingManageSessionBtn');
+      if (!floatBtn) return;
+      const role = (typeof STATE !== 'undefined' && STATE.user && STATE.user.Role)
+        ? String(STATE.user.Role).toLowerCase()
+        : '';
+      const runnerEl = document.getElementById('examRunnerView');
+      const isExamRunning = runnerEl && !runnerEl.classList.contains('hidden');
+
+      if (!isExamRunning && (role === 'admin' || role === 'guru' || role === 'proktor' || role === 'teacher')) {
+        floatBtn.classList.remove('hidden');
+      } else {
+        floatBtn.classList.add('hidden');
       }
     }
 
-    window.openMenuSesiPeserta = function (initialTab = 'bagi', initialExamId = '') {
+    window.openManageSessionMenuModal = function (tab = 'assign', preselectExamId = '') {
       const exams = getExams();
-      const examSel = document.getElementById('mspExamSelect');
-      if (examSel) {
-        examSel.innerHTML = exams.length
+      const examSelect = document.getElementById('msmExamSelect');
+      if (examSelect) {
+        examSelect.innerHTML = exams.length
           ? exams.map(ex => `<option value="${esc(ex.ExamID)}">${esc(ex.ExamTitle || ex.Title || ex.ExamID)} (${esc(ex.ExamID)})</option>`).join('')
           : '<option value="DEFAULT">Ujian Aktif</option>';
 
-        if (initialExamId && exams.some(ex => String(ex.ExamID) === String(initialExamId))) {
-          examSel.value = String(initialExamId);
+        if (preselectExamId && exams.some(e => String(e.ExamID) === String(preselectExamId))) {
+          examSelect.value = String(preselectExamId);
         }
-        mspState.examId = examSel.value;
       }
 
-      loadDraftForExam(mspState.examId);
+      msmState.examId = examSelect ? examSelect.value : 'DEFAULT';
+      loadExamDraftIntoState(msmState.examId);
       populateClassFilter();
-      populatePrintSessionDropdown();
-      window.switchMspTab(initialTab || 'bagi');
-      document.getElementById('menuSesiPesertaOverlay').classList.remove('hidden');
+      populateSesiDropdown();
+      window.switchManageSessionTab(tab || 'assign');
+      document.getElementById('manageSessionMenuModal').classList.remove('hidden');
     };
 
-    window.closeMenuSesiPeserta = function () {
-      document.getElementById('menuSesiPesertaOverlay').classList.add('hidden');
+    window.closeManageSessionMenuModal = function () {
+      document.getElementById('manageSessionMenuModal').classList.add('hidden');
     };
 
-    window.onMspExamChange = function () {
-      const examSel = document.getElementById('mspExamSelect');
-      mspState.examId = examSel ? examSel.value : '';
-      loadDraftForExam(mspState.examId);
-      populatePrintSessionDropdown();
-      renderMspActiveView();
+    function loadExamDraftIntoState(examId) {
+      const cfg = getSavedExamConfig(examId);
+      msmState.draftAssignments = Object.assign({}, cfg.assignments || {});
+      const strictEl = document.getElementById('msmStrictModeSelect');
+      if (strictEl) strictEl.value = cfg.strictMode || 'warn';
+
+      const nums = Object.values(msmState.draftAssignments)
+        .map(v => parseInt(v, 10))
+        .filter(n => !isNaN(n) && n > 0);
+      const maxSesi = nums.length ? Math.max(...nums) : 2;
+      const jmlEl = document.getElementById('msmJumlahSesiInput');
+      if (jmlEl) jmlEl.value = Math.max(1, maxSesi);
+    }
+
+    window.onMsmExamChange = function () {
+      const examSelect = document.getElementById('msmExamSelect');
+      msmState.examId = examSelect ? examSelect.value : 'DEFAULT';
+      loadExamDraftIntoState(msmState.examId);
+      populateSesiDropdown();
+      renderMsmActiveView();
     };
 
-    window.switchMspTab = function (tab) {
-      mspState.activeTab = tab;
-      const tabIds = {
-        bagi: 'mspTabBagi',
-        kartu: 'mspTabKartu',
-        hadir: 'mspTabHadir',
-        berita: 'mspTabBerita'
+    function populateClassFilter() {
+      const sel = document.getElementById('msmFilterKelasSelect');
+      if (!sel) return;
+      const classes = Array.from(new Set(getStudents().map(getStudentClass).filter(c => c && c !== '-'))).sort();
+      sel.innerHTML = '<option value="">Semua Kelas</option>' +
+        classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    }
+
+    function populateSesiDropdown() {
+      const sel = document.getElementById('msmSesiSelect');
+      if (!sel) return;
+      const sessions = getAvailableSessions(msmState.examId);
+      const prev = parseInt(sel.value, 10);
+      sel.innerHTML = sessions.map(s => `<option value="${s}">Sesi ${s}</option>`).join('');
+      sel.value = sessions.includes(prev) ? String(prev) : String(sessions[0]);
+    }
+
+    window.switchManageSessionTab = function (tab) {
+      msmState.activeTab = tab;
+
+      const tabButtons = {
+        assign: 'msmTabAssign',
+        kartu: 'msmTabKartu',
+        hadir: 'msmTabHadir',
+        berita: 'msmTabBerita'
       };
-      Object.keys(tabIds).forEach(key => {
-        const el = document.getElementById(tabIds[key]);
+      Object.keys(tabButtons).forEach(key => {
+        const el = document.getElementById(tabButtons[key]);
         if (el) el.classList.toggle('active', key === tab);
       });
 
-      const isBagi = tab === 'bagi';
-      document.getElementById('mspAssignControls').style.display = isBagi ? 'flex' : 'none';
-      document.getElementById('mspPrintControls').style.display = isBagi ? 'none' : 'flex';
-      document.getElementById('mspAssignSection').style.display = isBagi ? 'block' : 'none';
-      document.getElementById('mspPrintSection').style.display = isBagi ? 'none' : 'block';
-      document.getElementById('mspSaveBtn').style.display = isBagi ? 'inline-flex' : 'none';
-      document.getElementById('mspPrintBtn').style.display = isBagi ? 'none' : 'inline-flex';
+      const isAssign = tab === 'assign';
+      document.getElementById('msmPanelAssign').classList.toggle('hidden', !isAssign);
+      document.getElementById('msmPanelDocument').classList.toggle('hidden', isAssign);
+      document.getElementById('msmBtnSaveAssign').classList.toggle('hidden', !isAssign);
+      document.getElementById('msmBtnPrintDoc').classList.toggle('hidden', isAssign);
 
-      const hint = document.getElementById('mspFooterHint');
-      if (hint) {
-        hint.textContent = isBagi
-          ? 'Atur pembagian sesi lalu klik Simpan agar otomatis digunakan pada cetak Kartu, Daftar Hadir, dan Berita Acara.'
-          : 'Pilih sesi dan lengkapi ruang/pengawas, lalu klik Cetak Dokumen.';
-      }
+      document.getElementById('msmSesiFilterWrap').classList.toggle('hidden', isAssign);
+      document.getElementById('msmRuangWrap').classList.toggle('hidden', isAssign);
+      document.getElementById('msmPengawasWrap').classList.toggle('hidden', isAssign || tab === 'kartu');
 
-      if (!isBagi) {
-        populatePrintSessionDropdown();
+      if (!isAssign) {
+        populateSesiDropdown();
       }
-      renderMspActiveView();
+      renderMsmActiveView();
     };
 
-    function getFilteredStudents() {
-      const students = getStudents();
-      const clsFilter = String((document.getElementById('mspClassFilter') || {}).value || '').trim().toLowerCase();
-      const query = String((document.getElementById('mspSearchInput') || {}).value || '').trim().toLowerCase();
-
-      return students.filter(st => {
-        const cls = String(st.ClassName || st.Class || st.Kelas || '').trim().toLowerCase();
-        const key = getStudentKey(st).toLowerCase();
-        const name = String(st.FullName || st.Name || '').toLowerCase();
-        const okCls = !clsFilter || cls === clsFilter;
-        const okQuery = !query || key.includes(query) || name.includes(query);
-        return okCls && okQuery;
-      });
-    }
-
-    window.mspChangeStudentSession = function (studentKey, val) {
-      const s = parseInt(val, 10);
-      if (!studentKey) return;
-      if (!s || s < 1) {
-        delete mspState.draftAssignments[studentKey];
+    window.renderMsmActiveView = function () {
+      if (msmState.activeTab === 'assign') {
+        renderMsmAssignTable();
       } else {
-        mspState.draftAssignments[studentKey] = s;
+        renderMsmDocumentPreview();
       }
-      renderMspSummary();
     };
 
-    window.mspAutoDistribute = function () {
-      const count = Math.max(1, parseInt((document.getElementById('mspSessionCountInput') || {}).value, 10) || 2);
-      const cap = Math.max(0, parseInt((document.getElementById('mspCapacityInput') || {}).value, 10) || 0);
-      const list = getFilteredStudents();
+    // --- FUNGSI 1: PEMBAGIAN PESERTA UJIAN PER SESI ---
+    window.onMsmStudentSessionSelect = function (studentKey, val) {
+      const s = parseInt(val, 10);
+      if (!s || s < 1) {
+        delete msmState.draftAssignments[studentKey];
+      } else {
+        msmState.draftAssignments[studentKey] = s;
+      }
+      renderMsmAssignSummary();
+    };
 
-      if (!list.length) {
-        if (typeof showToast === 'function') showToast('Tidak ada peserta pada filter kelas/pencarian saat ini.', 'warning');
+    window.autoDistributeMsmSessions = function () {
+      const jmlSesi = Math.max(1, parseInt(document.getElementById('msmJumlahSesiInput').value, 10) || 1);
+      const kuota = Math.max(0, parseInt(document.getElementById('msmKuotaSesiInput').value, 10) || 0);
+      const filteredStudents = getFilteredStudents();
+
+      if (!filteredStudents.length) {
+        if (typeof showToast === 'function') showToast('Data siswa kosong pada filter ini.', 'warning');
         return;
       }
 
-      mspState.draftAssignments = {};
-      if (cap > 0) {
-        list.forEach((st, idx) => {
+      msmState.draftAssignments = {};
+      if (kuota > 0) {
+        filteredStudents.forEach((st, idx) => {
           const key = getStudentKey(st);
-          const sesiNum = Math.min(count, Math.floor(idx / cap) + 1);
-          if (key) mspState.draftAssignments[key] = sesiNum;
+          const sesiNum = Math.min(jmlSesi, Math.floor(idx / kuota) + 1);
+          if (key) msmState.draftAssignments[key] = sesiNum;
         });
       } else {
-        const total = list.length;
-        const base = Math.floor(total / count);
-        const rem = total % count;
-        let idx = 0;
-        for (let s = 1; s <= count; s++) {
-          const size = base + (s <= rem ? 1 : 0);
-          for (let k = 0; k < size && idx < total; k++, idx++) {
-            const key = getStudentKey(list[idx]);
-            if (key) mspState.draftAssignments[key] = s;
+        const total = filteredStudents.length;
+        const base = Math.floor(total / jmlSesi);
+        const rem = total % jmlSesi;
+        let ptr = 0;
+        for (let s = 1; s <= jmlSesi; s++) {
+          const count = base + (s <= rem ? 1 : 0);
+          for (let i = 0; i < count && ptr < total; i++, ptr++) {
+            const key = getStudentKey(filteredStudents[ptr]);
+            if (key) msmState.draftAssignments[key] = s;
           }
         }
       }
 
-      renderMspActiveView();
+      renderMsmAssignTable();
       if (typeof showToast === 'function') {
-        showToast(`Peserta berhasil dibagi otomatis ke ${count} sesi.`, 'success');
+        showToast(`Berhasil membagi ${filteredStudents.length} peserta ke ${jmlSesi} sesi.`, 'success');
       }
     };
 
-    function renderMspSummary() {
-      const grid = document.getElementById('mspSummaryGrid');
-      if (!grid) return;
-      const count = Math.max(1, parseInt((document.getElementById('mspSessionCountInput') || {}).value, 10) || 2);
+    function getFilteredStudents() {
+      const clsFilter = String((document.getElementById('msmFilterKelasSelect') || {}).value || '').toLowerCase();
+      const q = String((document.getElementById('msmSearchStudentInput') || {}).value || '').trim().toLowerCase();
+
+      return getStudents().filter(st => {
+        const cls = getStudentClass(st).toLowerCase();
+        const key = getStudentKey(st).toLowerCase();
+        const uname = getStudentLoginUsername(st).toLowerCase();
+        const name = getStudentName(st).toLowerCase();
+
+        const matchCls = !clsFilter || cls === clsFilter;
+        const matchQ = !q || key.includes(q) || uname.includes(q) || name.includes(q);
+        return matchCls && matchQ;
+      });
+    }
+
+    function renderMsmAssignSummary() {
+      const row = document.getElementById('msmAssignSummaryRow');
+      if (!row) return;
+      const jmlSesi = Math.max(1, parseInt(document.getElementById('msmJumlahSesiInput').value, 10) || 2);
       const students = getStudents();
-      const tally = {};
-      for (let s = 1; s <= count; s++) tally[s] = 0;
-      let unassigned = 0;
+      const counts = {};
+      for (let s = 1; s <= jmlSesi; s++) counts[s] = 0;
+      let belum = 0;
 
       students.forEach(st => {
-        const key = getStudentKey(st);
-        const s = parseInt(mspState.draftAssignments[key], 10);
-        if (s > 0) tally[s] = (tally[s] || 0) + 1;
-        else unassigned += 1;
+        const s = parseInt(msmState.draftAssignments[getStudentKey(st)], 10);
+        if (s > 0) {
+          counts[s] = (counts[s] || 0) + 1;
+        } else {
+          belum += 1;
+        }
       });
 
       const html = [];
-      for (let s = 1; s <= count; s++) {
-        html.push(`<div class="msp-summary-card"><strong>Sesi ${s}</strong><span>${tally[s] || 0} peserta</span></div>`);
+      for (let s = 1; s <= jmlSesi; s++) {
+        html.push(`<div class="msm-stat-box"><strong>Sesi ${s}</strong><span>${counts[s] || 0} peserta</span></div>`);
       }
-      html.push(`<div class="msp-summary-card" style="background:#f8fafc; border-color:#e2e8f0;"><strong style="color:#475569;">Belum Diatur</strong><span>${unassigned} peserta</span></div>`);
-      grid.innerHTML = html.join('');
+      html.push(`<div class="msm-stat-box" style="background:#f8fafc;border-color:#cbd5e1;"><strong style="color:#475569;">Belum Diatur</strong><span>${belum} peserta</span></div>`);
+      row.innerHTML = html.join('');
     }
 
-    function renderMspAssignTable() {
-      const tbody = document.getElementById('mspAssignTableBody');
+    window.renderMsmAssignTable = function () {
+      const tbody = document.getElementById('msmAssignTableBody');
       if (!tbody) return;
-      const countInput = Math.max(1, parseInt((document.getElementById('mspSessionCountInput') || {}).value, 10) || 2);
-      const maxAssigned = Math.max(0, ...Object.values(mspState.draftAssignments).map(v => parseInt(v, 10) || 0));
-      const totalSesi = Math.max(countInput, maxAssigned);
+      const jmlSesi = Math.max(
+        1,
+        parseInt(document.getElementById('msmJumlahSesiInput').value, 10) || 2,
+        ...Object.values(msmState.draftAssignments).map(v => parseInt(v, 10) || 0)
+      );
       const list = getFilteredStudents();
 
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Tidak ada data peserta.</td></tr>';
-        renderMspSummary();
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#64748b;">Tidak ada data siswa ditemukan.</td></tr>';
+        renderMsmAssignSummary();
         return;
       }
 
-      tbody.innerHTML = list.map((st, i) => {
+      tbody.innerHTML = list.map((st, idx) => {
         const key = getStudentKey(st);
-        const name = st.FullName || st.Name || '-';
-        const cls = st.ClassName || st.Class || st.Kelas || '-';
-        const currentSesi = parseInt(mspState.draftAssignments[key], 10) || 0;
+        const uname = getStudentLoginUsername(st);
+        const pass = getStudentLoginPassword(st);
+        const name = getStudentName(st);
+        const cls = getStudentClass(st);
+        const curSesi = parseInt(msmState.draftAssignments[key], 10) || '';
 
         let options = '<option value="">-- Belum Diatur --</option>';
-        for (let s = 1; s <= totalSesi; s++) {
-          options += `<option value="${s}" ${currentSesi === s ? 'selected' : ''}>Sesi ${s}</option>`;
+        for (let s = 1; s <= jmlSesi; s++) {
+          options += `<option value="${s}" ${curSesi === s ? 'selected' : ''}>Sesi ${s}</option>`;
         }
 
         return `
           <tr>
-            <td>${i + 1}</td>
-            <td><strong>${esc(key)}</strong></td>
+            <td>${idx + 1}</td>
+            <td><strong>${esc(uname)}</strong></td>
+            <td><code>${esc(pass)}</code></td>
             <td>${esc(name)}</td>
             <td>${esc(cls)}</td>
             <td>
-              <select onchange="mspChangeStudentSession('${esc(key)}', this.value)" style="width:100%; padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px;">
+              <select onchange="onMsmStudentSessionSelect('${esc(key)}', this.value)" style="width:100%; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px;">
                 ${options}
               </select>
             </td>
@@ -7310,263 +7414,244 @@
         `;
       }).join('');
 
-      renderMspSummary();
-    }
+      renderMsmAssignSummary();
+    };
 
-    window.mspSaveAssignments = function () {
-      if (!mspState.examId) return;
-      const store = loadStore();
-      const strictVal = (document.getElementById('mspStrictSelect') || {}).value || 'warn';
-      store[mspState.examId] = {
-        strictMode: strictVal,
-        assignments: Object.assign({}, mspState.draftAssignments),
+    window.saveMsmSessionAssignments = function () {
+      const examId = msmState.examId;
+      if (!examId) return;
+      const strictMode = (document.getElementById('msmStrictModeSelect') || {}).value || 'warn';
+      const store = loadSessionStore();
+      store[examId] = {
+        strictMode: strictMode,
+        assignments: Object.assign({}, msmState.draftAssignments),
         updatedAt: new Date().toISOString()
       };
-      saveStore(store);
+      saveSessionStore(store);
 
       if (typeof window.renderExamsTable === 'function') {
         window.renderExamsTable();
       }
       if (typeof showToast === 'function') {
-        showToast('Pengaturan pembagian sesi peserta berhasil disimpan.', 'success');
+        showToast('Pembagian sesi peserta berhasil disimpan.', 'success');
       }
     };
 
-    function getParticipantsForSession(sesiNum) {
-      const students = getStudents();
-      const assignments = mspState.draftAssignments || {};
-      const matched = students.filter(st => parseInt(assignments[getStudentKey(st)], 10) === sesiNum);
-      if (!matched.length && Object.keys(assignments).length === 0 && sesiNum === 1) {
-        return students;
-      }
-      return matched;
-    }
-
-    function renderMspDocumentPreview() {
-      const box = document.getElementById('mspPrintDocBody');
-      if (!box) return;
+    // --- FUNGSI 2, 3, 4: CETAK KARTU PESERTA, DAFTAR HADIR, & BERITA ACARA ---
+    function renderMsmDocumentPreview() {
+      const target = document.getElementById('msmDocumentContent');
+      if (!target) return;
 
       const exams = getExams();
-      const examObj = exams.find(e => String(e.ExamID) === String(mspState.examId)) || {
-        ExamID: mspState.examId,
-        ExamTitle: mspState.examId || 'Ujian CBT'
+      const examObj = exams.find(e => String(e.ExamID) === String(msmState.examId)) || {
+        ExamID: msmState.examId,
+        ExamTitle: 'Ujian Berbasis Komputer (CBT)'
       };
       const examTitle = examObj.ExamTitle || examObj.Title || examObj.ExamID;
       const subject = examObj.Subject || examObj.Mapel || '';
-      const token = examObj.Token || examObj.ExamToken || '-';
-      const sesiNum = parseInt((document.getElementById('mspSessionFilterSelect') || {}).value, 10) || 1;
-      const room = (document.getElementById('mspRoomInput') || {}).value || 'Ruang Ujian';
-      const proctor = (document.getElementById('mspProctorNameInput') || {}).value || '...........................';
-      const participants = getParticipantsForSession(sesiNum);
+      const tokenUjian = examObj.Token || examObj.ExamToken || '-';
+      const sesiNum = parseInt((document.getElementById('msmSesiSelect') || {}).value, 10) || 1;
+      const ruang = (document.getElementById('msmRuangInput') || {}).value || 'Ruang Ujian';
+      const pengawas = (document.getElementById('msmPengawasInput') || {}).value || '...........................';
 
-      const buildHeader = (title) => `
-        <div class="msp-doc-kop">
-          <h3>${esc(title)}</h3>
-          <p><strong>Ujian:</strong> ${esc(examTitle)}${subject ? ' • <strong>Mapel:</strong> ' + esc(subject) : ''}</p>
-          <p><strong>Sesi:</strong> Sesi ${esc(sesiNum)} &nbsp;|&nbsp; <strong>Ruang:</strong> ${esc(room)}</p>
+      const participants = getStudentsInSession(msmState.examId, sesiNum);
+
+      const kop = (judul) => `
+        <div class="msm-kop">
+          <h3>${esc(judul)}</h3>
+          <p><strong>Ujian:</strong> ${esc(examTitle)}${subject ? ' &nbsp;|&nbsp; <strong>Mata Pelajaran:</strong> ' + esc(subject) : ''}</p>
+          <p><strong>Sesi:</strong> Sesi ${esc(sesiNum)} &nbsp;|&nbsp; <strong>Ruang:</strong> ${esc(ruang)} &nbsp;|&nbsp; <strong>Jumlah Peserta:</strong> ${participants.length} Siswa</p>
         </div>
       `;
 
-      if (mspState.activeTab === 'kartu') {
-        const cards = participants.length
-          ? participants.map((st, idx) => `
-              <div class="msp-kartu-box">
-                <div class="msp-kartu-head">
-                  <span>KARTU PESERTA UJIAN</span>
-                  <span>SESI ${esc(sesiNum)}</span>
-                </div>
-                <div class="msp-kartu-line"><span class="msp-kartu-lbl">No. Peserta</span><span>: ${idx + 1}</span></div>
-                <div class="msp-kartu-line"><span class="msp-kartu-lbl">NISN / ID</span><span>: <strong>${esc(getStudentKey(st))}</strong></span></div>
-                <div class="msp-kartu-line"><span class="msp-kartu-lbl">Nama Siswa</span><span>: <strong>${esc(st.FullName || st.Name || '-')}</strong></span></div>
-                <div class="msp-kartu-line"><span class="msp-kartu-lbl">Kelas</span><span>: ${esc(st.ClassName || st.Class || st.Kelas || '-')}</span></div>
-                <div class="msp-kartu-line"><span class="msp-kartu-lbl">Ruang / Sesi</span><span>: ${esc(room)} / Sesi ${esc(sesiNum)}</span></div>
-                <div class="msp-kartu-line"><span class="msp-kartu-lbl">Token Ujian</span><span>: ${esc(token)}</span></div>
-              </div>
-            `).join('')
-          : '<p style="text-align:center; color:#64748b; padding:24px;">Belum ada peserta pada Sesi ' + esc(sesiNum) + '.</p>';
+      // 2. CETAK KARTU PESERTA (MEMBACA DATA SISWA AGAR BISA LOGIN)
+      if (msmState.activeTab === 'kartu') {
+        if (!participants.length) {
+          target.innerHTML = kop('KARTU PESERTA UJIAN PERSESI') +
+            '<p style="text-align:center; color:#64748b; padding:24px;">Belum ada peserta yang ditempatkan pada Sesi ' + esc(sesiNum) + '.</p>';
+          return;
+        }
 
-        box.innerHTML = buildHeader('KARTU PESERTA UJIAN PERSESI') + `<div class="msp-kartu-grid">${cards}</div>`;
+        const cards = participants.map((st, idx) => {
+          const uname = getStudentLoginUsername(st);
+          const pass = getStudentLoginPassword(st);
+          const name = getStudentName(st);
+          const cls = getStudentClass(st);
+
+          return `
+            <div class="msm-kartu-box">
+              <div class="msm-kartu-head">
+                <span>KARTU LOGIN PESERTA CBT</span>
+                <span>SESI ${esc(sesiNum)}</span>
+              </div>
+              <div class="msm-kartu-line"><span class="msm-kartu-lbl">No. Peserta</span><span>: ${idx + 1} / Sesi ${esc(sesiNum)}</span></div>
+              <div class="msm-kartu-line"><span class="msm-kartu-lbl">Nama Siswa</span><span>: <strong>${esc(name)}</strong></span></div>
+              <div class="msm-kartu-line"><span class="msm-kartu-lbl">Kelas</span><span>: ${esc(cls)}</span></div>
+              <div class="msm-kartu-line"><span class="msm-kartu-lbl">Ruang Ujian</span><span>: ${esc(ruang)}</span></div>
+              <div class="msm-login-box">
+                <div><strong>Username Login:</strong> ${esc(uname)}</div>
+                <div><strong>Password Login:</strong> ${esc(pass)}</div>
+                <div><strong>Token Ujian:</strong> ${esc(tokenUjian)}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        target.innerHTML = kop('KARTU PESERTA UJIAN PERSESI') + `<div class="msm-kartu-grid">${cards}</div>`;
         return;
       }
 
-      if (mspState.activeTab === 'hadir') {
+      // 3. CETAK DAFTAR HADIR SESUAI SESI (MEMBACA DATA SISWA)
+      if (msmState.activeTab === 'hadir') {
         const rows = participants.length
           ? participants.map((st, idx) => {
-              const ttd = (idx + 1) % 2 === 1 ? `${idx + 1}. ____________` : `&nbsp;&nbsp;&nbsp;&nbsp;${idx + 1}. ____________`;
+              const uname = getStudentLoginUsername(st);
+              const name = getStudentName(st);
+              const cls = getStudentClass(st);
+              const ttd = (idx + 1) % 2 === 1
+                ? `${idx + 1}. ____________`
+                : `&nbsp;&nbsp;&nbsp;&nbsp;${idx + 1}. ____________`;
               return `
                 <tr>
                   <td style="text-align:center;">${idx + 1}</td>
-                  <td>${esc(getStudentKey(st))}</td>
-                  <td>${esc(st.FullName || st.Name || '-')}</td>
-                  <td>${esc(st.ClassName || st.Class || st.Kelas || '-')}</td>
+                  <td>${esc(uname)}</td>
+                  <td>${esc(name)}</td>
+                  <td>${esc(cls)}</td>
                   <td>${ttd}</td>
                 </tr>
               `;
             }).join('')
-          : '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Belum ada peserta pada Sesi ' + esc(sesiNum) + '.</td></tr>';
+          : '<tr><td colspan="5" style="text-align:center; padding:18px; color:#64748b;">Belum ada peserta pada Sesi ' + esc(sesiNum) + '.</td></tr>';
 
-        box.innerHTML = buildHeader('DAFTAR HADIR PESERTA UJIAN PERSESI') + `
-          <table class="msp-doc-table">
+        target.innerHTML = kop('DAFTAR HADIR PESERTA UJIAN PERSESI') + `
+          <table class="msm-doc-table">
             <thead>
               <tr>
                 <th style="width:42px; text-align:center;">No</th>
-                <th style="width:125px;">NISN / ID</th>
-                <th>Nama Peserta</th>
+                <th style="width:130px;">NISN / Username</th>
+                <th>Nama Lengkap Peserta</th>
                 <th style="width:110px;">Kelas</th>
-                <th style="width:175px;">Tanda Tangan</th>
+                <th style="width:180px;">Tanda Tangan</th>
               </tr>
             </thead>
             <tbody>${rows}</tbody>
           </table>
-          <div class="msp-ttd-grid">
+          <div class="msm-ttd-row">
             <div>
               <div>Mengetahui,</div>
-              <div><strong>Proktor / Koordinator</strong></div>
-              <div class="msp-ttd-space"></div>
+              <div><strong>Proktor / Koordinator Ujian</strong></div>
+              <div style="height:60px;"></div>
               <div>( _________________________ )</div>
             </div>
             <div>
               <div>Pengawas Ruangan,</div>
               <div><strong>Sesi ${esc(sesiNum)}</strong></div>
-              <div class="msp-ttd-space"></div>
-              <div>( ${esc(proctor)} )</div>
+              <div style="height:60px;"></div>
+              <div>( ${esc(pengawas)} )</div>
             </div>
           </div>
         `;
         return;
       }
 
-      // Tab 4: Berita Acara
-      const dateText = new Date().toLocaleDateString('id-ID', {
+      // 4. CETAK BERITA ACARA SESUAI SESI (MEMBACA DATA SISWA)
+      const tanggalHariIni = new Date().toLocaleDateString('id-ID', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
         year: 'numeric'
       });
 
-      box.innerHTML = buildHeader('BERITA ACARA PELAKSANAAN UJIAN PERSESI') + `
-        <table class="msp-ba-table">
-          <tr><td style="width:210px;"><strong>Hari / Tanggal</strong></td><td>: ${esc(dateText)}</td></tr>
-          <tr><td><strong>Nama Ujian</strong></td><td>: ${esc(examTitle)}</td></tr>
-          <tr><td><strong>Sesi / Ruang</strong></td><td>: Sesi ${esc(sesiNum)} / ${esc(room)}</td></tr>
-          <tr><td><strong>Jumlah Peserta Seharusnya</strong></td><td>: ${participants.length} peserta</td></tr>
-          <tr><td><strong>Jumlah Peserta Hadir</strong></td><td>: _______ peserta &nbsp;|&nbsp; <strong>Tidak Hadir:</strong> _______ peserta</td></tr>
-          <tr><td><strong>Catatan Selama Ujian</strong></td><td>: _______________________________________________________<br>&nbsp;&nbsp;_______________________________________________________</td></tr>
-        </table>
-        <p style="font-size:12.5px; line-height:1.5;">
-          Demikian Berita Acara pelaksanaan ujian pada Sesi ${esc(sesiNum)} ini dibuat dengan sesungguhnya untuk dipergunakan sebagaimana mestinya.
+      target.innerHTML = kop('BERITA ACARA PELAKSANAAN UJIAN PERSESI') + `
+        <p style="font-size:12.5px; line-height:1.55; margin-bottom:10px;">
+          Pada hari ini <strong>${esc(tanggalHariIni)}</strong>, telah diselenggarakan Ujian Berbasis Komputer (CBT) dengan rincian pelaksanaan sebagai berikut:
         </p>
-        <div class="msp-ttd-grid">
+        <table class="msm-ba-table">
+          <tr>
+            <td style="width:220px;"><strong>Nama Ujian / Mapel</strong></td>
+            <td>: ${esc(examTitle)}${subject ? ' (' + esc(subject) + ')' : ''}</td>
+          </tr>
+          <tr>
+            <td><strong>Sesi / Ruang Pelaksanaan</strong></td>
+            <td>: Sesi ${esc(sesiNum)} / ${esc(ruang)}</td>
+          </tr>
+          <tr>
+            <td><strong>Jumlah Peserta Seharusnya</strong></td>
+            <td>: <strong>${participants.length}</strong> peserta (berdasarkan data pembagian sesi)</td>
+          </tr>
+          <tr>
+            <td><strong>Jumlah Peserta Hadir</strong></td>
+            <td>: ________ peserta</td>
+          </tr>
+          <tr>
+            <td><strong>Jumlah Peserta Tidak Hadir</strong></td>
+            <td>: ________ peserta</td>
+          </tr>
+          <tr>
+            <td><strong>Nomor / Nama Peserta Tidak Hadir</strong></td>
+            <td>: _______________________________________________________</td>
+          </tr>
+          <tr>
+            <td><strong>Catatan Selama Ujian</strong></td>
+            <td>: _______________________________________________________<br>&nbsp;&nbsp;_______________________________________________________</td>
+          </tr>
+        </table>
+        <p style="font-size:12.5px; line-height:1.55;">
+          Demikian Berita Acara pelaksanaan ujian Sesi ${esc(sesiNum)} ini dibuat dengan sesungguhnya untuk dipergunakan sebagaimana mestinya.
+        </p>
+        <div class="msm-ttd-row">
           <div>
             <div>Proktor / Teknisi Ruang,</div>
             <div><strong>Sesi ${esc(sesiNum)}</strong></div>
-            <div class="msp-ttd-space"></div>
+            <div style="height:62px;"></div>
             <div>( _________________________ )</div>
           </div>
           <div>
             <div>Pengawas Ujian,</div>
             <div><strong>Sesi ${esc(sesiNum)}</strong></div>
-            <div class="msp-ttd-space"></div>
-            <div>( ${esc(proctor)} )</div>
+            <div style="height:62px;"></div>
+            <div>( ${esc(pengawas)} )</div>
           </div>
         </div>
       `;
     }
 
-    window.renderMspActiveView = function () {
-      if (mspState.activeTab === 'bagi') {
-        renderMspAssignTable();
-      } else {
-        renderMspDocumentPreview();
-      }
+    window.printMsmDocument = function () {
+      renderMsmDocumentPreview();
+      setTimeout(() => {
+        window.print();
+      }, 120);
     };
 
-    window.mspTriggerPrint = function () {
-      renderMspDocumentPreview();
-      setTimeout(() => window.print(), 120);
-    };
-
-    // 1. Suntikkan item menu "Mengatur Sesi Peserta" ke sidebar/navigasi yang sudah ada secara non-destruktif
-    function injectNavigationMenuItem() {
-      if (document.getElementById('navItemMengaturSesiPeserta')) return;
-
-      // Cari container navigasi sidebar/header yang biasa dipakai aplikasi
-      const navSelectors = [
-        '.sidebar-nav',
-        '.sidebar-menu',
-        'aside nav',
-        '#adminSidebar nav',
-        '#sidebarMenu',
-        '.nav-list',
-        'nav'
-      ];
-      let navContainer = null;
-      for (const sel of navSelectors) {
-        const found = document.querySelector(sel);
-        if (found && found.querySelector('a, button, li')) {
-          navContainer = found;
-          break;
-        }
-      }
-
-      if (navContainer) {
-        const sampleItem = navContainer.querySelector('a, button');
-        const menuEl = document.createElement('button');
-        menuEl.type = 'button';
-        menuEl.id = 'navItemMengaturSesiPeserta';
-        if (sampleItem && sampleItem.className) {
-          menuEl.className = sampleItem.className.replace(/\bactive\b/g, '').trim();
-        } else {
-          menuEl.style.cssText = 'width:100%; text-align:left; padding:10px 14px; border:none; background:transparent; color:inherit; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:10px;';
-        }
-        menuEl.innerHTML = '<i class="fa-solid fa-layer-group"></i> <span>Mengatur Sesi Peserta</span>';
-        menuEl.onclick = function (e) {
-          e.preventDefault();
-          window.openMenuSesiPeserta('bagi');
-        };
-        navContainer.appendChild(menuEl);
-      } else {
-        // Jika sidebar tidak ada di halaman ini, tampilkan tombol menu melayang untuk admin/guru
-        const floatBtn = document.getElementById('mspFloatingMenuBtn');
-        const role = (typeof STATE !== 'undefined' && STATE.user && STATE.user.Role)
-          ? String(STATE.user.Role).toLowerCase()
-          : '';
-        if (floatBtn && role !== 'student' && role !== 'siswa') {
-          floatBtn.classList.remove('hidden');
-        }
-      }
-    }
-
-    // 2. Validasi otomatis sesi siswa saat memulai ujian
+    // Validasi sesi saat siswa login / memulai ujian
     const origLaunchExamSession = window.launchExamSession;
     if (typeof origLaunchExamSession === 'function') {
       window.launchExamSession = async function (examId, examToken) {
-        const store = loadStore();
-        const cfg = store[String(examId || '')];
-        if (cfg && cfg.assignments && Object.keys(cfg.assignments).length > 0 && typeof STATE !== 'undefined' && STATE.user) {
-          const studentKey = getStudentKey(STATE.user);
-          const sesiNum = cfg.assignments[studentKey];
-          if (!sesiNum && cfg.strictMode === 'strict') {
+        const cfg = getSavedExamConfig(examId);
+        const map = cfg.assignments || {};
+        if (Object.keys(map).length > 0 && typeof STATE !== 'undefined' && STATE.user) {
+          const key = getStudentKey(STATE.user);
+          const sesi = map[key];
+          if (!sesi && cfg.strictMode === 'strict') {
             if (typeof showToast === 'function') {
               showToast('Akun Anda belum terjadwal pada sesi ujian ini.', 'error');
             }
             return;
           }
-          if (sesiNum && typeof showToast === 'function') {
-            showToast(`Anda terdaftar pada Sesi ${sesiNum}.`, 'info');
+          if (sesi && typeof showToast === 'function') {
+            showToast(`Anda terdaftar pada Sesi ${sesi}.`, 'info');
           }
         }
         return origLaunchExamSession.apply(this, arguments);
       };
     }
 
-    // Jalankan injeksi menu saat DOM siap maupun setelah render tabel/dashboard
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', injectNavigationMenuItem);
-    } else {
-      injectNavigationMenuItem();
-    }
-    setTimeout(injectNavigationMenuItem, 1200);
+    // Pantau perubahan tampilan/login agar menu "Mengatur Sesi Peserta" selalu tersedia
+    setInterval(() => {
+      injectSidebarMenuItem();
+      updateFloatingButtonVisibility();
+    }, 1200);
+    injectSidebarMenuItem();
   })();
 </script>
 </body>
