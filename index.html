@@ -7165,333 +7165,14 @@
   })();
 </script>
 <!-- =====================================================================
-     MODUL TAMBAHAN NON-DESTRUKTIF: FITUR PERSESI (KARTU UJIAN, DAFTAR HADIR, BERITA ACARA)
+     MODUL TAMBAHAN NON-DESTRUKTIF: PILIHAN CETAK SESUAI PEMBAGIAN SESI
+     PADA FITUR CETAK KARTU PESERTA, DAFTAR HADIR & BERITA ACARA BAWAAN
      ===================================================================== -->
-<style>
-  #perSessionModalBackdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.58);
-    z-index: 9900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-  }
-  #perSessionModalBackdrop.hidden {
-    display: none;
-  }
-  .persesi-modal-card {
-    width: 100%;
-    max-width: 920px;
-    max-height: 92vh;
-    background: #ffffff;
-    border-radius: 14px;
-    box-shadow: 0 22px 50px rgba(15, 23, 42, 0.32);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .persesi-modal-header {
-    padding: 14px 18px;
-    background: #0f172a;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .persesi-modal-body {
-    padding: 16px 18px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .persesi-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: flex-end;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    padding: 12px;
-    border-radius: 10px;
-  }
-  .persesi-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 600;
-    color: #334155;
-  }
-  .persesi-field select,
-  .persesi-field input {
-    padding: 7px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    font-size: 12.5px;
-    background: #ffffff;
-    color: #0f172a;
-  }
-  .persesi-doc-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .persesi-doc-tab {
-    padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid #cbd5e1;
-    background: #f1f5f9;
-    color: #1e293b;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .persesi-doc-tab.active {
-    background: #1d4ed8;
-    color: #ffffff;
-    border-color: #1d4ed8;
-  }
-  .persesi-preview-box {
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 18px;
-    background: #ffffff;
-    min-height: 320px;
-    color: #0f172a;
-  }
-  .persesi-modal-footer {
-    padding: 12px 18px;
-    background: #f8fafc;
-    border-top: 1px solid #e2e8f0;
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-  .btn-persesi-open {
-    background: #1d4ed8;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    margin-left: 4px;
-  }
-  .btn-persesi-open:hover {
-    background: #1e40af;
-  }
-
-  /* Gaya dokumen cetak */
-  .doc-kop {
-    text-align: center;
-    border-bottom: 2px solid #0f172a;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-  }
-  .doc-kop h3 {
-    margin: 0;
-    font-size: 16px;
-    text-transform: uppercase;
-  }
-  .doc-kop p {
-    margin: 3px 0 0;
-    font-size: 12px;
-    color: #334155;
-  }
-  .kartu-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-  .kartu-item {
-    border: 1.5px solid #1e293b;
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 12px;
-    background: #fff;
-    break-inside: avoid;
-  }
-  .kartu-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #cbd5e1;
-    padding-bottom: 5px;
-    margin-bottom: 8px;
-    font-weight: 700;
-  }
-  .kartu-row {
-    display: flex;
-    margin-bottom: 4px;
-  }
-  .kartu-label {
-    width: 95px;
-    color: #475569;
-    font-weight: 600;
-  }
-  .doc-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-    margin-top: 8px;
-  }
-  .doc-table th,
-  .doc-table td {
-    border: 1px solid #334155;
-    padding: 6px 8px;
-    text-align: left;
-  }
-  .doc-table th {
-    background: #f1f5f9;
-  }
-  .ba-meta-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-    margin-bottom: 14px;
-  }
-  .ba-meta-table td {
-    padding: 5px 6px;
-    vertical-align: top;
-  }
-  .ttd-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    margin-top: 26px;
-    font-size: 12.5px;
-    text-align: center;
-  }
-  .ttd-space {
-    height: 62px;
-  }
-
-  @media print {
-    body * {
-      visibility: hidden !important;
-    }
-    #perSessionPrintArea,
-    #perSessionPrintArea * {
-      visibility: visible !important;
-    }
-    #perSessionPrintArea {
-      position: fixed !important;
-      left: 0 !important;
-      top: 0 !important;
-      width: 100% !important;
-      padding: 12px !important;
-      background: #ffffff !important;
-      z-index: 99999 !important;
-    }
-    .no-print {
-      display: none !important;
-    }
-  }
-</style>
-
-<div id="perSessionModalBackdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="perSessionModalTitle">
-  <div class="persesi-modal-card">
-    <div class="persesi-modal-header no-print">
-      <div>
-        <div id="perSessionModalTitle" style="font-size:15px; font-weight:700;">
-          <i class="fa-solid fa-print"></i> Fitur Persesi — Cetak Dokumen Ujian
-        </div>
-        <div id="perSessionModalSubtitle" style="font-size:12px; color:#cbd5e1; margin-top:2px;"></div>
-      </div>
-      <button type="button" onclick="closePerSessionModal()" style="background:transparent; border:none; color:#fff; font-size:18px; cursor:pointer;">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
-
-    <div class="persesi-modal-body">
-      <div class="persesi-controls no-print">
-        <div class="persesi-field">
-          <label for="persesiExamSelect">Jadwal Ujian</label>
-          <select id="persesiExamSelect" onchange="onPerSessionFilterChange()"></select>
-        </div>
-        <div class="persesi-field">
-          <label for="persesiNumberSelect">Pilih Sesi</label>
-          <select id="persesiNumberSelect" onchange="renderPerSessionDocument()">
-            <option value="1">Sesi 1</option>
-          </select>
-        </div>
-        <div class="persesi-field">
-          <label for="persesiRuangInput">Ruang / Keterangan</label>
-          <input type="text" id="persesiRuangInput" value="Lab Komputer / Ruang 01" oninput="renderPerSessionDocument()" style="width:175px;">
-        </div>
-        <div class="persesi-field">
-          <label for="persesiPengawasInput">Nama Pengawas</label>
-          <input type="text" id="persesiPengawasInput" placeholder="Nama pengawas ruangan..." oninput="renderPerSessionDocument()" style="width:185px;">
-        </div>
-      </div>
-
-      <div class="persesi-doc-tabs no-print">
-        <button type="button" id="tabKartuUjian" class="persesi-doc-tab active" onclick="switchPerSessionDocType('kartu')">
-          <i class="fa-solid fa-id-card"></i> Kartu Ujian
-        </button>
-        <button type="button" id="tabDaftarHadir" class="persesi-doc-tab" onclick="switchPerSessionDocType('hadir')">
-          <i class="fa-solid fa-clipboard-list"></i> Daftar Hadir
-        </button>
-        <button type="button" id="tabBeritaAcara" class="persesi-doc-tab" onclick="switchPerSessionDocType('berita')">
-          <i class="fa-solid fa-file-signature"></i> Berita Acara
-        </button>
-      </div>
-
-      <div id="perSessionPrintArea" class="persesi-preview-box">
-        <div id="perSessionDocContent"></div>
-      </div>
-    </div>
-
-    <div class="persesi-modal-footer no-print">
-      <button type="button" class="btn" style="background:#e2e8f0; color:#1e293b; padding:7px 14px; font-size:12.5px;" onclick="closePerSessionModal()">
-        Tutup
-      </button>
-      <button type="button" class="btn btn-primary" style="padding:7px 14px; font-size:12.5px;" onclick="printPerSessionDocument()">
-        <i class="fa-solid fa-print"></i> Cetak Dokumen
-      </button>
-    </div>
-  </div>
-</div>
-
 <script>
-  (function initPerSessionDocumentsAddon() {
+  (function initPrintBySessionIntegrationAddon() {
     const SESSION_STORAGE_KEY = 'DAP_CBT_EXAM_SESSIONS_V1';
 
-    const perSessionState = {
-      examId: '',
-      docType: 'kartu' // 'kartu' | 'hadir' | 'berita'
-    };
-
-    function escHtml(v) {
-      return String(v || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function getAllExams() {
-      return (typeof STATE !== 'undefined' && STATE.master && Array.isArray(STATE.master.exams))
-        ? STATE.master.exams
-        : [];
-    }
-
-    function getAllStudents() {
-      return (typeof STATE !== 'undefined' && STATE.master && Array.isArray(STATE.master.students))
-        ? STATE.master.students
-        : [];
-    }
-
-    function getStudentKey(st) {
-      return String(st.StudentID || st.NISN || st.UserID || st.Username || st.FullName || '').trim();
-    }
-
-    function getSessionStore() {
+    function loadSavedExamSessions() {
       try {
         return JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || '{}') || {};
       } catch (e) {
@@ -7499,297 +7180,315 @@
       }
     }
 
-    function getAvailableSessionsForExam(examId) {
-      const store = getSessionStore();
-      const cfg = store[String(examId || '')] || { assignments: {} };
-      const nums = Object.values(cfg.assignments || {})
-        .map(n => parseInt(n, 10))
-        .filter(n => !isNaN(n) && n > 0);
-      const unique = Array.from(new Set(nums)).sort((a, b) => a - b);
-      return unique.length ? unique : [1, 2];
+    function getStudentIdentifier(st) {
+      if (!st) return '';
+      return String(st.StudentID || st.NISN || st.UserID || st.Username || st.FullName || '').trim();
     }
 
-    function getParticipantsInSession(examId, sessionNum) {
-      const store = getSessionStore();
-      const cfg = store[String(examId || '')] || { assignments: {} };
-      const assignments = cfg.assignments || {};
-      const students = getAllStudents();
-      const targetSesi = parseInt(sessionNum, 10);
+    function getExamsList() {
+      return (typeof STATE !== 'undefined' && STATE.master && Array.isArray(STATE.master.exams))
+        ? STATE.master.exams
+        : [];
+    }
 
-      const matched = students.filter(st => {
-        const key = getStudentKey(st);
-        return parseInt(assignments[key], 10) === targetSesi;
+    function getStudentsList() {
+      return (typeof STATE !== 'undefined' && STATE.master && Array.isArray(STATE.master.students))
+        ? STATE.master.students
+        : [];
+    }
+
+    // State pilihan sesi aktif pada halaman/modal cetak dokumen
+    const printSessionFilterState = {
+      examId: '',
+      sessionFilter: 'ALL' // 'ALL' atau angka sesi '1', '2', dst.
+    };
+
+    function populatePrintSessionDropdown() {
+      const sesiSelect = document.getElementById('addonPrintSessionFilterSelect');
+      const examSelect = document.getElementById('addonPrintSessionExamSelect');
+      if (!sesiSelect) return;
+
+      const exams = getExamsList();
+      if (examSelect) {
+        const prevExam = examSelect.value || printSessionFilterState.examId;
+        examSelect.innerHTML = '<option value="">-- Pilih Jadwal Ujian --</option>' +
+          exams.map(ex => {
+            const title = ex.ExamTitle || ex.Title || ex.ExamID;
+            return `<option value="${String(ex.ExamID).replace(/"/g, '&quot;')}">${title}</option>`;
+          }).join('');
+
+        if (prevExam && exams.some(ex => String(ex.ExamID) === String(prevExam))) {
+          examSelect.value = prevExam;
+        } else if (exams.length > 0) {
+          examSelect.value = String(exams[0].ExamID);
+        }
+        printSessionFilterState.examId = examSelect.value;
+      }
+
+      const allSessions = loadSavedExamSessions();
+      const cfg = allSessions[String(printSessionFilterState.examId || '')] || { assignments: {} };
+      const assignments = cfg.assignments || {};
+
+      const sessionNumbers = Array.from(new Set(
+        Object.values(assignments)
+          .map(v => parseInt(v, 10))
+          .filter(n => !isNaN(n) && n > 0)
+      )).sort((a, b) => a - b);
+
+      const prevSesi = sesiSelect.value || printSessionFilterState.sessionFilter;
+      let optionsHtml = '<option value="ALL">Semua Peserta (Tanpa Filter Sesi)</option>';
+
+      if (sessionNumbers.length > 0) {
+        sessionNumbers.forEach(num => {
+          const count = Object.values(assignments).filter(v => parseInt(v, 10) === num).length;
+          optionsHtml += `<option value="${num}">Sesuai Pembagian Sesi: Sesi ${num} (${count} peserta)</option>`;
+        });
+      } else {
+        optionsHtml += '<option value="1" disabled>Belum ada pembagian sesi untuk ujian ini</option>';
+      }
+
+      sesiSelect.innerHTML = optionsHtml;
+      if (prevSesi === 'ALL' || sessionNumbers.includes(parseInt(prevSesi, 10))) {
+        sesiSelect.value = prevSesi;
+      } else {
+        sesiSelect.value = 'ALL';
+      }
+      printSessionFilterState.sessionFilter = sesiSelect.value;
+    }
+
+    // Sisipkan toolbar pilihan sesi ke bagian Cetak Dokumen (Kartu Peserta, Daftar Hadir & Berita Acara)
+    function injectPrintSessionControlBar() {
+      if (document.getElementById('addonPrintSessionFilterBar')) {
+        populatePrintSessionDropdown();
+        return;
+      }
+
+      // Cari elemen judul atau kontainer fitur cetak bawaan di halaman
+      const candidates = Array.from(document.querySelectorAll('h1, h2, h3, h4, .card-header, .section-title, button'));
+      const targetAnchor = candidates.find(el => {
+        const txt = (el.textContent || '').toLowerCase();
+        return (
+          txt.includes('kartu peserta') ||
+          txt.includes('kartu ujian') ||
+          txt.includes('daftar hadir') ||
+          txt.includes('berita acara')
+        ) && !el.closest('#perSessionModalBackdrop') && !el.closest('#sessionAssignModalBackdrop');
       });
 
-      // Jika belum ada assignment khusus tersimpan untuk sesi 1 dan belum ada assignment sama sekali, tampilkan seluruh siswa sebagai fallback
-      if (!matched.length && Object.keys(assignments).length === 0 && targetSesi === 1) {
-        return students;
+      if (!targetAnchor) return;
+
+      const hostContainer = targetAnchor.closest('.card, .panel, section, div') || targetAnchor.parentElement;
+      if (!hostContainer) return;
+
+      const bar = document.createElement('div');
+      bar.id = 'addonPrintSessionFilterBar';
+      bar.className = 'no-print';
+      bar.style.cssText = [
+        'margin: 10px 0 14px 0',
+        'padding: 12px 14px',
+        'background: #eff6ff',
+        'border: 1.5px solid #93c5fd',
+        'border-radius: 10px',
+        'display: flex',
+        'flex-wrap: wrap',
+        'align-items: flex-end',
+        'gap: 12px'
+      ].join(';');
+
+      bar.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:4px; min-width:210px;">
+          <label for="addonPrintSessionExamSelect" style="font-size:11.5px; font-weight:700; color:#1e3a8a;">
+            <i class="fa-solid fa-calendar-check"></i> Ujian Acuan Pembagian Sesi
+          </label>
+          <select id="addonPrintSessionExamSelect" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-size:12.5px; background:#fff; color:#0f172a;">
+          </select>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:4px; min-width:240px;">
+          <label for="addonPrintSessionFilterSelect" style="font-size:11.5px; font-weight:700; color:#1e3a8a;">
+            <i class="fa-solid fa-layer-group"></i> Pilihan Cetak Peserta Per Sesi
+          </label>
+          <select id="addonPrintSessionFilterSelect" style="padding:7px 10px; border:1px solid #cbd5e1; border-radius:7px; font-size:12.5px; background:#fff; color:#0f172a;">
+          </select>
+        </div>
+        <div id="addonPrintSessionStatusBadge" style="font-size:12px; color:#1e40af; font-weight:600; padding-bottom:6px;">
+          Menampilkan semua peserta.
+        </div>
+      `;
+
+      // Tempatkan tepat setelah header/judul fitur cetak
+      if (targetAnchor.tagName === 'BUTTON') {
+        const btnRow = targetAnchor.parentElement;
+        if (btnRow && btnRow.parentElement) {
+          btnRow.parentElement.insertBefore(bar, btnRow.nextSibling);
+        }
+      } else {
+        targetAnchor.insertAdjacentElement('afterend', bar);
       }
-      return matched;
+
+      document.getElementById('addonPrintSessionExamSelect').addEventListener('change', function () {
+        printSessionFilterState.examId = this.value;
+        printSessionFilterState.sessionFilter = 'ALL';
+        populatePrintSessionDropdown();
+        applySessionFilterToActivePrintPreview();
+      });
+
+      document.getElementById('addonPrintSessionFilterSelect').addEventListener('change', function () {
+        printSessionFilterState.sessionFilter = this.value;
+        applySessionFilterToActivePrintPreview();
+      });
+
+      populatePrintSessionDropdown();
     }
 
-    window.openPerSessionModal = function (initialExamId = '', initialDocType = 'kartu') {
-      const exams = getAllExams();
-      const examSelect = document.getElementById('persesiExamSelect');
-      if (examSelect) {
-        examSelect.innerHTML = exams.length
-          ? exams.map(ex => `<option value="${escHtml(ex.ExamID)}">${escHtml(ex.ExamTitle || ex.Title || ex.ExamID)} (${escHtml(ex.ExamID)})</option>`).join('')
-          : '<option value="">Ujian Default</option>';
+    // Filter STATE.master.students secara sementara hanya selama fungsi render/cetak bawaan dipanggil
+    function runWithFilteredSessionStudents(callbackFn, args) {
+      const selectedSesi = printSessionFilterState.sessionFilter;
+      const examId = printSessionFilterState.examId;
 
-        if (initialExamId && exams.some(ex => String(ex.ExamID) === String(initialExamId))) {
-          examSelect.value = String(initialExamId);
+      if (!selectedSesi || selectedSesi === 'ALL' || !examId) {
+        return callbackFn.apply(this, args);
+      }
+
+      const allSessions = loadSavedExamSessions();
+      const cfg = allSessions[String(examId)] || { assignments: {} };
+      const assignments = cfg.assignments || {};
+      const targetSesiNum = parseInt(selectedSesi, 10);
+
+      if (typeof STATE === 'undefined' || !STATE.master || !Array.isArray(STATE.master.students)) {
+        return callbackFn.apply(this, args);
+      }
+
+      const originalStudents = STATE.master.students;
+      const filteredStudents = originalStudents.filter(st => {
+        const key = getStudentIdentifier(st);
+        return parseInt(assignments[key], 10) === targetSesiNum;
+      });
+
+      try {
+        STATE.master.students = filteredStudents;
+        return callbackFn.apply(this, args);
+      } finally {
+        STATE.master.students = originalStudents;
+      }
+    }
+
+    // Perbarui badge status dan pemicu ulang preview cetak bawaan jika sedang terbuka
+    function applySessionFilterToActivePrintPreview() {
+      const badge = document.getElementById('addonPrintSessionStatusBadge');
+      const selectedSesi = printSessionFilterState.sessionFilter;
+      const examId = printSessionFilterState.examId;
+
+      if (badge) {
+        if (!selectedSesi || selectedSesi === 'ALL') {
+          badge.textContent = 'Mode: Semua Peserta';
+        } else {
+          const allSessions = loadSavedExamSessions();
+          const cfg = allSessions[String(examId)] || { assignments: {} };
+          const count = getStudentsList().filter(st => {
+            return parseInt((cfg.assignments || {})[getStudentIdentifier(st)], 10) === parseInt(selectedSesi, 10);
+          }).length;
+          badge.innerHTML = `<i class="fa-solid fa-check-circle"></i> Filter aktif: <strong>Sesi ${selectedSesi}</strong> (${count} peserta)`;
         }
       }
 
-      perSessionState.examId = examSelect ? examSelect.value : String(initialExamId || '');
-      perSessionState.docType = initialDocType || 'kartu';
-      syncDocTabButtons();
-      populateSessionSelector();
-      renderPerSessionDocument();
-      document.getElementById('perSessionModalBackdrop').classList.remove('hidden');
-    };
-
-    window.closePerSessionModal = function () {
-      document.getElementById('perSessionModalBackdrop').classList.add('hidden');
-    };
-
-    window.onPerSessionFilterChange = function () {
-      const examSelect = document.getElementById('persesiExamSelect');
-      perSessionState.examId = examSelect ? examSelect.value : '';
-      populateSessionSelector();
-      renderPerSessionDocument();
-    };
-
-    function populateSessionSelector() {
-      const sesiSelect = document.getElementById('persesiNumberSelect');
-      if (!sesiSelect) return;
-      const sessions = getAvailableSessionsForExam(perSessionState.examId);
-      const prevVal = sesiSelect.value;
-      sesiSelect.innerHTML = sessions.map(s => `<option value="${s}">Sesi ${s}</option>`).join('');
-      if (sessions.includes(parseInt(prevVal, 10))) {
-        sesiSelect.value = prevVal;
-      } else {
-        sesiSelect.value = String(sessions[0]);
+      // Sinkronkan juga jika dropdown cetak dokumen bawaan memiliki elemen select ujian/kelas
+      const activeDocSelect = document.querySelector('#printDocTypeSelect, #docPrintType, select[id*="PrintType"], select[id*="DocType"]');
+      if (activeDocSelect) {
+        activeDocSelect.dispatchEvent(new Event('change'));
       }
     }
 
-    function syncDocTabButtons() {
-      const map = {
-        kartu: 'tabKartuUjian',
-        hadir: 'tabDaftarHadir',
-        berita: 'tabBeritaAcara'
-      };
-      Object.keys(map).forEach(k => {
-        const btn = document.getElementById(map[k]);
-        if (btn) btn.classList.toggle('active', perSessionState.docType === k);
-      });
-    }
+    // Tambahkan keterangan Sesi pada hasil render Kartu Peserta, Daftar Hadir & Berita Acara
+    function stampSessionLabelIntoRenderedOutput() {
+      const selectedSesi = printSessionFilterState.sessionFilter;
+      if (!selectedSesi || selectedSesi === 'ALL') return;
 
-    window.switchPerSessionDocType = function (type) {
-      perSessionState.docType = type;
-      syncDocTabButtons();
-      renderPerSessionDocument();
-    };
+      const printContainers = document.querySelectorAll(
+        '#printArea, #printPreviewArea, #documentPrintArea, .print-preview, .print-sheet, #universalModalBody'
+      );
 
-    window.printPerSessionDocument = function () {
-      renderPerSessionDocument();
-      setTimeout(() => {
-        window.print();
-      }, 120);
-    };
+      printContainers.forEach(box => {
+        if (!box || box.offsetParent === null) return;
+        const text = (box.textContent || '').toLowerCase();
+        const isDoc = text.includes('kartu') || text.includes('daftar hadir') || text.includes('berita acara');
+        if (!isDoc) return;
 
-    function buildKopHtml(judulDokumen, examObj, sesiNum, ruang) {
-      const examTitle = examObj ? (examObj.ExamTitle || examObj.Title || examObj.ExamID) : (perSessionState.examId || 'Ujian CBT');
-      const subject = examObj ? (examObj.Subject || examObj.Mapel || '') : '';
-      return `
-        <div class="doc-kop">
-          <h3>${escHtml(judulDokumen)}</h3>
-          <p><strong>Ujian:</strong> ${escHtml(examTitle)}${subject ? ' • <strong>Mapel:</strong> ' + escHtml(subject) : ''}</p>
-          <p><strong>Sesi:</strong> Sesi ${escHtml(sesiNum)} &nbsp;|&nbsp; <strong>Ruang:</strong> ${escHtml(ruang || '-')}</p>
-        </div>
-      `;
-    }
-
-    window.renderPerSessionDocument = function () {
-      const container = document.getElementById('perSessionDocContent');
-      const subtitle = document.getElementById('perSessionModalSubtitle');
-      if (!container) return;
-
-      const exams = getAllExams();
-      const examObj = exams.find(e => String(e.ExamID) === String(perSessionState.examId)) || {
-        ExamID: perSessionState.examId,
-        ExamTitle: perSessionState.examId || 'Ujian CBT'
-      };
-      const sesiNum = parseInt((document.getElementById('persesiNumberSelect') || {}).value, 10) || 1;
-      const ruang = (document.getElementById('persesiRuangInput') || {}).value || 'Ruang Ujian';
-      const pengawas = (document.getElementById('persesiPengawasInput') || {}).value || '...........................';
-      const participants = getParticipantsInSession(perSessionState.examId, sesiNum);
-
-      if (subtitle) {
-        subtitle.textContent = `${examObj.ExamTitle || examObj.ExamID} • Sesi ${sesiNum} • ${participants.length} Peserta`;
-      }
-
-      if (perSessionState.docType === 'kartu') {
-        const cardsHtml = participants.length
-          ? participants.map((st, idx) => {
-              const id = getStudentKey(st);
-              const name = st.FullName || st.Name || '-';
-              const cls = st.ClassName || st.Class || st.Kelas || '-';
-              const token = examObj.Token || examObj.ExamToken || '-';
-              return `
-                <div class="kartu-item">
-                  <div class="kartu-header">
-                    <span>KARTU PESERTA UJIAN</span>
-                    <span>SESI ${escHtml(sesiNum)}</span>
-                  </div>
-                  <div class="kartu-row"><span class="kartu-label">No. Urut</span><span>: ${idx + 1}</span></div>
-                  <div class="kartu-row"><span class="kartu-label">NISN / ID</span><span>: <strong>${escHtml(id)}</strong></span></div>
-                  <div class="kartu-row"><span class="kartu-label">Nama Peserta</span><span>: <strong>${escHtml(name)}</strong></span></div>
-                  <div class="kartu-row"><span class="kartu-label">Kelas</span><span>: ${escHtml(cls)}</span></div>
-                  <div class="kartu-row"><span class="kartu-label">Ruang</span><span>: ${escHtml(ruang)}</span></div>
-                  <div class="kartu-row"><span class="kartu-label">Token Ujian</span><span>: ${escHtml(token)}</span></div>
-                </div>
-              `;
-            }).join('')
-          : '<p style="text-align:center; color:#64748b; padding:24px;">Belum ada peserta yang ditetapkan pada sesi ini.</p>';
-
-        container.innerHTML = buildKopHtml('KARTU UJIAN PESERTA PERSESI', examObj, sesiNum, ruang) +
-          `<div class="kartu-grid">${cardsHtml}</div>`;
-        return;
-      }
-
-      if (perSessionState.docType === 'hadir') {
-        const rowsHtml = participants.length
-          ? participants.map((st, idx) => {
-              const id = getStudentKey(st);
-              const name = st.FullName || st.Name || '-';
-              const cls = st.ClassName || st.Class || st.Kelas || '-';
-              const ttdCell = (idx + 1) % 2 === 1
-                ? `${idx + 1}. ____________`
-                : `&nbsp;&nbsp;&nbsp;&nbsp;${idx + 1}. ____________`;
-              return `
-                <tr>
-                  <td style="text-align:center;">${idx + 1}</td>
-                  <td>${escHtml(id)}</td>
-                  <td>${escHtml(name)}</td>
-                  <td>${escHtml(cls)}</td>
-                  <td>${ttdCell}</td>
-                </tr>
-              `;
-            }).join('')
-          : '<tr><td colspan="5" style="text-align:center; color:#64748b; padding:18px;">Belum ada peserta pada sesi ini.</td></tr>';
-
-        container.innerHTML = buildKopHtml('DAFTAR HADIR PESERTA UJIAN PERSESI', examObj, sesiNum, ruang) + `
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th style="width:42px; text-align:center;">No</th>
-                <th style="width:120px;">NISN / ID</th>
-                <th>Nama Peserta</th>
-                <th style="width:110px;">Kelas</th>
-                <th style="width:170px;">Tanda Tangan</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-          <div class="ttd-grid">
-            <div>
-              <div>Mengetahui,</div>
-              <div><strong>Koordinator / Proktor</strong></div>
-              <div class="ttd-space"></div>
-              <div>( _________________________ )</div>
-            </div>
-            <div>
-              <div>Pengawas Ruangan,</div>
-              <div><strong>Sesi ${escHtml(sesiNum)}</strong></div>
-              <div class="ttd-space"></div>
-              <div>( ${escHtml(pengawas)} )</div>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      // Berita Acara
-      const todayStr = new Date().toLocaleDateString('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-
-      container.innerHTML = buildKopHtml('BERITA ACARA PELAKSANAAN UJIAN PERSESI', examObj, sesiNum, ruang) + `
-        <table class="ba-meta-table">
-          <tr>
-            <td style="width:210px;"><strong>Hari / Tanggal</strong></td>
-            <td>: ${escHtml(todayStr)}</td>
-          </tr>
-          <tr>
-            <td><strong>Ujian / Mata Pelajaran</strong></td>
-            <td>: ${escHtml(examObj.ExamTitle || examObj.ExamID)}</td>
-          </tr>
-          <tr>
-            <td><strong>Sesi / Ruang</strong></td>
-            <td>: Sesi ${escHtml(sesiNum)} / ${escHtml(ruang)}</td>
-          </tr>
-          <tr>
-            <td><strong>Jumlah Peserta Terdaftar</strong></td>
-            <td>: ${participants.length} peserta</td>
-          </tr>
-          <tr>
-            <td><strong>Jumlah Peserta Hadir</strong></td>
-            <td>: _______ peserta &nbsp;|&nbsp; <strong>Tidak Hadir:</strong> _______ peserta</td>
-          </tr>
-          <tr>
-            <td><strong>Catatan / Kejadian Khusus</strong></td>
-            <td>: _______________________________________________________<br>&nbsp;&nbsp;_______________________________________________________</td>
-          </tr>
-        </table>
-        <p style="font-size:12.5px; line-height:1.5;">
-          Demikian Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.
-        </p>
-        <div class="ttd-grid">
-          <div>
-            <div>Proktor / Teknisi Ruang,</div>
-            <div><strong>Sesi ${escHtml(sesiNum)}</strong></div>
-            <div class="ttd-space"></div>
-            <div>( _________________________ )</div>
-          </div>
-          <div>
-            <div>Pengawas Ujian,</div>
-            <div><strong>Sesi ${escHtml(sesiNum)}</strong></div>
-            <div class="ttd-space"></div>
-            <div>( ${escHtml(pengawas)} )</div>
-          </div>
-        </div>
-      `;
-    };
-
-    // Hook non-destruktif pada tabel Manajemen Ujian untuk menambahkan tombol "Persesi"
-    const origRenderExamsTable = window.renderExamsTable;
-    if (typeof origRenderExamsTable === 'function') {
-      window.renderExamsTable = function () {
-        origRenderExamsTable();
-        const exams = getAllExams();
-        const rows = document.querySelectorAll('#examsTableBody tr');
-        rows.forEach((tr, idx) => {
-          const ex = exams[idx];
-          if (!ex || !ex.ExamID) return;
-          const lastCell = tr.cells[tr.cells.length - 1];
-          if (lastCell && !lastCell.querySelector('.btn-persesi-open')) {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'btn-persesi-open';
-            btn.innerHTML = '<i class="fa-solid fa-print"></i> Persesi';
-            btn.title = 'Cetak Kartu Ujian, Daftar Hadir & Berita Acara per Sesi';
-            btn.onclick = function () {
-              window.openPerSessionModal(ex.ExamID, 'kartu');
-            };
-            lastCell.appendChild(btn);
+        let stamp = box.querySelector('.addon-sesi-print-stamp');
+        if (!stamp) {
+          stamp = document.createElement('div');
+          stamp.className = 'addon-sesi-print-stamp';
+          stamp.style.cssText = 'text-align:center; font-weight:700; font-size:13px; margin:6px 0 10px; padding:4px 10px; border:1px solid #334155; display:inline-block;';
+          const headerEl = box.querySelector('h2, h3, h4, .print-header');
+          if (headerEl) {
+            headerEl.insertAdjacentElement('afterend', stamp);
+          } else {
+            box.insertBefore(stamp, box.firstChild);
           }
-        });
+        }
+        stamp.textContent = `SESI UJIAN: SESI ${selectedSesi}`;
+      });
+    }
+
+    // Hook non-destruktif ke fungsi-fungsi cetak Kartu Peserta, Daftar Hadir & Berita Acara yang mungkin ada
+    const candidatePrintFnNames = [
+      'renderPrintDocument',
+      'generatePrintDocument',
+      'previewPrintDocument',
+      'renderExamCards',
+      'printExamCards',
+      'renderKartuPeserta',
+      'printKartuPeserta',
+      'renderDaftarHadir',
+      'printDaftarHadir',
+      'renderBeritaAcara',
+      'printBeritaAcara',
+      'openPrintModal'
+    ];
+
+    candidatePrintFnNames.forEach(fnName => {
+      const origFn = window[fnName];
+      if (typeof origFn === 'function') {
+        window[fnName] = function () {
+          injectPrintSessionControlBar();
+          const res = runWithFilteredSessionStudents.call(this, origFn, arguments);
+          setTimeout(stampSessionLabelIntoRenderedOutput, 50);
+          return res;
+        };
+      }
+    });
+
+    // Hook juga saat berpindah tab/menu admin agar bar pilihan sesi otomatis muncul
+    const origSwitchAdminTab = window.switchAdminTab;
+    if (typeof origSwitchAdminTab === 'function') {
+      window.switchAdminTab = function () {
+        const res = origSwitchAdminTab.apply(this, arguments);
+        setTimeout(injectPrintSessionControlBar, 80);
+        return res;
       };
     }
+
+    // Hook pada window.print untuk memastikan filter sesi tetap diterapkan saat tombol Cetak ditekan
+    const origWindowPrint = window.print;
+    if (typeof origWindowPrint === 'function') {
+      window.print = function () {
+        stampSessionLabelIntoRenderedOutput();
+        return origWindowPrint.apply(this, arguments);
+      };
+    }
+
+    // Jalankan inisialisasi saat DOM siap maupun saat ada perubahan tampilan menu
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(injectPrintSessionControlBar, 300));
+    } else {
+      setTimeout(injectPrintSessionControlBar, 300);
+    }
+
+    const observer = new MutationObserver(() => {
+      if (!document.getElementById('addonPrintSessionFilterBar')) {
+        injectPrintSessionControlBar();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   })();
 </script>
 </body>
