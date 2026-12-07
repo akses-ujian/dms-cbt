@@ -6591,59 +6591,46 @@
   })();
 </script>
 <!-- =====================================================================
-     MODUL TAMBAHAN NON-DESTRUKTIF: MENU ADMINISTRATOR "MENGATUR SESI PESERTA"
+     MODUL TAMBAHAN NON-DESTRUKTIF: MENU "MENGATUR SESI PESERTA" DI DATA MASTER
      ===================================================================== -->
 <style>
-  #adminMenuSesiPeserta {
+  .dm-sesi-nav-btn {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: #1e3a8a;
-    color: #ffffff;
-    border: none;
-    border-radius: 8px;
     padding: 8px 13px;
+    margin: 4px;
+    border-radius: 8px;
+    border: 1px solid #1d4ed8;
+    background: #eff6ff;
+    color: #1e3a8a;
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
-    transition: background 0.15s ease;
+    transition: all 0.15s ease;
   }
-  #adminMenuSesiPeserta:hover {
+  .dm-sesi-nav-btn:hover {
     background: #1d4ed8;
-  }
-  #adminMenuSesiPeserta.hidden {
-    display: none !important;
+    color: #ffffff;
   }
 
-  /* Floating fallback bar jika sidebar/navbar tidak terdeteksi otomatis */
-  #adminSesiFloatingDock {
-    position: fixed;
-    bottom: 18px;
-    right: 18px;
-    z-index: 9400;
-  }
-  #adminSesiFloatingDock.hidden {
-    display: none !important;
-  }
-
-  #sesiManagerModalBackdrop {
+  #masterSesiModalBackdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.62);
+    background: rgba(15, 23, 42, 0.6);
     z-index: 9950;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 14px;
   }
-  #sesiManagerModalBackdrop.hidden {
-    display: none !important;
+  #masterSesiModalBackdrop.hidden {
+    display: none;
   }
-  .sm-modal-card {
+  .msesi-card {
     width: 100%;
-    max-width: 1020px;
-    max-height: 94vh;
+    max-width: 980px;
+    max-height: 93vh;
     background: #ffffff;
     border-radius: 14px;
     box-shadow: 0 24px 55px rgba(15, 23, 42, 0.35);
@@ -6651,8 +6638,8 @@
     flex-direction: column;
     overflow: hidden;
   }
-  .sm-modal-header {
-    padding: 14px 20px;
+  .msesi-header {
+    padding: 14px 18px;
     background: #0f172a;
     color: #ffffff;
     display: flex;
@@ -6660,37 +6647,36 @@
     justify-content: space-between;
     gap: 12px;
   }
-  .sm-main-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 10px 20px;
-    background: #f1f5f9;
-    border-bottom: 1px solid #cbd5e1;
-  }
-  .sm-main-tab {
-    padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid #cbd5e1;
-    background: #ffffff;
-    color: #1e293b;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .sm-main-tab.active {
-    background: #1d4ed8;
-    color: #ffffff;
-    border-color: #1d4ed8;
-  }
-  .sm-modal-body {
-    padding: 16px 20px;
+  .msesi-body {
+    padding: 16px 18px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
-  .sm-toolbar {
+  .msesi-mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+  }
+  .msesi-mode-tab {
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .msesi-mode-tab.active {
+    background: #1d4ed8;
+    color: #ffffff;
+    border-color: #1d4ed8;
+  }
+  .msesi-toolbar {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -6700,7 +6686,7 @@
     padding: 12px;
     border-radius: 10px;
   }
-  .sm-field {
+  .msesi-field {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -6708,8 +6694,8 @@
     font-weight: 600;
     color: #334155;
   }
-  .sm-field input,
-  .sm-field select {
+  .msesi-field input,
+  .msesi-field select {
     padding: 6px 10px;
     border: 1px solid #cbd5e1;
     border-radius: 7px;
@@ -6717,201 +6703,174 @@
     background: #ffffff;
     color: #0f172a;
   }
-  .sm-summary-grid {
+  .msesi-logo-preview {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    padding: 2px;
+  }
+  .msesi-summary-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 10px;
   }
-  .sm-summary-box {
+  .msesi-summary-box {
     border: 1px solid #dbeafe;
     background: #eff6ff;
     border-radius: 9px;
     padding: 8px 12px;
     font-size: 12px;
   }
-  .sm-summary-box strong {
+  .msesi-summary-box strong {
     display: block;
     color: #1e3a8a;
     font-size: 13px;
   }
-  .sm-table-wrap {
+  .msesi-table-wrap {
     border: 1px solid #e2e8f0;
     border-radius: 10px;
     overflow: auto;
-    max-height: 360px;
+    max-height: 340px;
   }
-  .sm-table {
+  .msesi-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
   }
-  .sm-table th,
-  .sm-table td {
+  .msesi-table th,
+  .msesi-table td {
     padding: 8px 10px;
     border-bottom: 1px solid #f1f5f9;
     text-align: left;
   }
-  .sm-table th {
+  .msesi-table th {
     position: sticky;
     top: 0;
     background: #f1f5f9;
-    color: #0f172a;
+    color: #1e293b;
     font-weight: 700;
     z-index: 1;
   }
-  .sm-preview-box {
+  .msesi-preview-box {
     border: 1px solid #cbd5e1;
     border-radius: 10px;
-    padding: 20px;
+    padding: 18px;
     background: #ffffff;
+    min-height: 320px;
     color: #0f172a;
   }
-  .sm-modal-footer {
-    padding: 12px 20px;
+  .msesi-footer {
+    padding: 12px 18px;
     background: #f8fafc;
     border-top: 1px solid #e2e8f0;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
-  /* Gaya Kop & Dokumen Cetak */
-  .sm-kop-wrapper {
+  /* Kop & Dokumen Cetak dengan Logo Sekolah */
+  .msesi-kop {
     display: flex;
     align-items: center;
     gap: 14px;
-    border-bottom: 3px double #0f172a;
+    border-bottom: 2.5px solid #0f172a;
     padding-bottom: 10px;
     margin-bottom: 14px;
   }
-  .sm-kop-logo {
+  .msesi-kop-logo {
     width: 64px;
     height: 64px;
     object-fit: contain;
     flex-shrink: 0;
   }
-  .sm-kop-text {
+  .msesi-kop-text {
     flex: 1;
     text-align: center;
   }
-  .sm-kop-text .instansi {
+  .msesi-kop-text h3 {
+    margin: 0;
+    font-size: 15.5px;
+    text-transform: uppercase;
+  }
+  .msesi-kop-text p {
+    margin: 3px 0 0;
     font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .sm-kop-text .sekolah {
-    font-size: 16px;
-    font-weight: 800;
-    text-transform: uppercase;
-    margin: 2px 0;
-  }
-  .sm-kop-text .alamat {
-    font-size: 11px;
     color: #334155;
   }
-  .sm-doc-title {
-    text-align: center;
-    margin: 10px 0 14px;
-  }
-  .sm-doc-title h4 {
-    margin: 0;
-    font-size: 14.5px;
-    text-transform: uppercase;
-    text-decoration: underline;
-  }
-  .sm-doc-title p {
-    margin: 4px 0 0;
-    font-size: 12px;
-  }
-
-  /* Kartu Peserta Grid */
-  .sm-kartu-grid {
+  .msesi-kartu-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
   }
-  .sm-kartu-box {
-    border: 1.5px solid #0f172a;
-    border-radius: 6px;
-    padding: 10px;
-    font-size: 11.5px;
+  .msesi-kartu-item {
+    border: 1.5px solid #1e293b;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
     background: #ffffff;
     break-inside: avoid;
   }
-  .sm-kartu-kop {
+  .msesi-kartu-head {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    border-bottom: 1.5px solid #0f172a;
+    border-bottom: 1px solid #cbd5e1;
     padding-bottom: 6px;
     margin-bottom: 7px;
+    font-weight: 700;
   }
-  .sm-kartu-kop img {
-    width: 34px;
-    height: 34px;
+  .msesi-kartu-mini-logo {
+    width: 24px;
+    height: 24px;
     object-fit: contain;
   }
-  .sm-kartu-kop-title {
-    flex: 1;
-    text-align: center;
-    line-height: 1.25;
-  }
-  .sm-kartu-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 11.5px;
-  }
-  .sm-kartu-table td {
-    padding: 2.5px 3px;
-    vertical-align: top;
-  }
-  .sm-kartu-login-box {
-    margin-top: 6px;
-    padding: 5px 8px;
-    background: #f8fafc;
-    border: 1px dashed #475569;
-    border-radius: 4px;
+  .msesi-kartu-row {
     display: flex;
-    justify-content: space-between;
-    font-size: 11.5px;
+    margin-bottom: 3px;
   }
-
-  .sm-doc-table {
+  .msesi-kartu-lbl {
+    width: 105px;
+    color: #475569;
+    font-weight: 600;
+  }
+  .msesi-doc-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
     margin-top: 8px;
   }
-  .sm-doc-table th,
-  .sm-doc-table td {
-    border: 1px solid #0f172a;
+  .msesi-doc-table th,
+  .msesi-doc-table td {
+    border: 1px solid #334155;
     padding: 6px 8px;
     text-align: left;
   }
-  .sm-doc-table th {
+  .msesi-doc-table th {
     background: #f1f5f9;
   }
-  .sm-ba-table {
+  .msesi-ba-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
     margin-bottom: 14px;
   }
-  .sm-ba-table td {
+  .msesi-ba-table td {
     padding: 5px 6px;
     vertical-align: top;
   }
-  .sm-ttd-grid {
+  .msesi-ttd-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 24px;
-    margin-top: 26px;
-    font-size: 12px;
+    margin-top: 24px;
+    font-size: 12.5px;
     text-align: center;
   }
-  .sm-ttd-space {
+  .msesi-ttd-space {
     height: 60px;
   }
 
@@ -6919,17 +6878,16 @@
     body * {
       visibility: hidden !important;
     }
-    #smPrintArea,
-    #smPrintArea * {
+    #msesiPrintTarget,
+    #msesiPrintTarget * {
       visibility: visible !important;
     }
-    #smPrintArea {
+    #msesiPrintTarget {
       position: fixed !important;
       left: 0 !important;
       top: 0 !important;
       width: 100% !important;
-      padding: 10px !important;
-      border: none !important;
+      padding: 12px !important;
       background: #ffffff !important;
       z-index: 99999 !important;
     }
@@ -6939,186 +6897,151 @@
   }
 </style>
 
-<!-- Dock Tombol Menu Khusus Administrator CBT -->
-<div id="adminSesiFloatingDock" class="hidden no-print">
-  <button type="button" id="adminMenuSesiPeserta" onclick="openAdminSesiManagerModal()">
-    <i class="fa-solid fa-users-gear"></i> Mengatur Sesi Peserta
-  </button>
-</div>
-
-<!-- Modal Utama Mengatur Sesi Peserta -->
-<div id="sesiManagerModalBackdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="smModalTitle">
-  <div class="sm-modal-card">
-    <div class="sm-modal-header no-print">
+<div id="masterSesiModalBackdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="msesiModalTitle">
+  <div class="msesi-card">
+    <div class="msesi-header no-print">
       <div>
-        <div id="smModalTitle" style="font-size:15.5px; font-weight:700;">
-          <i class="fa-solid fa-users-gear"></i> Mengatur Sesi Peserta (Administrator CBT)
+        <div id="msesiModalTitle" style="font-size:15px; font-weight:700;">
+          <i class="fa-solid fa-users-gear"></i> Mengatur Sesi Peserta
         </div>
-        <div id="smModalSubtitle" style="font-size:12px; color:#cbd5e1; margin-top:2px;">
-          Pembagian Sesi & Cetak Dokumen Ujian Berkop Logo Sekolah
+        <div id="msesiModalSubtitle" style="font-size:12px; color:#cbd5e1; margin-top:2px;">
+          Kelola pembagian sesi serta cetak Kartu Peserta, Daftar Hadir &amp; Berita Acara
         </div>
       </div>
-      <button type="button" onclick="closeAdminSesiManagerModal()" style="background:transparent; border:none; color:#fff; font-size:18px; cursor:pointer;">
+      <button type="button" onclick="closeMasterSesiModal()" style="background:transparent; border:none; color:#fff; font-size:18px; cursor:pointer;">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
 
-    <div class="sm-main-tabs no-print">
-      <button type="button" id="smTabDivide" class="sm-main-tab active" onclick="switchSesiManagerTab('divide')">
-        <i class="fa-solid fa-layer-group"></i> 1. Pembagian Peserta Per Sesi
-      </button>
-      <button type="button" id="smTabKartu" class="sm-main-tab" onclick="switchSesiManagerTab('kartu')">
-        <i class="fa-solid fa-id-card"></i> 2. Cetak Kartu Peserta
-      </button>
-      <button type="button" id="smTabHadir" class="sm-main-tab" onclick="switchSesiManagerTab('hadir')">
-        <i class="fa-solid fa-clipboard-list"></i> 3. Cetak Daftar Hadir
-      </button>
-      <button type="button" id="smTabBerita" class="sm-main-tab" onclick="switchSesiManagerTab('berita')">
-        <i class="fa-solid fa-file-signature"></i> 4. Cetak Berita Acara
-      </button>
-    </div>
-
-    <div class="sm-modal-body">
-      <!-- Filter Global & Identitas Kop Sekolah -->
-      <div class="sm-toolbar no-print">
-        <div class="sm-field" style="min-width:210px;">
-          <label for="smExamSelect">Pilih Jadwal Ujian</label>
-          <select id="smExamSelect" onchange="onSesiManagerExamChange()"></select>
-        </div>
-        <div class="sm-field">
-          <label for="smLogoUpload">Logo Sekolah (Kop)</label>
-          <input type="file" id="smLogoUpload" accept="image/*" onchange="handleSchoolLogoUpload(event)" style="width:195px; padding:4px;">
-        </div>
-        <div class="sm-field" style="flex:1; min-width:180px;">
-          <label for="smSchoolNameInput">Nama Sekolah</label>
-          <input type="text" id="smSchoolNameInput" placeholder="Nama Sekolah..." oninput="saveKopSettingsAndRender()">
-        </div>
-        <div class="sm-field" style="flex:1; min-width:190px;">
-          <label for="smSchoolAddressInput">Sub-Kop / Alamat Sekolah</label>
-          <input type="text" id="smSchoolAddressInput" placeholder="Alamat / Panitia Ujian CBT..." oninput="saveKopSettingsAndRender()">
-        </div>
+    <div class="msesi-body">
+      <div class="msesi-mode-tabs no-print">
+        <button type="button" id="msesiTabAtur" class="msesi-mode-tab active" onclick="switchMasterSesiMode('atur')">
+          <i class="fa-solid fa-layer-group"></i> 1. Atur Pembagian Sesi
+        </button>
+        <button type="button" id="msesiTabKartu" class="msesi-mode-tab" onclick="switchMasterSesiMode('kartu')">
+          <i class="fa-solid fa-id-card"></i> 2. Cetak Kartu Peserta
+        </button>
+        <button type="button" id="msesiTabHadir" class="msesi-mode-tab" onclick="switchMasterSesiMode('hadir')">
+          <i class="fa-solid fa-clipboard-list"></i> 3. Cetak Daftar Hadir
+        </button>
+        <button type="button" id="msesiTabBerita" class="msesi-mode-tab" onclick="switchMasterSesiMode('berita')">
+          <i class="fa-solid fa-file-signature"></i> 4. Cetak Berita Acara
+        </button>
       </div>
 
-      <!-- PANEL 1: PEMBAGIAN PESERTA PER SESI -->
-      <div id="smPanelDivide">
-        <div class="sm-toolbar" style="margin-bottom:12px;">
-          <div class="sm-field">
-            <label for="smSesiCountInput">Jumlah Sesi</label>
-            <input type="number" id="smSesiCountInput" min="1" max="20" value="2" style="width:74px;">
+      <div class="msesi-toolbar no-print">
+        <div class="msesi-field">
+          <label for="msesiExamSelect">Ujian / Jadwal</label>
+          <select id="msesiExamSelect" onchange="onMasterSesiExamChange()"></select>
+        </div>
+        <div class="msesi-field">
+          <label for="msesiSchoolNameInput">Nama Sekolah (Kop)</label>
+          <input type="text" id="msesiSchoolNameInput" placeholder="Contoh: SMK Negeri 1 ..." oninput="onMasterSesiSchoolMetaChange()" style="width:185px;">
+        </div>
+        <div class="msesi-field">
+          <label>Logo Sekolah (Kop)</label>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <img id="msesiLogoPreview" class="msesi-logo-preview" src="" alt="Logo">
+            <label for="msesiLogoFileInput" class="btn" style="background:#e2e8f0; color:#0f172a; padding:5px 9px; font-size:11.5px; cursor:pointer; margin:0;">
+              <i class="fa-solid fa-upload"></i> Pilih Logo
+            </label>
+            <input type="file" id="msesiLogoFileInput" accept="image/*" class="hidden" onchange="onMasterSesiLogoUpload(this)">
           </div>
-          <div class="sm-field">
-            <label for="smSesiCapInput">Kuota / Sesi (0 = Rata)</label>
-            <input type="number" id="smSesiCapInput" min="0" max="500" value="0" style="width:125px;">
+        </div>
+
+        <!-- Kontrol khusus mode Atur Pembagian Sesi -->
+        <div id="msesiAturControls" style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+          <div class="msesi-field">
+            <label for="msesiCountInput">Jumlah Sesi</label>
+            <input type="number" id="msesiCountInput" min="1" max="20" value="2" style="width:72px;">
           </div>
-          <div class="sm-field">
-            <label for="smClassFilterSelect">Filter Kelas</label>
-            <select id="smClassFilterSelect" onchange="renderDivideStudentTable()">
+          <div class="msesi-field">
+            <label for="msesiCapInput">Kuota / Sesi (0=Rata)</label>
+            <input type="number" id="msesiCapInput" min="0" max="500" value="0" style="width:115px;">
+          </div>
+          <div class="msesi-field">
+            <label for="msesiClassFilter">Kelas</label>
+            <select id="msesiClassFilter" onchange="renderMasterSesiAssignTable()">
               <option value="">Semua Kelas</option>
             </select>
           </div>
-          <div class="sm-field" style="flex:1; min-width:150px;">
-            <label for="smSearchStudentInput">Cari NISN / Nama</label>
-            <input type="text" id="smSearchStudentInput" placeholder="Cari peserta..." oninput="renderDivideStudentTable()">
+          <div class="msesi-field">
+            <label for="msesiSearchInput">Cari Siswa</label>
+            <input type="text" id="msesiSearchInput" placeholder="NISN / Nama..." oninput="renderMasterSesiAssignTable()" style="width:140px;">
           </div>
-          <div class="sm-field">
-            <label for="smStrictRuleSelect">Aturan Login Sesi</label>
-            <select id="smStrictRuleSelect">
-              <option value="warn">Peringatan saja</option>
-              <option value="strict">Wajib sesuai sesi</option>
-            </select>
-          </div>
-          <button type="button" class="btn btn-primary" style="padding:7px 12px; font-size:12px;" onclick="autoDistributeStudentsToSessions()">
+          <button type="button" class="btn btn-primary" style="padding:7px 11px; font-size:12px;" onclick="autoDistributeMasterSesi()">
             <i class="fa-solid fa-wand-magic-sparkles"></i> Bagi Otomatis
           </button>
         </div>
 
-        <div id="smSessionSummaryGrid" class="sm-summary-grid" style="margin-bottom:12px;"></div>
+        <!-- Kontrol khusus mode Cetak Dokumen -->
+        <div id="msesiPrintControls" class="hidden" style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+          <div class="msesi-field">
+            <label for="msesiActiveSessionSelect">Pilih Sesi</label>
+            <select id="msesiActiveSessionSelect" onchange="renderMasterSesiPrintPreview()"></select>
+          </div>
+          <div class="msesi-field">
+            <label for="msesiRoomInput">Ruang Ujian</label>
+            <input type="text" id="msesiRoomInput" value="Lab Komputer / Ruang 01" oninput="renderMasterSesiPrintPreview()" style="width:165px;">
+          </div>
+          <div class="msesi-field">
+            <label for="msesiProctorInput">Pengawas Ruangan</label>
+            <input type="text" id="msesiProctorInput" placeholder="Nama pengawas..." oninput="renderMasterSesiPrintPreview()" style="width:165px;">
+          </div>
+        </div>
+      </div>
 
-        <div class="sm-table-wrap">
-          <table class="sm-table">
+      <!-- Panel 1: Pembagian Sesi -->
+      <div id="msesiAturPanel">
+        <div id="msesiSummaryGrid" class="msesi-summary-grid" style="margin-bottom:10px;"></div>
+        <div class="msesi-table-wrap">
+          <table class="msesi-table">
             <thead>
               <tr>
-                <th style="width:42px;">No</th>
+                <th style="width:44px;">No</th>
                 <th>NISN / ID</th>
-                <th>Nama Peserta</th>
+                <th>Nama Siswa</th>
                 <th>Kelas</th>
-                <th>Username Login</th>
-                <th style="width:170px;">Sesi Ujian</th>
+                <th>Akun / Login</th>
+                <th style="width:185px;">Sesi</th>
               </tr>
             </thead>
-            <tbody id="smDivideTableBody"></tbody>
+            <tbody id="msesiAssignTableBody"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- PANEL 2, 3, 4: DOKUMEN CETAK PERSESI -->
-      <div id="smPanelDocument" class="hidden">
-        <div class="sm-toolbar no-print" style="margin-bottom:12px;">
-          <div class="sm-field">
-            <label for="smDocSesiSelect">Pilih Sesi Cetak</label>
-            <select id="smDocSesiSelect" onchange="renderActiveSesiDocument()">
-              <option value="1">Sesi 1</option>
-            </select>
-          </div>
-          <div class="sm-field">
-            <label for="smDocRuangInput">Ruang Ujian</label>
-            <input type="text" id="smDocRuangInput" value="Lab Komputer 01" oninput="renderActiveSesiDocument()" style="width:165px;">
-          </div>
-          <div class="sm-field">
-            <label for="smDocWaktuInput">Waktu / Jam Sesi</label>
-            <input type="text" id="smDocWaktuInput" value="07.30 - 09.30 WIB" oninput="renderActiveSesiDocument()" style="width:165px;">
-          </div>
-          <div class="sm-field" style="flex:1; min-width:170px;">
-            <label for="smDocPengawasInput">Nama Pengawas</label>
-            <input type="text" id="smDocPengawasInput" placeholder="Nama pengawas ruang..." oninput="renderActiveSesiDocument()">
-          </div>
-        </div>
-
-        <div id="smPrintArea" class="sm-preview-box">
-          <div id="smDocumentOutput"></div>
+      <!-- Panel 2/3/4: Pratinjau Cetak -->
+      <div id="msesiPrintPanel" class="hidden">
+        <div id="msesiPrintTarget" class="msesi-preview-box">
+          <div id="msesiPrintDocHtml"></div>
         </div>
       </div>
     </div>
 
-    <div class="sm-modal-footer no-print">
-      <div style="font-size:11.5px; color:#64748b;">
-        * Data peserta & akun login diambil otomatis dari master data siswa CBT.
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="btn" style="background:#e2e8f0; color:#1e293b; padding:7px 14px; font-size:12.5px;" onclick="closeAdminSesiManagerModal()">
-          Tutup
-        </button>
-        <button type="button" id="smBtnSaveDivide" class="btn btn-primary" style="padding:7px 14px; font-size:12.5px;" onclick="saveSesiDivisionConfig()">
-          <i class="fa-solid fa-floppy-disk"></i> Simpan Pembagian Sesi
-        </button>
-        <button type="button" id="smBtnPrintDoc" class="btn btn-primary hidden" style="padding:7px 14px; font-size:12.5px;" onclick="triggerPrintSesiDocument()">
-          <i class="fa-solid fa-print"></i> Cetak Dokumen
-        </button>
-      </div>
+    <div class="msesi-footer no-print">
+      <button type="button" class="btn" style="background:#e2e8f0; color:#1e293b; padding:7px 14px; font-size:12.5px;" onclick="closeMasterSesiModal()">
+        Tutup
+      </button>
+      <button type="button" id="msesiSaveBtn" class="btn btn-primary" style="padding:7px 14px; font-size:12.5px;" onclick="saveMasterSesiConfig()">
+        <i class="fa-solid fa-floppy-disk"></i> Simpan Sesi
+      </button>
+      <button type="button" id="msesiPrintBtn" class="btn btn-primary hidden" style="padding:7px 14px; font-size:12.5px;" onclick="triggerMasterSesiPrint()">
+        <i class="fa-solid fa-print"></i> Cetak Dokumen
+      </button>
     </div>
   </div>
 </div>
 
 <script>
-  (function initAdminSesiManagerAddon() {
-    const SESSION_STORE_KEY = 'DAP_CBT_EXAM_SESSIONS_V1';
-    const KOP_STORE_KEY = 'DAP_CBT_SCHOOL_KOP_V1';
+  (function initMasterSessionMenuAddon() {
+    const SESSION_STORAGE_KEY = 'DAP_CBT_EXAM_SESSIONS_V1';
+    const SCHOOL_META_KEY = 'DAP_CBT_SCHOOL_KOP_META_V1';
 
-    // Default SVG Logo Sekolah jika admin belum mengunggah file logo khusus
-    const DEFAULT_SCHOOL_LOGO_SVG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
-      '<polygon points="50,5 92,25 92,65 50,95 8,65 8,25" fill="#1e3a8a" stroke="#f59e0b" stroke-width="4"/>' +
-      '<circle cx="50" cy="46" r="18" fill="#ffffff"/>' +
-      '<path d="M32,72 Q50,58 68,72" stroke="#f59e0b" stroke-width="5" fill="none"/>' +
-      '<text x="50" y="51" font-size="13" font-family="Arial,sans-serif" font-weight="bold" fill="#1e3a8a" text-anchor="middle">CBT</text>' +
-      '</svg>'
-    );
-
-    const smState = {
-      activeTab: 'divide', // 'divide' | 'kartu' | 'hadir' | 'berita'
-      examId: '',
-      draftAssignments: {},
-      draftStrictMode: 'warn'
+    const msesiState = {
+      mode: 'atur', // 'atur' | 'kartu' | 'hadir' | 'berita'
+      examId: 'DEFAULT_EXAM',
+      draftAssignments: {}
     };
 
     function esc(v) {
@@ -7129,534 +7052,456 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Deteksi apakah user yang sedang login adalah Administrator CBT
-    function isCurrentUserCbtAdmin() {
-      if (typeof STATE === 'undefined' || !STATE.user) return false;
-      const u = STATE.user;
-      const role = String(u.Role || u.UserRole || u.Level || u.Type || '').trim().toLowerCase();
-      const uname = String(u.Username || u.UserID || '').trim().toLowerCase();
-      // Hanya tampil jika role admin / administrator (bukan siswa & bukan guru biasa jika dibedakan)
-      if (role === 'admin' || role === 'administrator' || role === 'admin cbt' || role === 'administrator cbt') {
-        return true;
-      }
-      if (!role && uname === 'admin') {
-        return true;
-      }
-      return false;
-    }
-
-    function syncAdminMenuVisibility() {
-      const isAdmin = isCurrentUserCbtAdmin();
-      const dock = document.getElementById('adminSesiFloatingDock');
-      const inlineBtn = document.getElementById('adminMenuSesiPeserta');
-
-      // Cek apakah user sedang berada di dashboard (bukan halaman login)
-      const loginView = document.getElementById('loginView');
-      const isLoggedIn = loginView ? loginView.classList.contains('hidden') : Boolean(typeof STATE !== 'undefined' && STATE.user);
-
-      const shouldShow = isAdmin && isLoggedIn;
-
-      // Coba sisipkan juga ke sidebar / nav admin jika ada
-      if (shouldShow && inlineBtn) {
-        const navTarget = document.querySelector('#adminNav, .sidebar-nav, .admin-menu, #sidebarMenu, nav');
-        if (navTarget && inlineBtn.parentElement !== navTarget) {
-          inlineBtn.style.width = '100%';
-          inlineBtn.style.justifyContent = 'flex-start';
-          inlineBtn.style.marginTop = '6px';
-          navTarget.appendChild(inlineBtn);
-          if (dock) dock.classList.add('hidden');
-        } else if (dock && inlineBtn.parentElement === dock) {
-          dock.classList.remove('hidden');
-        }
-        inlineBtn.classList.remove('hidden');
-      } else {
-        if (inlineBtn) inlineBtn.classList.add('hidden');
-        if (dock) dock.classList.add('hidden');
-      }
-    }
-
-    function getAllExams() {
-      return (typeof STATE !== 'undefined' && STATE.master && Array.isArray(STATE.master.exams))
-        ? STATE.master.exams
-        : [];
-    }
-
-    function getAllStudents() {
-      return (typeof STATE !== 'undefined' && STATE.master && Array.isArray(STATE.master.students))
-        ? STATE.master.students
-        : [];
-    }
-
-    function getStudentUniqueKey(st) {
-      return String(st.StudentID || st.NISN || st.UserID || st.Username || st.FullName || '').trim();
-    }
-
-    function getStudentLoginUsername(st) {
-      return String(st.Username || st.NISN || st.StudentID || st.UserID || '-').trim();
-    }
-
-    function getStudentLoginPassword(st) {
-      return String(st.Password || st.Pass || st.PIN || st.Token || 'Sesuai Akun Siswa').trim();
-    }
-
-    function loadSessionStore() {
+    function getSchoolMeta() {
       try {
-        return JSON.parse(localStorage.getItem(SESSION_STORE_KEY) || '{}') || {};
+        return Object.assign(
+          { schoolName: 'SEKOLAH / MADRASAH PENYELENGGARA UJIAN', logoDataUrl: '' },
+          JSON.parse(localStorage.getItem(SCHOOL_META_KEY) || '{}') || {}
+        );
+      } catch (e) {
+        return { schoolName: 'SEKOLAH / MADRASAH PENYELENGGARA UJIAN', logoDataUrl: '' };
+      }
+    }
+
+    function saveSchoolMeta(meta) {
+      try {
+        localStorage.setItem(SCHOOL_META_KEY, JSON.stringify(meta || {}));
+      } catch (e) {}
+    }
+
+    function getSessionsStore() {
+      try {
+        return JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || '{}') || {};
       } catch (e) {
         return {};
       }
     }
 
-    function saveSessionStore(obj) {
+    function saveSessionsStore(store) {
       try {
-        localStorage.setItem(SESSION_STORE_KEY, JSON.stringify(obj || {}));
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(store || {}));
       } catch (e) {}
     }
 
-    function loadKopSettings() {
-      const existingLogoEl = document.querySelector('#loginView img, .brand-logo img, header img');
-      const fallbackSchoolName = (typeof STATE !== 'undefined' && STATE.settings && STATE.settings.SchoolName)
-        ? STATE.settings.SchoolName
-        : 'PANITIA PELAKSANA UJIAN CBT SEKOLAH';
-      const defaultData = {
-        logoDataUrl: (existingLogoEl && existingLogoEl.src) ? existingLogoEl.src : DEFAULT_SCHOOL_LOGO_SVG,
-        schoolName: fallbackSchoolName,
-        schoolAddress: 'Sistem Ujian Berbasis Komputer (Computer Based Test)'
-      };
-      try {
-        const saved = JSON.parse(localStorage.getItem(KOP_STORE_KEY) || 'null');
-        return saved ? Object.assign(defaultData, saved) : defaultData;
-      } catch (e) {
-        return defaultData;
+    function getStudents() {
+      return (typeof STATE !== 'undefined' && STATE.master && Array.isArray(STATE.master.students))
+        ? STATE.master.students
+        : [];
+    }
+
+    function getExams() {
+      return (typeof STATE !== 'undefined' && STATE.master && Array.isArray(STATE.master.exams))
+        ? STATE.master.exams
+        : [];
+    }
+
+    function getStudentId(st) {
+      return String(st.StudentID || st.NISN || st.UserID || st.Username || st.FullName || '').trim();
+    }
+
+    function getStudentLoginInfo(st, examObj) {
+      const username = st.Username || st.NISN || st.StudentID || st.UserID || '-';
+      const password = st.Password || st.Pass || st.Pin || st.Token || (examObj && (examObj.Token || examObj.ExamToken)) || '-';
+      return { username: String(username), password: String(password) };
+    }
+
+    window.onMasterSesiSchoolMetaChange = function () {
+      const meta = getSchoolMeta();
+      const inp = document.getElementById('msesiSchoolNameInput');
+      if (inp) {
+        meta.schoolName = inp.value;
+        saveSchoolMeta(meta);
       }
-    }
-
-    window.saveKopSettingsAndRender = function () {
-      const current = loadKopSettings();
-      const nameEl = document.getElementById('smSchoolNameInput');
-      const addrEl = document.getElementById('smSchoolAddressInput');
-      if (nameEl) current.schoolName = nameEl.value;
-      if (addrEl) current.schoolAddress = addrEl.value;
-      try {
-        localStorage.setItem(KOP_STORE_KEY, JSON.stringify(current));
-      } catch (e) {}
-      if (smState.activeTab !== 'divide') {
-        renderActiveSesiDocument();
+      if (msesiState.mode !== 'atur') {
+        renderMasterSesiPrintPreview();
       }
     };
 
-    window.handleSchoolLogoUpload = function (ev) {
-      const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+    window.onMasterSesiLogoUpload = function (inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (e) {
-        const current = loadKopSettings();
-        current.logoDataUrl = e.target.result;
-        try {
-          localStorage.setItem(KOP_STORE_KEY, JSON.stringify(current));
-        } catch (err) {}
-        if (typeof showToast === 'function') {
-          showToast('Logo sekolah untuk kop dokumen berhasil diperbarui.', 'success');
+      reader.onload = function (evt) {
+        const meta = getSchoolMeta();
+        meta.logoDataUrl = evt.target.result || '';
+        saveSchoolMeta(meta);
+        const prev = document.getElementById('msesiLogoPreview');
+        if (prev) prev.src = meta.logoDataUrl;
+        if (msesiState.mode !== 'atur') {
+          renderMasterSesiPrintPreview();
         }
-        if (smState.activeTab !== 'divide') {
-          renderActiveSesiDocument();
+        if (typeof showToast === 'function') {
+          showToast('Logo sekolah berhasil diperbarui untuk kop dokumen.', 'success');
         }
       };
       reader.readAsDataURL(file);
     };
 
-    window.openAdminSesiManagerModal = function (presetExamId = '', presetTab = 'divide') {
-      if (!isCurrentUserCbtAdmin()) {
-        if (typeof showToast === 'function') {
-          showToast('Menu ini hanya dapat diakses oleh Administrator CBT.', 'error');
-        }
-        return;
+    window.openMasterSesiModal = function (initialMode = 'atur') {
+      const exams = getExams();
+      const examSel = document.getElementById('msesiExamSelect');
+      if (examSel) {
+        examSel.innerHTML = exams.length
+          ? exams.map(e => `<option value="${esc(e.ExamID)}">${esc(e.ExamTitle || e.Title || e.ExamID)} (${esc(e.ExamID)})</option>`).join('')
+          : '<option value="DEFAULT_EXAM">Semua Peserta / Ujian Utama</option>';
+        msesiState.examId = examSel.value;
       }
 
-      const kop = loadKopSettings();
-      document.getElementById('smSchoolNameInput').value = kop.schoolName || '';
-      document.getElementById('smSchoolAddressInput').value = kop.schoolAddress || '';
-
-      const exams = getAllExams();
-      const examSel = document.getElementById('smExamSelect');
-      examSel.innerHTML = exams.length
-        ? exams.map(ex => `<option value="${esc(ex.ExamID)}">${esc(ex.ExamTitle || ex.Title || ex.ExamID)} (${esc(ex.ExamID)})</option>`).join('')
-        : '<option value="DEFAULT_EXAM">Ujian CBT Aktif</option>';
-
-      if (presetExamId && exams.some(ex => String(ex.ExamID) === String(presetExamId))) {
-        examSel.value = String(presetExamId);
+      const schoolMeta = getSchoolMeta();
+      const schoolInput = document.getElementById('msesiSchoolNameInput');
+      const logoPrev = document.getElementById('msesiLogoPreview');
+      if (schoolInput) schoolInput.value = schoolMeta.schoolName || '';
+      if (logoPrev) {
+        logoPrev.src = schoolMeta.logoDataUrl || 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="%23e2e8f0"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="10" fill="%23475569">LOGO</text></svg>';
       }
 
-      smState.examId = examSel.value;
-      loadDraftForExam(smState.examId);
-      populateClassFilter();
-      switchSesiManagerTab(presetTab || 'divide');
-      document.getElementById('sesiManagerModalBackdrop').classList.remove('hidden');
+      const classes = Array.from(new Set(
+        getStudents().map(s => String(s.ClassName || s.Class || s.Kelas || '').trim()).filter(Boolean)
+      )).sort();
+      const clsSel = document.getElementById('msesiClassFilter');
+      if (clsSel) {
+        clsSel.innerHTML = '<option value="">Semua Kelas</option>' +
+          classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      }
+
+      loadDraftForCurrentExam();
+      document.getElementById('masterSesiModalBackdrop').classList.remove('hidden');
+      switchMasterSesiMode(initialMode);
     };
 
-    window.closeAdminSesiManagerModal = function () {
-      document.getElementById('sesiManagerModalBackdrop').classList.add('hidden');
+    window.closeMasterSesiModal = function () {
+      document.getElementById('masterSesiModalBackdrop').classList.add('hidden');
     };
 
-    function loadDraftForExam(examId) {
-      const store = loadSessionStore();
-      const cfg = store[String(examId || '')] || { strictMode: 'warn', assignments: {} };
-      smState.draftAssignments = Object.assign({}, cfg.assignments || {});
-      smState.draftStrictMode = cfg.strictMode || 'warn';
-      document.getElementById('smStrictRuleSelect').value = smState.draftStrictMode;
+    function loadDraftForCurrentExam() {
+      const store = getSessionsStore();
+      const cfg = store[msesiState.examId] || { assignments: {} };
+      msesiState.draftAssignments = Object.assign({}, cfg.assignments || {});
 
-      const nums = Object.values(smState.draftAssignments).map(n => parseInt(n, 10)).filter(n => !isNaN(n) && n > 0);
+      const nums = Object.values(msesiState.draftAssignments)
+        .map(n => parseInt(n, 10))
+        .filter(n => !isNaN(n) && n > 0);
       const maxSesi = nums.length ? Math.max(...nums) : 2;
-      document.getElementById('smSesiCountInput').value = Math.max(1, maxSesi);
+      const cntInput = document.getElementById('msesiCountInput');
+      if (cntInput) cntInput.value = Math.max(1, maxSesi);
+
+      populateActiveSessionDropdown();
     }
 
-    window.onSesiManagerExamChange = function () {
-      smState.examId = document.getElementById('smExamSelect').value;
-      loadDraftForExam(smState.examId);
-      if (smState.activeTab === 'divide') {
-        renderDivideStudentTable();
+    function populateActiveSessionDropdown() {
+      const sel = document.getElementById('msesiActiveSessionSelect');
+      if (!sel) return;
+      const nums = Object.values(msesiState.draftAssignments)
+        .map(n => parseInt(n, 10))
+        .filter(n => !isNaN(n) && n > 0);
+      const unique = Array.from(new Set(nums)).sort((a, b) => a - b);
+      const list = unique.length ? unique : [1, 2];
+      const prev = sel.value;
+      sel.innerHTML = list.map(s => `<option value="${s}">Sesi ${s}</option>`).join('');
+      sel.value = list.includes(parseInt(prev, 10)) ? prev : String(list[0]);
+    }
+
+    window.onMasterSesiExamChange = function () {
+      const examSel = document.getElementById('msesiExamSelect');
+      msesiState.examId = examSel ? examSel.value : 'DEFAULT_EXAM';
+      loadDraftForCurrentExam();
+      if (msesiState.mode === 'atur') {
+        renderMasterSesiAssignTable();
       } else {
-        populateDocSessionDropdown();
-        renderActiveSesiDocument();
+        renderMasterSesiPrintPreview();
       }
     };
 
-    window.switchSesiManagerTab = function (tabName) {
-      smState.activeTab = tabName;
-      const tabIds = {
-        divide: 'smTabDivide',
-        kartu: 'smTabKartu',
-        hadir: 'smTabHadir',
-        berita: 'smTabBerita'
+    window.switchMasterSesiMode = function (mode) {
+      msesiState.mode = mode;
+      const tabMap = {
+        atur: 'msesiTabAtur',
+        kartu: 'msesiTabKartu',
+        hadir: 'msesiTabHadir',
+        berita: 'msesiTabBerita'
       };
-      Object.keys(tabIds).forEach(k => {
-        const el = document.getElementById(tabIds[k]);
-        if (el) el.classList.toggle('active', k === tabName);
+      Object.keys(tabMap).forEach(k => {
+        const el = document.getElementById(tabMap[k]);
+        if (el) el.classList.toggle('active', k === mode);
       });
 
-      const isDivide = tabName === 'divide';
-      document.getElementById('smPanelDivide').classList.toggle('hidden', !isDivide);
-      document.getElementById('smPanelDocument').classList.toggle('hidden', isDivide);
-      document.getElementById('smBtnSaveDivide').classList.toggle('hidden', !isDivide);
-      document.getElementById('smBtnPrintDoc').classList.toggle('hidden', isDivide);
+      const isAtur = mode === 'atur';
+      document.getElementById('msesiAturControls').classList.toggle('hidden', !isAtur);
+      document.getElementById('msesiAturPanel').classList.toggle('hidden', !isAtur);
+      document.getElementById('msesiSaveBtn').classList.toggle('hidden', !isAtur);
 
-      if (isDivide) {
-        renderDivideStudentTable();
+      document.getElementById('msesiPrintControls').classList.toggle('hidden', isAtur);
+      document.getElementById('msesiPrintPanel').classList.toggle('hidden', isAtur);
+      document.getElementById('msesiPrintBtn').classList.toggle('hidden', isAtur);
+
+      if (isAtur) {
+        renderMasterSesiAssignTable();
       } else {
-        populateDocSessionDropdown();
-        renderActiveSesiDocument();
+        populateActiveSessionDropdown();
+        renderMasterSesiPrintPreview();
       }
     };
-
-    function populateClassFilter() {
-      const sel = document.getElementById('smClassFilterSelect');
-      const students = getAllStudents();
-      const classes = Array.from(new Set(
-        students.map(s => String(s.ClassName || s.Class || s.Kelas || '').trim()).filter(Boolean)
-      )).sort();
-      sel.innerHTML = '<option value="">Semua Kelas</option>' +
-        classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-    }
 
     function getFilteredStudents() {
-      const students = getAllStudents();
-      const clsFilter = String((document.getElementById('smClassFilterSelect') || {}).value || '').trim().toLowerCase();
-      const q = String((document.getElementById('smSearchStudentInput') || {}).value || '').trim().toLowerCase();
-      return students.filter(st => {
-        const cls = String(st.ClassName || st.Class || st.Kelas || '').trim().toLowerCase();
-        const key = getStudentUniqueKey(st).toLowerCase();
+      const cls = String((document.getElementById('msesiClassFilter') || {}).value || '').trim().toLowerCase();
+      const q = String((document.getElementById('msesiSearchInput') || {}).value || '').trim().toLowerCase();
+      return getStudents().filter(st => {
+        const stCls = String(st.ClassName || st.Class || st.Kelas || '').trim().toLowerCase();
+        const id = getStudentId(st).toLowerCase();
         const name = String(st.FullName || st.Name || '').toLowerCase();
-        return (!clsFilter || cls === clsFilter) && (!q || key.includes(q) || name.includes(q));
+        return (!cls || stCls === cls) && (!q || id.includes(q) || name.includes(q));
       });
     }
 
-    window.autoDistributeStudentsToSessions = function () {
-      const countVal = parseInt(document.getElementById('smSesiCountInput').value, 10);
-      const capVal = parseInt(document.getElementById('smSesiCapInput').value, 10);
-      const sessionCount = (!isNaN(countVal) && countVal > 0) ? countVal : 1;
-      const cap = (!isNaN(capVal) && capVal > 0) ? capVal : 0;
-
+    window.autoDistributeMasterSesi = function () {
+      const count = Math.max(1, parseInt((document.getElementById('msesiCountInput') || {}).value, 10) || 2);
+      const cap = Math.max(0, parseInt((document.getElementById('msesiCapInput') || {}).value, 10) || 0);
       const list = getFilteredStudents();
+
       if (!list.length) {
-        if (typeof showToast === 'function') showToast('Data siswa kosong pada filter saat ini.', 'warning');
+        if (typeof showToast === 'function') showToast('Tidak ada data siswa yang cocok.', 'warning');
         return;
       }
 
-      smState.draftAssignments = {};
+      msesiState.draftAssignments = {};
       if (cap > 0) {
-        list.forEach((st, idx) => {
-          const key = getStudentUniqueKey(st);
-          if (key) smState.draftAssignments[key] = Math.min(sessionCount, Math.floor(idx / cap) + 1);
+        list.forEach((st, i) => {
+          const id = getStudentId(st);
+          if (id) msesiState.draftAssignments[id] = Math.min(count, Math.floor(i / cap) + 1);
         });
       } else {
         const total = list.length;
-        const base = Math.floor(total / sessionCount);
-        const rem = total % sessionCount;
-        let ptr = 0;
-        for (let s = 1; s <= sessionCount; s++) {
+        const base = Math.floor(total / count);
+        const rem = total % count;
+        let idx = 0;
+        for (let s = 1; s <= count; s++) {
           const size = base + (s <= rem ? 1 : 0);
-          for (let j = 0; j < size && ptr < total; j++, ptr++) {
-            const key = getStudentUniqueKey(list[ptr]);
-            if (key) smState.draftAssignments[key] = s;
+          for (let k = 0; k < size && idx < total; k++, idx++) {
+            const id = getStudentId(list[idx]);
+            if (id) msesiState.draftAssignments[id] = s;
           }
         }
       }
 
-      renderDivideStudentTable();
-      if (typeof showToast === 'function') {
-        showToast(`Berhasil membagi ${list.length} peserta ke dalam ${sessionCount} sesi.`, 'success');
-      }
+      populateActiveSessionDropdown();
+      renderMasterSesiAssignTable();
+      if (typeof showToast === 'function') showToast(`Siswa berhasil dibagi ke ${count} sesi.`, 'success');
     };
 
-    window.updateSingleStudentSesi = function (studentKey, val) {
-      const sNum = parseInt(val, 10);
-      if (!studentKey) return;
-      if (!sNum || sNum < 1) {
-        delete smState.draftAssignments[studentKey];
+    window.onMasterSesiRowChange = function (studentId, val) {
+      const num = parseInt(val, 10);
+      if (!studentId) return;
+      if (!num || num < 1) {
+        delete msesiState.draftAssignments[studentId];
       } else {
-        smState.draftAssignments[studentKey] = sNum;
+        msesiState.draftAssignments[studentId] = num;
       }
-      renderDivideSummary();
+      populateActiveSessionDropdown();
+      renderMasterSesiSummary();
     };
 
-    function renderDivideSummary() {
-      const grid = document.getElementById('smSessionSummaryGrid');
-      const countVal = parseInt(document.getElementById('smSesiCountInput').value, 10);
-      const sessionCount = (!isNaN(countVal) && countVal > 0) ? countVal : 2;
-      const students = getAllStudents();
+    function renderMasterSesiSummary() {
+      const grid = document.getElementById('msesiSummaryGrid');
+      if (!grid) return;
+      const count = Math.max(
+        parseInt((document.getElementById('msesiCountInput') || {}).value, 10) || 2,
+        ...Object.values(msesiState.draftAssignments).map(n => parseInt(n, 10) || 0)
+      );
+      const allStudents = getStudents();
+      const mapCount = {};
+      for (let s = 1; s <= count; s++) mapCount[s] = 0;
+      let belum = 0;
 
-      const counts = {};
-      for (let s = 1; s <= sessionCount; s++) counts[s] = 0;
-      let unassigned = 0;
-
-      students.forEach(st => {
-        const s = parseInt(smState.draftAssignments[getStudentUniqueKey(st)], 10);
-        if (s > 0) counts[s] = (counts[s] || 0) + 1;
-        else unassigned++;
+      allStudents.forEach(st => {
+        const s = parseInt(msesiState.draftAssignments[getStudentId(st)], 10);
+        if (s > 0) mapCount[s] = (mapCount[s] || 0) + 1;
+        else belum += 1;
       });
 
-      const boxes = [];
-      for (let s = 1; s <= sessionCount; s++) {
-        boxes.push(`<div class="sm-summary-box"><strong>Sesi ${s}</strong><span>${counts[s] || 0} peserta</span></div>`);
+      const html = [];
+      for (let s = 1; s <= count; s++) {
+        html.push(`<div class="msesi-summary-box"><strong>Sesi ${s}</strong><span>${mapCount[s] || 0} siswa</span></div>`);
       }
-      boxes.push(`<div class="sm-summary-box" style="background:#f8fafc; border-color:#e2e8f0;"><strong style="color:#475569;">Belum Diatur</strong><span>${unassigned} peserta</span></div>`);
-      grid.innerHTML = boxes.join('');
+      html.push(`<div class="msesi-summary-box" style="background:#f8fafc;border-color:#e2e8f0;"><strong style="color:#475569;">Belum Diatur</strong><span>${belum} siswa</span></div>`);
+      grid.innerHTML = html.join('');
     }
 
-    window.renderDivideStudentTable = function () {
-      const tbody = document.getElementById('smDivideTableBody');
-      const countVal = parseInt(document.getElementById('smSesiCountInput').value, 10);
-      const maxSesi = Math.max(
-        (!isNaN(countVal) && countVal > 0) ? countVal : 2,
-        ...Object.values(smState.draftAssignments).map(n => parseInt(n, 10) || 0)
+    window.renderMasterSesiAssignTable = function () {
+      const tbody = document.getElementById('msesiAssignTableBody');
+      if (!tbody) return;
+      const examObj = getExams().find(e => String(e.ExamID) === String(msesiState.examId));
+      const count = Math.max(
+        parseInt((document.getElementById('msesiCountInput') || {}).value, 10) || 2,
+        ...Object.values(msesiState.draftAssignments).map(n => parseInt(n, 10) || 0)
       );
 
       const list = getFilteredStudents();
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:#64748b;">Tidak ada data siswa ditemukan.</td></tr>';
-        renderDivideSummary();
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Data siswa kosong atau tidak sesuai filter.</td></tr>';
+        renderMasterSesiSummary();
         return;
       }
 
       tbody.innerHTML = list.map((st, idx) => {
-        const key = getStudentUniqueKey(st);
+        const id = getStudentId(st);
         const name = st.FullName || st.Name || '-';
         const cls = st.ClassName || st.Class || st.Kelas || '-';
-        const uname = getStudentLoginUsername(st);
-        const assigned = String(smState.draftAssignments[key] || '');
+        const login = getStudentLoginInfo(st, examObj);
+        const curSesi = msesiState.draftAssignments[id] || '';
 
-        let optionsHtml = '<option value="">-- Belum Diatur --</option>';
-        for (let s = 1; s <= maxSesi; s++) {
-          optionsHtml += `<option value="${s}" ${assigned === String(s) ? 'selected' : ''}>Sesi ${s}</option>`;
+        const opts = ['<option value="">-- Belum Diatur --</option>'];
+        for (let s = 1; s <= count; s++) {
+          opts.push(`<option value="${s}" ${String(curSesi) === String(s) ? 'selected' : ''}>Sesi ${s}</option>`);
         }
 
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td><strong>${esc(key)}</strong></td>
+            <td><strong>${esc(id)}</strong></td>
             <td>${esc(name)}</td>
             <td>${esc(cls)}</td>
-            <td><code>${esc(uname)}</code></td>
+            <td><span style="font-size:11.5px;color:#334155;">User: <b>${esc(login.username)}</b></span></td>
             <td>
-              <select onchange="updateSingleStudentSesi('${esc(key)}', this.value)" style="width:100%; padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px;">
-                ${optionsHtml}
+              <select onchange="onMasterSesiRowChange('${esc(id)}', this.value)" style="width:100%;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;">
+                ${opts.join('')}
               </select>
             </td>
           </tr>
         `;
       }).join('');
 
-      renderDivideSummary();
+      renderMasterSesiSummary();
     };
 
-    window.saveSesiDivisionConfig = function () {
-      const examId = smState.examId;
-      if (!examId) return;
-      const store = loadSessionStore();
-      store[examId] = {
-        strictMode: document.getElementById('smStrictRuleSelect').value || 'warn',
-        assignments: Object.assign({}, smState.draftAssignments),
+    window.saveMasterSesiConfig = function () {
+      const store = getSessionsStore();
+      store[msesiState.examId] = {
+        assignments: Object.assign({}, msesiState.draftAssignments),
         updatedAt: new Date().toISOString()
       };
-      saveSessionStore(store);
-
+      saveSessionsStore(store);
       if (typeof showToast === 'function') {
-        showToast('Pembagian peserta per sesi berhasil disimpan.', 'success');
+        showToast('Pengaturan sesi peserta berhasil disimpan.', 'success');
       }
     };
 
-    function getSessionsForCurrentExam() {
-      const nums = Object.values(smState.draftAssignments)
-        .map(n => parseInt(n, 10))
-        .filter(n => !isNaN(n) && n > 0);
-      const unique = Array.from(new Set(nums)).sort((a, b) => a - b);
-      return unique.length ? unique : [1];
-    }
-
-    function populateDocSessionDropdown() {
-      const sel = document.getElementById('smDocSesiSelect');
-      const sessions = getSessionsForCurrentExam();
-      const prev = sel.value;
-      sel.innerHTML = sessions.map(s => `<option value="${s}">Sesi ${s}</option>`).join('');
-      if (sessions.includes(parseInt(prev, 10))) sel.value = prev;
-    }
-
-    function getParticipantsBySesi(sesiNum) {
-      const students = getAllStudents();
-      const target = parseInt(sesiNum, 10);
-      const hasAnyAssignment = Object.keys(smState.draftAssignments).length > 0;
-
-      if (!hasAnyAssignment && target === 1) {
-        return students;
+    function getStudentsForSession(sessionNum) {
+      const target = parseInt(sessionNum, 10);
+      const all = getStudents();
+      const assigned = msesiState.draftAssignments || {};
+      const matched = all.filter(st => parseInt(assigned[getStudentId(st)], 10) === target);
+      if (!matched.length && Object.keys(assigned).length === 0 && target === 1) {
+        return all;
       }
-      return students.filter(st => parseInt(smState.draftAssignments[getStudentUniqueKey(st)], 10) === target);
+      return matched;
     }
 
-    function buildKopHeaderHtml() {
-      const kop = loadKopSettings();
+    function buildSchoolKop(title, examObj, sesiNum, ruang) {
+      const school = getSchoolMeta();
+      const examTitle = examObj ? (examObj.ExamTitle || examObj.Title || examObj.ExamID) : (msesiState.examId || 'Ujian CBT');
+      const logoImg = school.logoDataUrl
+        ? `<img src="${school.logoDataUrl}" class="msesi-kop-logo" alt="Logo Sekolah">`
+        : `<div class="msesi-kop-logo" style="border:1px dashed #64748b;display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;">LOGO</div>`;
+
       return `
-        <div class="sm-kop-wrapper">
-          <img src="${esc(kop.logoDataUrl)}" alt="Logo Sekolah" class="sm-kop-logo">
-          <div class="sm-kop-text">
-            <div class="instansi">PANITIA PENYELENGGARA UJIAN BERBASIS KOMPUTER (CBT)</div>
-            <div class="sekolah">${esc(kop.schoolName || 'NAMA SEKOLAH')}</div>
-            <div class="alamat">${esc(kop.schoolAddress || '')}</div>
+        <div class="msesi-kop">
+          ${logoImg}
+          <div class="msesi-kop-text">
+            <div style="font-size:13px;font-weight:700;letter-spacing:0.4px;">${esc(school.schoolName)}</div>
+            <h3>${esc(title)}</h3>
+            <p><strong>Ujian:</strong> ${esc(examTitle)} &nbsp;|&nbsp; <strong>Sesi:</strong> Sesi ${esc(sesiNum)} &nbsp;|&nbsp; <strong>Ruang:</strong> ${esc(ruang || '-')}</p>
           </div>
         </div>
       `;
     }
 
-    window.renderActiveSesiDocument = function () {
-      const out = document.getElementById('smDocumentOutput');
-      if (!out) return;
+    window.renderMasterSesiPrintPreview = function () {
+      const targetEl = document.getElementById('msesiPrintDocHtml');
+      if (!targetEl) return;
 
-      const exams = getAllExams();
-      const examObj = exams.find(e => String(e.ExamID) === String(smState.examId)) || {
-        ExamID: smState.examId,
-        ExamTitle: 'Ujian CBT'
-      };
-      const sesiNum = parseInt(document.getElementById('smDocSesiSelect').value, 10) || 1;
-      const ruang = document.getElementById('smDocRuangInput').value || '-';
-      const waktu = document.getElementById('smDocWaktuInput').value || '-';
-      const pengawas = document.getElementById('smDocPengawasInput').value || '...........................';
-      const participants = getParticipantsBySesi(sesiNum);
-      const kop = loadKopSettings();
+      const sesiNum = parseInt((document.getElementById('msesiActiveSessionSelect') || {}).value, 10) || 1;
+      const ruang = (document.getElementById('msesiRoomInput') || {}).value || 'Ruang Ujian';
+      const pengawas = (document.getElementById('msesiProctorInput') || {}).value || '...........................';
+      const examObj = getExams().find(e => String(e.ExamID) === String(msesiState.examId)) || { ExamID: msesiState.examId, ExamTitle: msesiState.examId };
+      const students = getStudentsForSession(sesiNum);
+      const school = getSchoolMeta();
 
-      // 2. CETAK KARTU PESERTA SESUAI SESI (DENGAN AKUN LOGIN DATA SISWA)
-      if (smState.activeTab === 'kartu') {
-        if (!participants.length) {
-          out.innerHTML = buildKopHeaderHtml() + `<p style="text-align:center; padding:20px; color:#64748b;">Belum ada peserta pada Sesi ${sesiNum}.</p>`;
-          return;
-        }
+      if (msesiState.mode === 'kartu') {
+        const cards = students.length
+          ? students.map((st, idx) => {
+              const id = getStudentId(st);
+              const name = st.FullName || st.Name || '-';
+              const cls = st.ClassName || st.Class || st.Kelas || '-';
+              const login = getStudentLoginInfo(st, examObj);
+              const miniLogo = school.logoDataUrl
+                ? `<img src="${school.logoDataUrl}" class="msesi-kartu-mini-logo" alt="Logo">`
+                : '';
 
-        const cardsHtml = participants.map((st, idx) => {
-          const nisn = getStudentUniqueKey(st);
-          const nama = st.FullName || st.Name || '-';
-          const kelas = st.ClassName || st.Class || st.Kelas || '-';
-          const username = getStudentLoginUsername(st);
-          const password = getStudentLoginPassword(st);
-          const token = examObj.Token || examObj.ExamToken || '-';
-
-          return `
-            <div class="sm-kartu-box">
-              <div class="sm-kartu-kop">
-                <img src="${esc(kop.logoDataUrl)}" alt="Logo">
-                <div class="sm-kartu-kop-title">
-                  <div style="font-weight:800; font-size:11px; text-transform:uppercase;">${esc(kop.schoolName)}</div>
-                  <div style="font-weight:700; font-size:10.5px;">KARTU PESERTA UJIAN CBT • SESI ${sesiNum}</div>
+              return `
+                <div class="msesi-kartu-item">
+                  <div class="msesi-kartu-head">
+                    <span style="display:flex;align-items:center;gap:6px;">${miniLogo} KARTU PESERTA UJIAN</span>
+                    <span>SESI ${esc(sesiNum)}</span>
+                  </div>
+                  <div class="msesi-kartu-row"><span class="msesi-kartu-lbl">Sekolah</span><span>: ${esc(school.schoolName)}</span></div>
+                  <div class="msesi-kartu-row"><span class="msesi-kartu-lbl">No. / NISN</span><span>: <strong>${esc(id)}</strong></span></div>
+                  <div class="msesi-kartu-row"><span class="msesi-kartu-lbl">Nama Siswa</span><span>: <strong>${esc(name)}</strong></span></div>
+                  <div class="msesi-kartu-row"><span class="msesi-kartu-lbl">Kelas</span><span>: ${esc(cls)}</span></div>
+                  <div class="msesi-kartu-row"><span class="msesi-kartu-lbl">Username Login</span><span>: <strong>${esc(login.username)}</strong></span></div>
+                  <div class="msesi-kartu-row"><span class="msesi-kartu-lbl">Password / Token</span><span>: <strong>${esc(login.password)}</strong></span></div>
                 </div>
-              </div>
-              <table class="sm-kartu-table">
-                <tr><td style="width:92px;">No. Peserta</td><td>: <strong>${String(idx + 1).padStart(3, '0')} / SESI-${sesiNum}</strong></td></tr>
-                <tr><td>NISN / ID</td><td>: ${esc(nisn)}</td></tr>
-                <tr><td>Nama Siswa</td><td>: <strong>${esc(nama)}</strong></td></tr>
-                <tr><td>Kelas</td><td>: ${esc(kelas)}</td></tr>
-                <tr><td>Ruang / Sesi</td><td>: ${esc(ruang)} / Sesi ${sesiNum} (${esc(waktu)})</td></tr>
-                <tr><td>Mata Ujian</td><td>: ${esc(examObj.ExamTitle || examObj.Title || examObj.ExamID)}</td></tr>
-              </table>
-              <div class="sm-kartu-login-box">
-                <span><strong>Username:</strong> ${esc(username)}</span>
-                <span><strong>Password:</strong> ${esc(password)}</span>
-                ${token !== '-' ? `<span><strong>Token:</strong> ${esc(token)}</span>` : ''}
-              </div>
-            </div>
-          `;
-        }).join('');
+              `;
+            }).join('')
+          : '<p style="text-align:center;color:#64748b;padding:24px;">Tidak ada data siswa pada sesi ini.</p>';
 
-        out.innerHTML = `
-          <div class="sm-kartu-grid">${cardsHtml}</div>
-        `;
+        targetEl.innerHTML = buildSchoolKop('KARTU PESERTA UJIAN PERSESI', examObj, sesiNum, ruang) +
+          `<div class="msesi-kartu-grid">${cards}</div>`;
         return;
       }
 
-      // 3. CETAK DAFTAR HADIR SESUAI SESI
-      if (smState.activeTab === 'hadir') {
-        const rowsHtml = participants.length
-          ? participants.map((st, idx) => {
-              const nisn = getStudentUniqueKey(st);
-              const nama = st.FullName || st.Name || '-';
-              const kelas = st.ClassName || st.Class || st.Kelas || '-';
-              const ttd = (idx + 1) % 2 === 1 ? `${idx + 1}. __________` : `&nbsp;&nbsp;&nbsp;${idx + 1}. __________`;
+      if (msesiState.mode === 'hadir') {
+        const rows = students.length
+          ? students.map((st, idx) => {
+              const id = getStudentId(st);
+              const name = st.FullName || st.Name || '-';
+              const cls = st.ClassName || st.Class || st.Kelas || '-';
+              const ttd = (idx + 1) % 2 === 1 ? `${idx + 1}. ____________` : `&nbsp;&nbsp;&nbsp;&nbsp;${idx + 1}. ____________`;
               return `
                 <tr>
                   <td style="text-align:center;">${idx + 1}</td>
-                  <td>${esc(nisn)}</td>
-                  <td>${esc(nama)}</td>
-                  <td>${esc(kelas)}</td>
+                  <td>${esc(id)}</td>
+                  <td>${esc(name)}</td>
+                  <td>${esc(cls)}</td>
                   <td>${ttd}</td>
                 </tr>
               `;
             }).join('')
-          : `<tr><td colspan="5" style="text-align:center; padding:18px; color:#64748b;">Belum ada peserta pada Sesi ${sesiNum}.</td></tr>`;
+          : '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:18px;">Tidak ada data siswa pada sesi ini.</td></tr>';
 
-        out.innerHTML = buildKopHeaderHtml() + `
-          <div class="sm-doc-title">
-            <h4>DAFTAR HADIR PESERTA UJIAN CBT</h4>
-            <p>Ujian: <strong>${esc(examObj.ExamTitle || examObj.ExamID)}</strong> | Sesi: <strong>Sesi ${sesiNum}</strong> (${esc(waktu)}) | Ruang: <strong>${esc(ruang)}</strong></p>
-          </div>
-          <table class="sm-doc-table">
+        targetEl.innerHTML = buildSchoolKop('DAFTAR HADIR PESERTA UJIAN PERSESI', examObj, sesiNum, ruang) + `
+          <table class="msesi-doc-table">
             <thead>
               <tr>
-                <th style="width:42px; text-align:center;">No</th>
-                <th style="width:125px;">NISN / ID</th>
-                <th>Nama Peserta</th>
-                <th style="width:105px;">Kelas</th>
+                <th style="width:42px;text-align:center;">No</th>
+                <th style="width:120px;">NISN / ID</th>
+                <th>Nama Siswa</th>
+                <th style="width:110px;">Kelas</th>
                 <th style="width:170px;">Tanda Tangan</th>
               </tr>
             </thead>
-            <tbody>${rowsHtml}</tbody>
+            <tbody>${rows}</tbody>
           </table>
-          <div class="sm-ttd-grid">
+          <div class="msesi-ttd-grid">
             <div>
               <div>Mengetahui,</div>
-              <div><strong>Proktor / Koordinator CBT</strong></div>
-              <div class="sm-ttd-space"></div>
+              <div><strong>Proktor / Koordinator</strong></div>
+              <div class="msesi-ttd-space"></div>
               <div>( _________________________ )</div>
             </div>
             <div>
               <div>Pengawas Ruangan,</div>
-              <div><strong>Sesi ${sesiNum}</strong></div>
-              <div class="sm-ttd-space"></div>
+              <div><strong>Sesi ${esc(sesiNum)}</strong></div>
+              <div class="msesi-ttd-space"></div>
               <div>( ${esc(pengawas)} )</div>
             </div>
           </div>
@@ -7664,89 +7509,88 @@
         return;
       }
 
-      // 4. CETAK BERITA ACARA SESUAI SESI
-      const tanggalHariIni = new Date().toLocaleDateString('id-ID', {
+      // Berita Acara
+      const tgl = new Date().toLocaleDateString('id-ID', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
         year: 'numeric'
       });
 
-      const kelasList = Array.from(new Set(
-        participants.map(s => String(s.ClassName || s.Class || s.Kelas || '').trim()).filter(Boolean)
-      )).join(', ') || '-';
-
-      out.innerHTML = buildKopHeaderHtml() + `
-        <div class="sm-doc-title">
-          <h4>BERITA ACARA PELAKSANAAN UJIAN CBT</h4>
-          <p>Sesi ${sesiNum} • ${esc(examObj.ExamTitle || examObj.ExamID)}</p>
-        </div>
-        <p style="font-size:12.5px; line-height:1.6;">
-          Pada hari ini <strong>${esc(tanggalHariIni)}</strong>, telah diselenggarakan Ujian Berbasis Komputer (CBT) dengan rincian pelaksanaan sebagai berikut:
-        </p>
-        <table class="sm-ba-table">
-          <tr><td style="width:225px;"><strong>Nama Sekolah</strong></td><td>: ${esc(kop.schoolName)}</td></tr>
-          <tr><td><strong>Mata Ujian / Jadwal</strong></td><td>: ${esc(examObj.ExamTitle || examObj.ExamID)}</td></tr>
-          <tr><td><strong>Sesi / Waktu Pelaksanaan</strong></td><td>: Sesi ${sesiNum} (${esc(waktu)})</td></tr>
-          <tr><td><strong>Ruang Ujian</strong></td><td>: ${esc(ruang)}</td></tr>
-          <tr><td><strong>Kelas Peserta Sesi ${sesiNum}</strong></td><td>: ${esc(kelasList)}</td></tr>
-          <tr><td><strong>Jumlah Peserta Seharusnya</strong></td><td>: <strong>${participants.length}</strong> peserta (sesuai daftar sesi)</td></tr>
-          <tr><td><strong>Jumlah Peserta Hadir</strong></td><td>: _________ peserta</td></tr>
-          <tr><td><strong>Jumlah Peserta Tidak Hadir</strong></td><td>: _________ peserta</td></tr>
-          <tr><td><strong>Catatan Selama Ujian</strong></td><td>: _________________________________________________________<br>&nbsp;&nbsp;_________________________________________________________</td></tr>
+      targetEl.innerHTML = buildSchoolKop('BERITA ACARA PELAKSANAAN UJIAN PERSESI', examObj, sesiNum, ruang) + `
+        <table class="msesi-ba-table">
+          <tr><td style="width:210px;"><strong>Hari / Tanggal</strong></td><td>: ${esc(tgl)}</td></tr>
+          <tr><td><strong>Ujian</strong></td><td>: ${esc(examObj.ExamTitle || examObj.ExamID)}</td></tr>
+          <tr><td><strong>Sesi / Ruang</strong></td><td>: Sesi ${esc(sesiNum)} / ${esc(ruang)}</td></tr>
+          <tr><td><strong>Jumlah Peserta Sesi</strong></td><td>: ${students.length} siswa (berdasarkan data siswa)</td></tr>
+          <tr><td><strong>Hadir / Tidak Hadir</strong></td><td>: _______ siswa &nbsp;|&nbsp; <strong>Tidak Hadir:</strong> _______ siswa</td></tr>
+          <tr><td><strong>Catatan Pelaksanaan</strong></td><td>: _______________________________________________________<br>&nbsp;&nbsp;_______________________________________________________</td></tr>
         </table>
-        <p style="font-size:12.5px; line-height:1.6;">
-          Demikian Berita Acara pelaksanaan ujian sesi ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.
+        <p style="font-size:12.5px;line-height:1.5;">
+          Demikian Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.
         </p>
-        <div class="sm-ttd-grid">
+        <div class="msesi-ttd-grid">
           <div>
             <div>Proktor / Teknisi Ruang,</div>
-            <div><strong>Sesi ${sesiNum}</strong></div>
-            <div class="sm-ttd-space"></div>
+            <div><strong>Sesi ${esc(sesiNum)}</strong></div>
+            <div class="msesi-ttd-space"></div>
             <div>( _________________________ )</div>
           </div>
           <div>
             <div>Pengawas Ruangan,</div>
-            <div><strong>Sesi ${sesiNum}</strong></div>
-            <div class="sm-ttd-space"></div>
+            <div><strong>Sesi ${esc(sesiNum)}</strong></div>
+            <div class="msesi-ttd-space"></div>
             <div>( ${esc(pengawas)} )</div>
           </div>
         </div>
       `;
     };
 
-    window.triggerPrintSesiDocument = function () {
-      renderActiveSesiDocument();
+    window.triggerMasterSesiPrint = function () {
+      renderMasterSesiPrintPreview();
       setTimeout(() => window.print(), 120);
     };
 
-    // Validasi sesi saat peserta memulai ujian
-    const origLaunchExamSession = window.launchExamSession;
-    if (typeof origLaunchExamSession === 'function') {
-      window.launchExamSession = async function (examId, examToken) {
-        const store = loadSessionStore();
-        const cfg = store[String(examId || '')];
-        if (cfg && cfg.assignments && Object.keys(cfg.assignments).length > 0 && typeof STATE !== 'undefined' && STATE.user) {
-          const u = STATE.user;
-          const key = getStudentUniqueKey(u);
-          const userSesi = cfg.assignments[key];
-          if (!userSesi && cfg.strictMode === 'strict') {
-            if (typeof showToast === 'function') {
-              showToast('Anda tidak terdaftar pada sesi ujian ini. Hubungi Administrator CBT.', 'error');
-            }
-            return;
-          }
-          if (userSesi && typeof showToast === 'function') {
-            showToast(`Sesi Ujian Anda: Sesi ${userSesi}`, 'info');
-          }
-        }
-        return origLaunchExamSession.apply(this, arguments);
+    // Sisipkan tombol menu "Mengatur Sesi Peserta" ke area Data Master secara non-destruktif
+    function injectMasterDataMenuButton() {
+      if (document.getElementById('btnMenuMengaturSesiPeserta')) return;
+
+      const candidates = Array.from(document.querySelectorAll('button, a, div, li'))
+        .filter(el => {
+          const txt = (el.textContent || '').trim().toLowerCase();
+          return (txt === 'data master' || txt.includes('data master')) && txt.length < 40;
+        });
+
+      const targetHost = candidates
+        .map(el => el.parentElement)
+        .find(p => p && p.children && p.children.length > 0);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'btnMenuMengaturSesiPeserta';
+      btn.className = 'dm-sesi-nav-btn';
+      btn.innerHTML = '<i class="fa-solid fa-users-gear"></i> Mengatur Sesi Peserta';
+      btn.onclick = function () {
+        window.openMasterSesiModal('atur');
       };
+
+      if (targetHost) {
+        targetHost.appendChild(btn);
+      } else {
+        // Fallback pojok kanan bawah jika struktur Data Master dinamis belum termuat
+        btn.style.position = 'fixed';
+        btn.style.bottom = '18px';
+        btn.style.right = '18px';
+        btn.style.zIndex = '9400';
+        document.body.appendChild(btn);
+      }
     }
 
-    // Pantau perubahan status login/logout agar menu hanya tampil saat Administrator CBT login
-    setInterval(syncAdminMenuVisibility, 800);
-    document.addEventListener('DOMContentLoaded', syncAdminMenuVisibility);
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(injectMasterDataMenuButton, 400));
+    } else {
+      setTimeout(injectMasterDataMenuButton, 400);
+    }
   })();
 </script>
 </body>
