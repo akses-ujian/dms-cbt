@@ -6782,5 +6782,225 @@
     }
   })();
 </script>
+<!-- =====================================================================
+     FITUR TAMBAHAN NON-DESTRUKTIF: CETAK BERITA ACARA DI TAB CETAK ADMIN
+     ===================================================================== -->
+<style>
+  @media print {
+    #beritaAcaraAdminCard {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  (function initBeritaAcaraFeatureAddon() {
+    function ensureBeritaAcaraCard() {
+      const printTab = document.getElementById('tabPrintAdmin');
+      if (!printTab) return null;
+
+      let card = document.getElementById('beritaAcaraAdminCard');
+      if (card) return card;
+
+      card = document.createElement('div');
+      card.id = 'beritaAcaraAdminCard';
+      card.className = 'card no-print';
+      card.innerHTML = `
+        <div class="card-title" style="margin-bottom:14px;">
+          <i class="fa-solid fa-file-signature" style="color:var(--primary);"></i> Cetak Berita Acara Pelaksanaan Ujian
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Pilih Jadwal Ujian *</label>
+            <select id="baAddonExamSelect" class="form-control" onchange="baAddonPrefillAttendance()">
+              <option value="">-- Pilih Ujian --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ruang / Laboratorium</label>
+            <input type="text" id="baAddonRoomName" class="form-control" value="Ruang 01" placeholder="Contoh: Lab Komputer 1">
+          </div>
+          <div class="form-group">
+            <label>Peserta Hadir / Terdaftar</label>
+            <input type="text" id="baAddonAttendance" class="form-control" placeholder="Otomatis terisi saat pilih ujian">
+          </div>
+          <div class="form-group">
+            <label>Nama Proktor</label>
+            <input type="text" id="baAddonProctor" class="form-control" placeholder="Nama lengkap proktor">
+          </div>
+          <div class="form-group">
+            <label>Nama Pengawas Ruang</label>
+            <input type="text" id="baAddonSupervisor" class="form-control" placeholder="Nama lengkap pengawas">
+          </div>
+          <div class="form-group">
+            <label>Catatan Kejadian Selama Ujian</label>
+            <input type="text" id="baAddonNotes" class="form-control" value="Nihil / Berjalan lancar tanpa kendala berarti" placeholder="Catatan kejadian / kendala">
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="baAddonGeneratePreview()">
+          <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
+        </button>
+      `;
+
+      const previewWrapper = document.getElementById('printPreviewWrapper');
+      if (previewWrapper && previewWrapper.parentNode === printTab) {
+        printTab.insertBefore(card, previewWrapper);
+      } else {
+        printTab.appendChild(card);
+      }
+      return card;
+    }
+
+    function syncBeritaAcaraExamOptions() {
+      ensureBeritaAcaraCard();
+      const sel = document.getElementById('baAddonExamSelect');
+      if (!sel) return;
+      const prevVal = sel.value;
+      const exams = (window.STATE && STATE.master && Array.isArray(STATE.master.exams)) ? STATE.master.exams : [];
+      sel.innerHTML = '<option value="">-- Pilih Ujian --</option>' +
+        exams.map(ex => `<option value="${escapeHtml(ex.ExamID)}">${escapeHtml(ex.ExamTitle)} (${escapeHtml(ex.SubjectName)} - ${escapeHtml(ex.ExamDate)})</option>`).join('');
+      if (prevVal) sel.value = prevVal;
+    }
+
+    window.baAddonPrefillAttendance = function () {
+      const sel = document.getElementById('baAddonExamSelect');
+      const attInput = document.getElementById('baAddonAttendance');
+      if (!sel || !attInput || !window.STATE || !STATE.master) return;
+
+      const ex = (STATE.master.exams || []).find(e => String(e.ExamID) === String(sel.value));
+      if (!ex) {
+        attInput.value = '';
+        return;
+      }
+
+      const clsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
+      const students = STATE.master.students || [];
+      const registeredCount = students.filter(st =>
+        clsIds.length === 0 || clsIds.includes('ALL') || clsIds.includes(String(st.ClassID))
+      ).length;
+      const attendedCount = ex.CompletedCount || 0;
+      attInput.value = `${attendedCount} / ${registeredCount} Peserta`;
+    };
+
+    window.baAddonGeneratePreview = function () {
+      const sel = document.getElementById('baAddonExamSelect');
+      const ex = (window.STATE && STATE.master && Array.isArray(STATE.master.exams))
+        ? STATE.master.exams.find(e => String(e.ExamID) === String(sel ? sel.value : ''))
+        : null;
+
+      if (!ex) {
+        if (typeof showToast === 'function') {
+          showToast('Pilih jadwal ujian terlebih dahulu untuk mencetak Berita Acara.', 'warning');
+        }
+        return;
+      }
+
+      const s = (window.STATE && STATE.settings) ? STATE.settings : {};
+      const tzLabel = s.TIMEZONE || 'WIB';
+      const room = (document.getElementById('baAddonRoomName')?.value || 'Ruang 01').trim();
+      const attText = (document.getElementById('baAddonAttendance')?.value || '-').trim();
+      const procName = (document.getElementById('baAddonProctor')?.value || '( ________________________ )').trim();
+      const supName = (document.getElementById('baAddonSupervisor')?.value || '( ________________________ )').trim();
+      const notes = (document.getElementById('baAddonNotes')?.value || '-').trim();
+      const cityPrefix = s.SCHOOL_CITY ? (escapeHtml(s.SCHOOL_CITY) + ', ') : '';
+
+      const kopHtml = (typeof renderDocumentLetterheadHtml === 'function')
+        ? renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER')
+        : `<div style="text-align:center; border-bottom:3px double #000; padding-bottom:10px; margin-bottom:14px;">
+             <h2 style="font-size:15.5px; margin:0; font-weight:800;">BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER</h2>
+             <h3 style="font-size:15px; margin:4px 0 0; font-weight:700;">${escapeHtml(s.SCHOOL_NAME || '')}</h3>
+           </div>`;
+
+      const printArea = document.getElementById('printArea');
+      const wrapper = document.getElementById('printPreviewWrapper');
+      if (!printArea || !wrapper) return;
+
+      printArea.innerHTML = `
+        ${kopHtml}
+        <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
+          <p style="margin-bottom:12px;">
+            Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+            telah diselenggarakan Ujian Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
+          </p>
+          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:16px;">
+            <tr>
+              <td style="padding:7px 9px; width:220px; border:1px solid #000;">Nama Ujian</td>
+              <td style="padding:7px 9px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle || '-')}</strong></td>
+            </tr>
+            <tr>
+              <td style="padding:7px 9px; border:1px solid #000;">Mata Pelajaran</td>
+              <td style="padding:7px 9px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 9px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td>
+              <td style="padding:7px 9px; border:1px solid #000;">${escapeHtml(ex.ExamDate || '-')} • Pukul ${escapeHtml(ex.StartTime || '-')} - ${escapeHtml(ex.EndTime || '-')} ${escapeHtml(tzLabel)}</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 9px; border:1px solid #000;">Ruang / Laboratorium</td>
+              <td style="padding:7px 9px; border:1px solid #000;">${escapeHtml(room)}</td>
+            </tr>
+            <tr>
+              <td style="padding:7px 9px; border:1px solid #000;">Peserta Hadir / Terdaftar</td>
+              <td style="padding:7px 9px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td>
+            </tr>
+            <tr>
+              <td style="padding:7px 9px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td>
+              <td style="padding:7px 9px; border:1px solid #000;">${escapeHtml(notes)}</td>
+            </tr>
+          </table>
+          <p style="margin-bottom:22px;">
+            Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.
+          </p>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:20px; font-size:12px; page-break-inside:avoid;">
+          <div style="text-align:center; width:220px;">
+            <div>Proktor,</div>
+            <div style="height:56px;"></div>
+            <div><strong>${escapeHtml(procName)}</strong></div>
+          </div>
+          <div style="text-align:center; width:220px;">
+            <div>${cityPrefix}${escapeHtml(ex.ExamDate || '')}</div>
+            <div>Pengawas Ruang,</div>
+            <div style="height:44px;"></div>
+            <div><strong>${escapeHtml(supName)}</strong></div>
+          </div>
+        </div>
+        <div style="text-align:center; margin-top:24px; font-size:12px; page-break-inside:avoid;">
+          <div>Mengetahui,</div>
+          <div>Kepala Sekolah</div>
+          <div style="height:52px;"></div>
+          <div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div>
+          <div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div>
+        </div>
+      `;
+
+      wrapper.classList.remove('hidden');
+    };
+
+    const origPopulateDropdownFilters = window.populateDropdownFilters;
+    if (typeof origPopulateDropdownFilters === 'function') {
+      window.populateDropdownFilters = function () {
+        origPopulateDropdownFilters.apply(this, arguments);
+        syncBeritaAcaraExamOptions();
+      };
+    }
+
+    const origSwitchTeacherTab = window.switchTeacherTab;
+    if (typeof origSwitchTeacherTab === 'function') {
+      window.switchTeacherTab = function (tabId) {
+        origSwitchTeacherTab.apply(this, arguments);
+        if (tabId === 'tabPrintAdmin') {
+          syncBeritaAcaraExamOptions();
+        }
+      };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', ensureBeritaAcaraCard);
+    } else {
+      ensureBeritaAcaraCard();
+    }
+  })();
+</script>
 </body>
 </html>
