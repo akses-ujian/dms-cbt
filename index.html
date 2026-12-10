@@ -6877,5 +6877,242 @@
     }
   })();
 </script>
+<script>
+(function () {
+  let cachedBeritaAcaraExams = [];
+
+  function escapeBaHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatTanggalIndo(isoDate) {
+    if (!isoDate) return '-';
+    const parts = isoDate.split('-');
+    if (parts.length !== 3) return isoDate;
+    const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return dt.toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  window.updateBeritaAcaraAbsen = function () {
+    const terdaftar = Math.max(0, Number(document.getElementById('baPesertaTerdaftar')?.value || 0));
+    const hadir = Math.max(0, Number(document.getElementById('baPesertaHadir')?.value || 0));
+    const absenInput = document.getElementById('baPesertaAbsen');
+    if (absenInput) {
+      absenInput.value = Math.max(0, terdaftar - hadir);
+    }
+  };
+
+  async function loadBeritaAcaraDefaults() {
+    const todayInput = document.getElementById('baTanggal');
+    if (todayInput && !todayInput.value) {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      todayInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    if (typeof cbtApi !== 'function') return;
+
+    try {
+      const settingsRes = await cbtApi('get_settings', {});
+      const settings = settingsRes?.data || settingsRes || {};
+      const kepsekInput = document.getElementById('baKepsek');
+      if (kepsekInput && !kepsekInput.value && settings.principal_name) {
+        kepsekInput.value = settings.principal_name;
+      }
+    } catch (_) {}
+
+    try {
+      const examsRes = await cbtApi('list_exams', {});
+      const list = Array.isArray(examsRes) ? examsRes : (examsRes?.data || examsRes?.exams || []);
+      cachedBeritaAcaraExams = list;
+
+      const select = document.getElementById('baExamSelect');
+      if (select) {
+        const currentVal = select.value;
+        select.innerHTML = '<option value="">-- Manual / Pilih Ujian --</option>';
+        list.forEach((ex, idx) => {
+          const opt = document.createElement('option');
+          opt.value = ex.id ?? String(idx);
+          opt.textContent = ex.title || ex.name || ex.exam_name || `Ujian #${idx + 1}`;
+          select.appendChild(opt);
+        });
+        if (currentVal) select.value = currentVal;
+      }
+    } catch (_) {}
+  }
+
+  window.syncBeritaAcaraFromExam = async function () {
+    const select = document.getElementById('baExamSelect');
+    if (!select || !select.value) return;
+
+    const exam = cachedBeritaAcaraExams.find((item, idx) => String(item.id ?? idx) === String(select.value));
+    if (!exam) return;
+
+    const mapelEl = document.getElementById('baMapel');
+    const kelasEl = document.getElementById('baKelas');
+    const waktuEl = document.getElementById('baWaktu');
+    const ruangEl = document.getElementById('baRuang');
+    const terdaftarEl = document.getElementById('baPesertaTerdaftar');
+
+    if (mapelEl) mapelEl.value = exam.subject_name || exam.subject || exam.title || '';
+    if (kelasEl) kelasEl.value = exam.class_name || exam.class || '';
+    if (waktuEl && (exam.duration || exam.duration_minutes)) {
+      waktuEl.value = `${exam.duration || exam.duration_minutes} Menit`;
+    }
+    if (ruangEl && exam.room) ruangEl.value = exam.room;
+
+    if (typeof cbtApi === 'function' && exam.id) {
+      try {
+        const partRes = await cbtApi('list_exam_participants', { exam_id: exam.id });
+        const participants = Array.isArray(partRes) ? partRes : (partRes?.data || partRes?.participants || []);
+        if (participants.length > 0 && terdaftarEl) {
+          terdaftarEl.value = participants.length;
+          updateBeritaAcaraAbsen();
+        }
+      } catch (_) {}
+    }
+  };
+
+  window.openBeritaAcaraModal = function () {
+    const modal = document.getElementById('beritaAcaraModal');
+    if (!modal) return;
+    modal.style.display = 'block';
+    loadBeritaAcaraDefaults();
+  };
+
+  window.closeBeritaAcaraModal = function () {
+    const modal = document.getElementById('beritaAcaraModal');
+    if (modal) modal.style.display = 'none';
+  };
+
+  window.handleCetakBeritaAcara = async function (event) {
+    event.preventDefault();
+
+    let schoolName = 'SEKOLAH / MADRASAH';
+    let schoolAddress = '';
+    if (typeof cbtApi === 'function') {
+      try {
+        const sRes = await cbtApi('get_settings', {});
+        const s = sRes?.data || sRes || {};
+        if (s.school_name) schoolName = s.school_name;
+        if (s.school_address || s.address) schoolAddress = s.school_address || s.address;
+      } catch (_) {}
+    }
+
+    const mapel = document.getElementById('baMapel')?.value || '-';
+    const kelas = document.getElementById('baKelas')?.value || '-';
+    const tanggalIso = document.getElementById('baTanggal')?.value || '';
+    const tanggalFormatted = formatTanggalIndo(tanggalIso);
+    const waktu = document.getElementById('baWaktu')?.value || '-';
+    const ruang = document.getElementById('baRuang')?.value || '-';
+    const terdaftar = Number(document.getElementById('baPesertaTerdaftar')?.value || 0);
+    const hadir = Number(document.getElementById('baPesertaHadir')?.value || 0);
+    const absen = Math.max(0, terdaftar - hadir);
+    const nomorAbsen = document.getElementById('baNomorAbsen')?.value || '-';
+    const pengawas = document.getElementById('baPengawas')?.value || '-';
+    const proktor = document.getElementById('baProktor')?.value || '-';
+    const kepsek = document.getElementById('baKepsek')?.value || '.................................';
+    const catatan = document.getElementById('baCatatan')?.value || 'Nihil';
+
+    const htmlDoc = `
+      <div id="beritaAcaraPrintSheet" style="font-family:'Times New Roman', Times, serif; color:#000; padding:24px 32px; max-width:800px; margin:0 auto;">
+        <div style="text-align:center; border-bottom:3px double #000; padding-bottom:10px; margin-bottom:18px;">
+          <div style="font-size:18px; font-weight:bold; text-transform:uppercase;">${escapeBaHtml(schoolName)}</div>
+          ${schoolAddress ? `<div style="font-size:13px; margin-top:2px;">${escapeBaHtml(schoolAddress)}</div>` : ''}
+          <div style="font-size:15px; font-weight:bold; margin-top:8px; text-decoration:underline;">BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER (CBT)</div>
+        </div>
+
+        <p style="font-size:14px; line-height:1.6; text-align:justify;">
+          Pada hari ini <strong>${escapeBaHtml(tanggalFormatted)}</strong>, pukul <strong>${escapeBaHtml(waktu)}</strong>,
+          telah dilaksanakan ujian mata pelajaran <strong>${escapeBaHtml(mapel)}</strong> untuk kelas/rombel
+          <strong>${escapeBaHtml(kelas)}</strong> bertempat di <strong>${escapeBaHtml(ruang)}</strong> dengan rincian sebagai berikut:
+        </p>
+
+        <table style="width:100%; border-collapse:collapse; font-size:14px; margin:14px 0;">
+          <tr>
+            <td style="padding:5px 8px; width:240px;">Jumlah Peserta Terdaftar</td>
+            <td style="padding:5px 8px; width:16px;">:</td>
+            <td style="padding:5px 8px;"><strong>${terdaftar}</strong> orang</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;">Jumlah Peserta Hadir</td>
+            <td style="padding:5px 8px;">:</td>
+            <td style="padding:5px 8px;"><strong>${hadir}</strong> orang</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;">Jumlah Peserta Tidak Hadir</td>
+            <td style="padding:5px 8px;">:</td>
+            <td style="padding:5px 8px;"><strong>${absen}</strong> orang</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;">No. Peserta Tidak Hadir</td>
+            <td style="padding:5px 8px;">:</td>
+            <td style="padding:5px 8px;">${escapeBaHtml(nomorAbsen)}</td>
+          </tr>
+          <tr>
+            <td style="padding:5px 8px;">Catatan / Kejadian Penting</td>
+            <td style="padding:5px 8px;">:</td>
+            <td style="padding:5px 8px;">${escapeBaHtml(catatan)}</td>
+          </tr>
+        </table>
+
+        <p style="font-size:14px; line-height:1.6; text-align:justify;">
+          Demikian Berita Acara ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.
+        </p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:28px; font-size:14px; text-align:center;">
+          <div>
+            <div>Proktor / Teknis</div>
+            <div style="height:68px;"></div>
+            <div style="font-weight:bold; text-decoration:underline;">${escapeBaHtml(proktor)}</div>
+          </div>
+          <div>
+            <div>Pengawas Ruang</div>
+            <div style="height:68px;"></div>
+            <div style="font-weight:bold; text-decoration:underline;">${escapeBaHtml(pengawas)}</div>
+          </div>
+        </div>
+
+        <div style="margin-top:28px; font-size:14px; text-align:center;">
+          <div>Mengetahui, Kepala Sekolah / Penanggung Jawab</div>
+          <div style="height:68px;"></div>
+          <div style="font-weight:bold; text-decoration:underline;">${escapeBaHtml(kepsek)}</div>
+        </div>
+      </div>
+    `;
+
+    closeBeritaAcaraModal();
+
+    const printArea = document.getElementById('printArea');
+    if (printArea) {
+      const prevHtml = printArea.innerHTML;
+      const prevDisplay = printArea.style.display;
+      printArea.innerHTML = htmlDoc;
+      printArea.style.display = 'block';
+      window.print();
+      printArea.innerHTML = prevHtml;
+      printArea.style.display = prevDisplay;
+    } else {
+      const tempWrap = document.createElement('div');
+      tempWrap.id = 'beritaAcaraTempPrint';
+      tempWrap.innerHTML = htmlDoc;
+      document.body.appendChild(tempWrap);
+      window.print();
+      tempWrap.remove();
+    }
+  };
+})();
+</script>
 </body>
 </html>
