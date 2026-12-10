@@ -1781,6 +1781,67 @@
                 <i class="fa-solid fa-eye"></i> Tampilkan Preview Daftar Hadir
               </button>
             </div>
+
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-file-signature" style="color:#d97706;"></i> Cetak Berita Acara Ujian</div>
+              <div class="form-group">
+                <label>Pilih Jadwal Ujian</label>
+                <select id="printBaExamSelect" class="form-control">
+                  <option value="">-- Pilih Ujian --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Pilih Kelas</label>
+                <select id="printBaClassSelect" class="form-control">
+                  <option value="">-- Semua Kelas --</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-outline" style="flex:1;" onclick="toggleBeritaAcaraEditorBox()">
+                  <i class="fa-solid fa-pen-to-square"></i> Form Editor
+                </button>
+                <button class="btn btn-warning" style="flex:1; background:#d97706; color:#fff; border:none;" onclick="generateBeritaAcaraPreview()">
+                  <i class="fa-solid fa-eye"></i> Preview BA
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="beritaAcaraEditorBox" class="card no-print" style="margin-top:16px; border-left:4px solid #d97706;">
+            <div class="card-header" style="margin-bottom:12px;">
+              <div class="card-title"><i class="fa-solid fa-pen-to-square" style="color:#d97706;"></i> Form Editor Berita Acara Pelaksanaan Ujian</div>
+              <span class="badge badge-yellow">Otomatis sembunyi saat dicetak</span>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Ruang / Laboratorium Ujian</label>
+                <input type="text" id="baRoomName" class="form-control" value="Ruang 01 / Lab Komputer" placeholder="Contoh: Lab Komputer 1">
+              </div>
+              <div class="form-group">
+                <label>Jumlah Peserta (Hadir / Total)</label>
+                <input type="text" id="baAttendanceCount" class="form-control" placeholder="Otomatis terisi saat pilih ujian/kelas">
+              </div>
+              <div class="form-group">
+                <label>Nama Proktor</label>
+                <input type="text" id="baProctorName" class="form-control" placeholder="Nama lengkap proktor">
+              </div>
+              <div class="form-group">
+                <label>Nama Pengawas Ruang</label>
+                <input type="text" id="baSupervisorName" class="form-control" placeholder="Nama lengkap pengawas">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label>Catatan Kejadian Selama Ujian</label>
+              <textarea id="baNotes" class="form-control" rows="2" placeholder="Catatan selama pelaksanaan ujian">Ujian berjalan dengan tertib, lancar, dan aman tanpa kendala teknis.</textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+              <button class="btn btn-outline btn-sm" onclick="prefillBeritaAcaraFields()">
+                <i class="fa-solid fa-rotate"></i> Sinkronkan Jumlah Peserta
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="generateBeritaAcaraPreview()">
+                <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
+              </button>
+            </div>
           </div>
 
           <div id="printPreviewWrapper" class="card hidden">
@@ -2693,6 +2754,7 @@
 
       const attCls = document.getElementById('printAttClassSelect');
       if (attCls) attCls.innerHTML = clsFilter.innerHTML;
+      initBeritaAcaraSyncListeners();
     }
 
     /* ================= PENGATURAN IDENTITAS SEKOLAH ================= */
@@ -5662,6 +5724,54 @@
 
       document.getElementById('printArea').innerHTML = html;
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
+    }
+
+    function toggleBeritaAcaraEditorBox() {
+      const box = document.getElementById('beritaAcaraEditorBox');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function initBeritaAcaraSyncListeners() {
+      const attEx = document.getElementById('printAttExamSelect');
+      const attCls = document.getElementById('printAttClassSelect');
+      const baEx = document.getElementById('printBaExamSelect');
+      const baCls = document.getElementById('printBaClassSelect');
+
+      if (baCls && attCls) {
+        baCls.innerHTML = attCls.innerHTML;
+      }
+
+      if (attEx && baEx && !attEx.dataset.baSyncBound) {
+        attEx.dataset.baSyncBound = '1';
+        attEx.addEventListener('change', () => {
+          baEx.value = attEx.value;
+          prefillBeritaAcaraFields();
+        });
+      }
+
+      if (attCls && baCls && !attCls.dataset.baSyncBound) {
+        attCls.dataset.baSyncBound = '1';
+        attCls.addEventListener('change', () => {
+          baCls.value = attCls.value;
+          prefillBeritaAcaraFields();
+        });
+      }
+
+      if (baEx && attEx && !baEx.dataset.attSyncBound) {
+        baEx.dataset.attSyncBound = '1';
+        baEx.addEventListener('change', () => {
+          attEx.value = baEx.value;
+          prefillBeritaAcaraFields();
+        });
+      }
+
+      if (baCls && attCls && !baCls.dataset.attSyncBound) {
+        baCls.dataset.attSyncBound = '1';
+        baCls.addEventListener('change', () => {
+          attCls.value = baCls.value;
+          prefillBeritaAcaraFields();
+        });
+      }
     }
 
     function prefillBeritaAcaraFields() {
