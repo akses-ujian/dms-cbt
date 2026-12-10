@@ -1792,42 +1792,60 @@
               </button>
             </div>
 
-            <div class="card">
-              <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-file-signature" style="color:var(--warning);"></i> Cetak Berita Acara Ujian</div>
-              <div class="form-group">
-                <label>Pilih Jadwal Ujian</label>
-                <select id="printBaExamSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
-                  <option value="">-- Pilih Ujian --</option>
-                </select>
-              </div>
-              <div class="form-grid" style="gap:8px;">
-                <div class="form-group" style="margin-bottom:8px;">
-                  <label>Ruang / Lab</label>
-                  <input type="text" id="baRoomName" class="form-control" value="Ruang 01">
-                </div>
-                <div class="form-group" style="margin-bottom:8px;">
-                  <label>Peserta Hadir / Total</label>
-                  <input type="text" id="baAttendanceCount" class="form-control" placeholder="Contoh: 30 / 32">
-                </div>
-              </div>
-              <div class="form-grid" style="gap:8px;">
-                <div class="form-group" style="margin-bottom:8px;">
-                  <label>Nama Pengawas</label>
-                  <input type="text" id="baSupervisorName" class="form-control" placeholder="Nama Pengawas Ruang">
-                </div>
-                <div class="form-group" style="margin-bottom:8px;">
-                  <label>Nama Proktor</label>
-                  <input type="text" id="baProctorName" class="form-control" placeholder="Nama Proktor">
-                </div>
-              </div>
-              <div class="form-group" style="margin-bottom:10px;">
-                <label>Catatan Kejadian Selama Ujian</label>
-                <input type="text" id="baNotes" class="form-control" value="Pelaksanaan ujian berjalan tertib, lancar, dan aman.">
-              </div>
-              <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
-                <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
-              </button>
-            </div>
+<div class="card">
+  <div class="card-title" style="margin-bottom:14px;">
+    <i class="fa-solid fa-file-signature" style="color:var(--warning);"></i> Cetak Berita Acara Ujian
+  </div>
+  <div class="form-grid" style="gap:8px;">
+    <div class="form-group" style="margin-bottom:8px;">
+      <label>Pilih Jadwal Ujian</label>
+      <select id="printBaExamSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
+        <option value="">-- Pilih Ujian --</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <label>Filter Kelas</label>
+      <select id="printBaClassSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
+        <option value="">-- Semua Kelas Ujian --</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-grid" style="gap:8px; grid-template-columns: 1.2fr 0.9fr 0.9fr 0.9fr;">
+    <div class="form-group" style="margin-bottom:8px;">
+      <label>Ruang / Lab</label>
+      <input type="text" id="baRoomName" class="form-control" value="Ruang 01">
+    </div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <label>Terdaftar</label>
+      <input type="number" id="baTotalCount" class="form-control" min="0" value="0" oninput="recalcBaAbsentCount()">
+    </div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <label>Hadir</label>
+      <input type="number" id="baPresentCount" class="form-control" min="0" value="0" oninput="recalcBaAbsentCount()">
+    </div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <label>Tidak Hadir</label>
+      <input type="number" id="baAbsentCount" class="form-control" min="0" value="0" readonly style="background:#f8fafc; font-weight:700;">
+    </div>
+  </div>
+  <div class="form-grid" style="gap:8px;">
+    <div class="form-group" style="margin-bottom:8px;">
+      <label>Nama Pengawas</label>
+      <input type="text" id="baSupervisorName" class="form-control" placeholder="Nama Pengawas Ruang">
+    </div>
+    <div class="form-group" style="margin-bottom:8px;">
+      <label>Nama Proktor</label>
+      <input type="text" id="baProctorName" class="form-control" placeholder="Nama Proktor">
+    </div>
+  </div>
+  <div class="form-group" style="margin-bottom:10px;">
+    <label>Catatan Kejadian Selama Ujian</label>
+    <input type="text" id="baNotes" class="form-control" value="Pelaksanaan ujian berjalan tertib, lancar, dan aman.">
+  </div>
+  <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
+    <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
+  </button>
+</div>
           </div>
 
           <div id="printPreviewWrapper" class="card hidden">
@@ -2740,6 +2758,9 @@
 
       const attCls = document.getElementById('printAttClassSelect');
       if (attCls) attCls.innerHTML = clsFilter.innerHTML;
+      const baCls = document.getElementById('printBaClassSelect');
+      if (baCls) baCls.innerHTML = '<option value="">-- Semua Kelas Ujian --</option>' +
+  STATE.master.classes.map(c => `<option value="${c.ClassID}">${escapeHtml(c.ClassName)} (Kelas ${escapeHtml(c.Grade)})</option>`).join('');
     }
 
     /* ================= PENGATURAN IDENTITAS SEKOLAH ================= */
@@ -5711,49 +5732,182 @@
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
     }
 
-    function prefillBeritaAcaraFields() {
-      const examId = document.getElementById('printBaExamSelect').value;
-      const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
-      if (!ex) return;
-      const clsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
-      const totalReg = STATE.master.students.filter(s => clsIds.length === 0 || clsIds.includes('ALL') || clsIds.includes(String(s.ClassID))).length;
-      const attended = ex.CompletedCount || 0;
-      const attEl = document.getElementById('baAttendanceCount');
-      if (attEl) attEl.value = `${attended} / ${totalReg}`;
+   // Simpan daftar peserta tidak hadir hasil kalkulasi sistem
+    window._baAbsentStudentsCache = [];
+
+    function formatTanggalIndonesia(dateStr, includeHari = true) {
+      if (!dateStr) return '-';
+      const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const bulanList = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const parts = String(dateStr).split('-');
+      if (parts.length !== 3) return dateStr;
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      const d = new Date(year, month, day);
+      if (isNaN(d.getTime())) return dateStr;
+
+      const namaHari = hariList[d.getDay()];
+      const namaBulan = bulanList[month] || parts[1];
+      if (includeHari) {
+        return `Hari <strong>${namaHari}</strong> tanggal <strong>${day} ${namaBulan} ${year}</strong>`;
+      }
+      return `${day} ${namaBulan} ${year}`;
     }
 
-    function generateBeritaAcaraPreview() {
+    function recalcBaAbsentCount() {
+      const total = parseInt(document.getElementById('baTotalCount').value, 10) || 0;
+      const present = parseInt(document.getElementById('baPresentCount').value, 10) || 0;
+      const absent = Math.max(0, total - present);
+      document.getElementById('baAbsentCount').value = absent;
+    }
+
+    async function prefillBeritaAcaraFields() {
+      const examId = document.getElementById('printBaExamSelect').value;
+      const selectedClassId = document.getElementById('printBaClassSelect').value;
+      const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
+      if (!ex) {
+        window._baAbsentStudentsCache = [];
+        return;
+      }
+
+      // 1. Filter siswa terdaftar sesuai jadwal ujian & pilihan filter kelas
+      const examClsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
+      const eligibleStudents = STATE.master.students.filter(st => {
+        const inExam = examClsIds.length === 0 || examClsIds.includes('ALL') || examClsIds.includes(String(st.ClassID));
+        const inSelectedClass = !selectedClassId || String(st.ClassID) === String(selectedClassId);
+        return inExam && inSelectedClass;
+      });
+
+      // 2. Ambil data peserta aktual yang benar-benar mengerjakan/login dari backend (Monitoring & Hasil)
+      const activeStudentIds = new Set();
+      try {
+        const [monRes, repRes] = await Promise.all([
+          callBackend('getExamMonitoringData', [STATE.token, examId]),
+          callBackend('calculateExamItemAnalysis', [STATE.token, examId])
+        ]);
+
+        if (monRes && monRes.success && Array.isArray(monRes.monitoring)) {
+          monRes.monitoring.forEach(m => {
+            if (m.StudentID) activeStudentIds.add(String(m.StudentID));
+          });
+        }
+        if (repRes && repRes.success && Array.isArray(repRes.participantResults)) {
+          repRes.participantResults.forEach(r => {
+            if (r.StudentID) activeStudentIds.add(String(r.StudentID));
+          });
+        }
+      } catch (err) {
+        console.warn('Gagal mengambil data kehadiran live, menggunakan fallback:', err);
+      }
+
+      // 3. Hitung siswa hadir & daftar siswa tidak hadir secara dinamis
+      const presentStudents = eligibleStudents.filter(st => activeStudentIds.has(String(st.StudentID)));
+      const absentStudents = eligibleStudents.filter(st => !activeStudentIds.has(String(st.StudentID)));
+
+      const totalReg = eligibleStudents.length;
+      const presentCount = activeStudentIds.size > 0
+        ? presentStudents.length
+        : (!selectedClassId ? (ex.CompletedCount || 0) : 0);
+      const absentCount = Math.max(0, totalReg - presentCount);
+
+      window._baAbsentStudentsCache = activeStudentIds.size > 0 ? absentStudents : [];
+
+      document.getElementById('baTotalCount').value = totalReg;
+      document.getElementById('baPresentCount').value = presentCount;
+      document.getElementById('baAbsentCount').value = absentCount;
+    }
+
+    async function generateBeritaAcaraPreview() {
       const examId = document.getElementById('printBaExamSelect').value;
       const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
       if (!ex) {
         showToast('Pilih jadwal ujian terlebih dahulu untuk membuat Berita Acara.', 'warning');
         return;
       }
+
+      // Pastikan data sudah terhitung jika user langsung klik Preview
+      if (document.getElementById('baTotalCount').value === '0') {
+        await prefillBeritaAcaraFields();
+      }
+
       const s = STATE.settings || {};
       const tzLabel = s.TIMEZONE || 'WIB';
       const room = document.getElementById('baRoomName').value.trim() || 'Ruang 01';
-      const attText = document.getElementById('baAttendanceCount').value.trim() || '-';
+      const selectedClassId = document.getElementById('printBaClassSelect').value;
+      const clsObj = STATE.master.classes.find(c => String(c.ClassID) === String(selectedClassId));
+      const classLabel = clsObj ? clsObj.ClassName : 'Semua Kelas Peserta Ujian';
+
+      const totalCount = parseInt(document.getElementById('baTotalCount').value, 10) || 0;
+      const presentCount = parseInt(document.getElementById('baPresentCount').value, 10) || 0;
+      const absentCount = Math.max(0, totalCount - presentCount);
+
       const supName = document.getElementById('baSupervisorName').value.trim() || '( ________________________ )';
       const procName = document.getElementById('baProctorName').value.trim() || '( ________________________ )';
       const notes = document.getElementById('baNotes').value.trim() || '-';
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       const cityPrefix = s.SCHOOL_CITY ? (escapeHtml(s.SCHOOL_CITY) + ', ') : '';
 
+      const tglPembuka = formatTanggalIndonesia(ex.ExamDate, true);
+      const tglBiasa = formatTanggalIndonesia(ex.ExamDate, false);
+
+      // Tabel Daftar Peserta Tidak Hadir otomatis dari sistem
+      const absentList = window._baAbsentStudentsCache || [];
+      let absentTableHtml = '';
+      if (absentCount > 0) {
+        const rows = absentList.length > 0
+          ? absentList.map((st, idx) => `
+              <tr>
+                <td style="border:1px solid #000; padding:5px; text-align:center;">${idx + 1}</td>
+                <td style="border:1px solid #000; padding:5px;">${escapeHtml(st.NIS || '-')}</td>
+                <td style="border:1px solid #000; padding:5px;">${escapeHtml(st.FullName || '-')}</td>
+                <td style="border:1px solid #000; padding:5px; text-align:center;">${escapeHtml(st.ClassName || '-')}</td>
+                <td style="border:1px solid #000; padding:5px;">Tidak Mengerjakan / Tanpa Keterangan</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="5" style="border:1px solid #000; padding:6px; text-align:center; font-style:italic;">Terdapat ${absentCount} peserta tidak hadir (input manual / belum ada data login).</td></tr>`;
+
+        absentTableHtml = `
+          <div style="margin-top:14px; margin-bottom:14px; page-break-inside:avoid;">
+            <div style="font-weight:700; font-size:12.5px; margin-bottom:6px;">Daftar Peserta Tidak Hadir:</div>
+            <table style="width:100%; border-collapse:collapse; font-size:12px;">
+              <thead>
+                <tr style="background:#f1f5f9;">
+                  <th style="border:1px solid #000; padding:6px; width:36px; text-align:center;">No</th>
+                  <th style="border:1px solid #000; padding:6px; width:105px;">NIS</th>
+                  <th style="border:1px solid #000; padding:6px;">Nama Lengkap Siswa</th>
+                  <th style="border:1px solid #000; padding:6px; width:90px; text-align:center;">Kelas</th>
+                  <th style="border:1px solid #000; padding:6px; width:175px;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }
+
       document.getElementById('printArea').innerHTML = `
         ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER')}
         <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
           <p style="margin-bottom:12px;">
-            Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+            Pada hari ini, ${tglPembuka}, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
             telah diselenggarakan Ujian Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
           </p>
-          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:16px;">
-            <tr><td style="padding:6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
+          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:14px;">
+            <tr><td style="padding:6px; width:220px; border:1px solid #000;">Nama Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
+            <tr><td style="padding:6px; border:1px solid #000;">Kelas / Peserta</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(classLabel)}</td></tr>
+            <tr><td style="padding:6px; border:1px solid #000;">Hari, Tanggal &amp; Waktu</td><td style="padding:6px; border:1px solid #000;">${tglPembuka.replace(/<\/?strong>/g, '')} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
+            <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Seharusnya</td><td style="padding:6px; border:1px solid #000;"><strong>${totalCount}</strong> Siswa</td></tr>
+            <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Hadir</td><td style="padding:6px; border:1px solid #000;"><strong>${presentCount}</strong> Siswa</td></tr>
+            <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Tidak Hadir</td><td style="padding:6px; border:1px solid #000;"><strong>${absentCount}</strong> Siswa</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
           </table>
+          ${absentTableHtml}
           <p style="margin-bottom:24px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
         </div>
         <div style="display:flex; justify-content:space-between; margin-top:20px; font-size:12px; page-break-inside:avoid;">
@@ -5763,7 +5917,7 @@
             <div><strong>${escapeHtml(procName)}</strong></div>
           </div>
           <div style="text-align:center; width:210px;">
-            <div>${cityPrefix}${escapeHtml(ex.ExamDate || '')}</div>
+            <div>${cityPrefix}${escapeHtml(tglBiasa)}</div>
             <div>Pengawas Ruang,</div>
             <div style="height:44px;"></div>
             <div><strong>${escapeHtml(supName)}</strong></div>
