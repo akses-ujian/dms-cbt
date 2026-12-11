@@ -1905,15 +1905,23 @@
               <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-file-signature" style="color:var(--warning);"></i> Cetak Berita Acara Ujian</div>
               <div class="form-group">
                 <label>Pilih Jadwal Ujian</label>
-                <select id="printBaExamSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
+                <select id="printBaExamSelect" class="form-control" onchange="onBeritaAcaraScopeChange()">
                   <option value="">-- Pilih Ujian --</option>
                 </select>
               </div>
-              <div class="form-group">
-                <label>Pilih Sesi (Sesuai Manajemen Sesi)</label>
-                <select id="printBaSessionSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
-                  <option value="">-- Semua Sesi --</option>
-                </select>
+              <div class="form-grid" style="gap:8px;">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Pilih Kelas Peserta</label>
+                  <select id="printBaClassSelect" class="form-control" onchange="onBeritaAcaraScopeChange()">
+                    <option value="">-- Semua Kelas Ujian --</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Pilih Sesi (Sesuai Manajemen Sesi)</label>
+                  <select id="printBaSessionSelect" class="form-control" onchange="onBeritaAcaraScopeChange()">
+                    <option value="">-- Semua Sesi --</option>
+                  </select>
+                </div>
               </div>
               <div class="form-grid" style="gap:8px;">
                 <div class="form-group" style="margin-bottom:8px;">
@@ -1922,7 +1930,7 @@
                 </div>
                 <div class="form-group" style="margin-bottom:8px;">
                   <label>Peserta Hadir / Total</label>
-                  <input type="text" id="baAttendanceCount" class="form-control" placeholder="Contoh: 30 / 32">
+                  <input type="text" id="baAttendanceCount" class="form-control" placeholder="Otomatis / Contoh: 30 / 32">
                 </div>
               </div>
               <div class="form-grid" style="gap:8px;">
@@ -1939,6 +1947,61 @@
                 <label>Catatan Kejadian Selama Ujian</label>
                 <input type="text" id="baNotes" class="form-control" value="Pelaksanaan ujian berjalan tertib, lancar, dan aman.">
               </div>
+
+              <!-- DAFTAR PESERTA TIDAK HADIR / TIDAK MENGIKUTI UJIAN CBT -->
+              <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px; margin-bottom:12px;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                  <div>
+                    <div style="font-weight:700; font-size:13px; color:#92400e;">
+                      <i class="fa-solid fa-user-xmark"></i> Peserta Tidak Hadir / Tidak Mengikuti Ujian CBT
+                    </div>
+                    <div style="font-size:11.5px; color:#78350f;">
+                      Pilih siswa yang tidak mengikuti ujian dan tetapkan keterangan: <strong>Sakit</strong>, <strong>Izin</strong>, atau <strong>Alpha</strong>.
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="syncAbsentStudentsFromExamAttendance()">
+                      <i class="fa-solid fa-rotate"></i> Deteksi Otomatis Belum Hadir
+                    </button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="openAddAbsentStudentPicker()">
+                      <i class="fa-solid fa-user-plus"></i> Tambah Peserta
+                    </button>
+                  </div>
+                </div>
+
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                  <select id="baQuickStudentSelect" class="form-control" style="flex:1; min-width:180px; padding:6px 10px; font-size:12px;">
+                    <option value="">-- Pilih Siswa untuk Ditambahkan --</option>
+                  </select>
+                  <select id="baQuickAbsenceReason" class="form-control" style="width:115px; padding:6px 8px; font-size:12px;">
+                    <option value="Sakit">Sakit</option>
+                    <option value="Izin">Izin</option>
+                    <option value="Alpha" selected>Alpha</option>
+                  </select>
+                  <button type="button" class="btn btn-warning btn-sm" onclick="addSelectedAbsentStudent()">
+                    <i class="fa-solid fa-plus"></i> Masukkan
+                  </button>
+                </div>
+
+                <div class="table-responsive" style="max-height:210px; overflow-y:auto; background:#fff;">
+                  <table class="data-table" style="font-size:12px;">
+                    <thead>
+                      <tr>
+                        <th style="width:36px; text-align:center;">No</th>
+                        <th style="width:105px;">NIS</th>
+                        <th>Nama Peserta / Siswa</th>
+                        <th style="width:85px;">Kelas</th>
+                        <th style="width:130px;">Keterangan</th>
+                        <th style="width:46px; text-align:center;">Hapus</th>
+                      </tr>
+                    </thead>
+                    <tbody id="baAbsentStudentsEditorBody">
+                      <tr><td colspan="6" style="text-align:center; padding:12px; color:var(--text-muted);">Pilih Jadwal Ujian terlebih dahulu.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
               <div style="display:flex; gap:8px; flex-direction:column;">
                 <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
                   <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
@@ -1946,8 +2009,7 @@
                 <button class="btn btn-outline btn-block" onclick="generateBeritaAcaraBySessionFromManagement()">
                   <i class="fa-solid fa-layer-group"></i> Cetak Berita Acara Sesuai Sesi (Manajemen Sesi)
                 </button>
-              </div>
-            </div>
+              </div></div>
           </div>
 
           <div id="printPreviewWrapper" class="card hidden">
@@ -2778,6 +2840,7 @@
         initSessionManagementView();
       } else if (tabId === 'tabPrintAdmin') {
         syncPrintSessionDropdowns();
+        renderBeritaAcaraAbsentEditorTable();
       }
     }
 
@@ -2854,6 +2917,8 @@
       if (attEx) attEx.innerHTML = examOpts;
       const baEx = document.getElementById('printBaExamSelect');
       if (baEx) baEx.innerHTML = examOpts;
+      const baCls = document.getElementById('printBaClassSelect');
+      if (baCls) baCls.innerHTML = clsFilter.innerHTML;
 
       const cardCls = document.getElementById('printCardClassSelect');
       if (cardCls) cardCls.innerHTML = clsFilter.innerHTML;
@@ -6269,32 +6334,509 @@
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
     }
 
-    function prefillBeritaAcaraFields() {
-      const examId = document.getElementById('printBaExamSelect').value;
+    /* --- KELOLA PESERTA TIDAK HADIR PADA BERITA ACARA UJIAN --- */
+    STATE.beritaAcara = STATE.beritaAcara || {
+      absencesByKey: {}, // { scopeKey: [ { StudentID, NIS, FullName, ClassName, Session, Reason } ] }
+      attendanceCache: {} // { examId: [StudentIDs present/submitted] }
+    };
+
+    function getBeritaAcaraScopeKey(examId, classId = '', sessionVal = '') {
+      return `${String(examId || 'NONE')}__${String(classId || 'ALL')}__${String(sessionVal || 'ALL')}`;
+    }
+
+    function getBeritaAcaraStorageKey(scopeKey) {
+      return `CBT_PRO_BA_ABSENT_${scopeKey}`;
+    }
+
+    function getEligibleStudentsForBeritaAcara(examId, classId = '', sessionVal = '') {
+      const ex = (STATE.master.exams || []).find(e => String(e.ExamID) === String(examId));
+      const examClsIds = ex
+        ? String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean)
+        : [];
+
+      let pool = (STATE.master.students || []).filter(st => {
+        if (examClsIds.length > 0 && !examClsIds.includes('ALL') && !examClsIds.includes(String(st.ClassID))) {
+          return false;
+        }
+        if (classId && String(st.ClassID) !== String(classId)) {
+          return false;
+        }
+        return true;
+      });
+
+      if (sessionVal) {
+        if (sessionVal === 'UNASSIGNED') {
+          pool = pool.filter(st => !resolveStudentSession(st, examId));
+        } else {
+          pool = pool.filter(st => resolveStudentSession(st, examId) === sessionVal);
+        }
+      }
+
+      return pool;
+    }
+
+    function loadBeritaAcaraAbsentList(examId, classId = '', sessionVal = '') {
+      const key = getBeritaAcaraScopeKey(examId, classId, sessionVal);
+      if (Array.isArray(STATE.beritaAcara.absencesByKey[key])) {
+        return STATE.beritaAcara.absencesByKey[key];
+      }
+      try {
+        const raw = localStorage.getItem(getBeritaAcaraStorageKey(key));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            STATE.beritaAcara.absencesByKey[key] = parsed;
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      STATE.beritaAcara.absencesByKey[key] = [];
+      return STATE.beritaAcara.absencesByKey[key];
+    }
+
+    function saveBeritaAcaraAbsentList(examId, classId = '', sessionVal = '', list = []) {
+      const key = getBeritaAcaraScopeKey(examId, classId, sessionVal);
+      STATE.beritaAcara.absencesByKey[key] = list;
+      try {
+        localStorage.setItem(getBeritaAcaraStorageKey(key), JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function normalizeAbsenceReason(reason) {
+      const r = String(reason || '').trim().toLowerCase();
+      if (r === 'sakit' || r === 's') return 'Sakit';
+      if (r === 'izin' || r === 'i') return 'Izin';
+      return 'Alpha';
+    }
+
+    function renderAbsenceReasonBadge(reason) {
+      const norm = normalizeAbsenceReason(reason);
+      if (norm === 'Sakit') return '<span class="badge badge-yellow">Sakit</span>';
+      if (norm === 'Izin') return '<span class="badge badge-blue">Izin</span>';
+      return '<span class="badge badge-red">Alpha</span>';
+    }
+
+    function refreshBeritaAcaraStudentDropdown(examId, classId = '', sessionVal = '', absentList = []) {
+      const sel = document.getElementById('baQuickStudentSelect');
+      if (!sel) return;
+      const absentIds = new Set((absentList || []).map(a => String(a.StudentID)));
+      const candidates = getEligibleStudentsForBeritaAcara(examId, classId, sessionVal)
+        .filter(st => !absentIds.has(String(st.StudentID)));
+
+      if (!examId) {
+        sel.innerHTML = '<option value="">-- Pilih Jadwal Ujian Dahulu --</option>';
+        return;
+      }
+      if (candidates.length === 0) {
+        sel.innerHTML = '<option value="">-- Semua Peserta Sudah Terdaftar / Tidak Ada Siswa --</option>';
+        return;
+      }
+      sel.innerHTML = '<option value="">-- Pilih Siswa Tidak Hadir --</option>' +
+        candidates.map(st => `<option value="${escapeHtml(st.StudentID)}">${escapeHtml(st.NIS || '-')} - ${escapeHtml(st.FullName)} (${escapeHtml(st.ClassName || '-')})</option>`).join('');
+    }
+
+    function renderBeritaAcaraAbsentEditorTable() {
+      const tbody = document.getElementById('baAbsentStudentsEditorBody');
+      if (!tbody) return;
+
+      const examId = document.getElementById('printBaExamSelect')?.value || '';
+      const classId = document.getElementById('printBaClassSelect')?.value || '';
+      const sessionVal = document.getElementById('printBaSessionSelect')?.value || '';
+
+      if (!examId) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:12px; color:var(--text-muted);">Pilih Jadwal Ujian terlebih dahulu.</td></tr>';
+        refreshBeritaAcaraStudentDropdown('', '', '', []);
+        return;
+      }
+
+      const list = loadBeritaAcaraAbsentList(examId, classId, sessionVal);
+      refreshBeritaAcaraStudentDropdown(examId, classId, sessionVal, list);
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:12px; color:var(--text-muted);">Tidak ada peserta tidak hadir tercatat (Semua peserta hadir / belum dicatat).</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((item, idx) => {
+        const curReason = normalizeAbsenceReason(item.Reason);
+        return `
+          <tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td><strong>${escapeHtml(item.NIS || '-')}</strong></td>
+            <td>${escapeHtml(item.FullName || '-')}</td>
+            <td><span class="badge badge-blue">${escapeHtml(item.ClassName || '-')}</span></td>
+            <td>
+              <select class="form-control" style="padding:4px 6px; font-size:12px;" onchange="updateAbsentStudentReason(${idx}, this.value)">
+                <option value="Sakit" ${curReason === 'Sakit' ? 'selected' : ''}>Sakit</option>
+                <option value="Izin" ${curReason === 'Izin' ? 'selected' : ''}>Izin</option>
+                <option value="Alpha" ${curReason === 'Alpha' ? 'selected' : ''}>Alpha</option>
+              </select>
+            </td>
+            <td style="text-align:center;">
+              <button type="button" class="btn btn-danger btn-sm" style="padding:3px 7px;" onclick="removeAbsentStudent(${idx})" title="Hapus dari Daftar Tidak Hadir">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function addSelectedAbsentStudent() {
+      const examId = document.getElementById('printBaExamSelect')?.value || '';
+      if (!examId) {
+        showToast('Pilih jadwal ujian terlebih dahulu.', 'warning');
+        return;
+      }
+      const classId = document.getElementById('printBaClassSelect')?.value || '';
+      const sessionVal = document.getElementById('printBaSessionSelect')?.value || '';
+      const studentId = document.getElementById('baQuickStudentSelect')?.value || '';
+      const reason = normalizeAbsenceReason(document.getElementById('baQuickAbsenceReason')?.value || 'Alpha');
+
+      if (!studentId) {
+        showToast('Pilih siswa terlebih dahulu pada daftar dropdown.', 'warning');
+        return;
+      }
+
+      const st = (STATE.master.students || []).find(s => String(s.StudentID) === String(studentId));
+      if (!st) {
+        showToast('Data siswa tidak ditemukan.', 'error');
+        return;
+      }
+
+      const list = loadBeritaAcaraAbsentList(examId, classId, sessionVal).slice();
+      if (list.some(x => String(x.StudentID) === String(st.StudentID))) {
+        showToast('Siswa tersebut sudah ada dalam daftar peserta tidak hadir.', 'warning');
+        return;
+      }
+
+      list.push({
+        StudentID: st.StudentID,
+        NIS: st.NIS || '-',
+        FullName: st.FullName || '-',
+        ClassName: st.ClassName || '-',
+        Session: resolveStudentSession(st, examId) || (sessionVal && sessionVal !== 'UNASSIGNED' ? sessionVal : '-'),
+        Reason: reason
+      });
+
+      saveBeritaAcaraAbsentList(examId, classId, sessionVal, list);
+      renderBeritaAcaraAbsentEditorTable();
+      updateAutoAttendanceCountField(examId, classId, sessionVal, list);
+      showToast(`${st.FullName} ditambahkan dengan keterangan ${reason}.`, 'success');
+    }
+
+    function openAddAbsentStudentPicker() {
+      const examId = document.getElementById('printBaExamSelect')?.value || '';
+      if (!examId) {
+        showToast('Pilih jadwal ujian terlebih dahulu.', 'warning');
+        return;
+      }
+      const classId = document.getElementById('printBaClassSelect')?.value || '';
+      const sessionVal = document.getElementById('printBaSessionSelect')?.value || '';
+      const list = loadBeritaAcaraAbsentList(examId, classId, sessionVal);
+      const absentMap = {};
+      list.forEach(item => { absentMap[String(item.StudentID)] = normalizeAbsenceReason(item.Reason); });
+
+      const eligible = getEligibleStudentsForBeritaAcara(examId, classId, sessionVal);
+      if (eligible.length === 0) {
+        showToast('Tidak ada siswa yang tersedia pada filter ujian/kelas/sesi ini.', 'info');
+        return;
+      }
+
+      const rowsHtml = eligible.map((st, idx) => {
+        const curReason = absentMap[String(st.StudentID)] || '';
+        const checked = curReason ? 'checked' : '';
+        const selVal = curReason || 'Alpha';
+        return `
+          <tr>
+            <td style="text-align:center;">
+              <input type="checkbox" class="ba-modal-abs-chk" data-student-id="${escapeHtml(st.StudentID)}" ${checked}>
+            </td>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(st.NIS || '-')}</strong></td>
+            <td>${escapeHtml(st.FullName || '-')}</td>
+            <td><span class="badge badge-blue">${escapeHtml(st.ClassName || '-')}</span></td>
+            <td>
+              <select class="form-control ba-modal-abs-reason" data-student-id="${escapeHtml(st.StudentID)}" style="padding:4px 6px; font-size:12px;">
+                <option value="Sakit" ${selVal === 'Sakit' ? 'selected' : ''}>Sakit</option>
+                <option value="Izin" ${selVal === 'Izin' ? 'selected' : ''}>Izin</option>
+                <option value="Alpha" ${selVal === 'Alpha' ? 'selected' : ''}>Alpha</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const body = `
+        <div style="margin-bottom:10px; font-size:12.5px; color:var(--text-muted);">
+          Centang peserta yang tidak hadir/mengikuti ujian CBT lalu pilih keterangan (<strong>Sakit</strong> / <strong>Izin</strong> / <strong>Alpha</strong>).
+        </div>
+        <div class="table-responsive" style="max-height:380px; overflow-y:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:40px; text-align:center;">Pilih</th>
+                <th style="width:45px;">No</th>
+                <th style="width:110px;">NIS</th>
+                <th>Nama Peserta / Siswa</th>
+                <th style="width:95px;">Kelas</th>
+                <th style="width:130px;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      const footer = `
+        <button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button>
+        <button class="btn btn-primary" onclick="saveAbsentStudentsFromPickerModal()"><i class="fa-solid fa-check"></i> Terapkan Daftar Tidak Hadir</button>
+      `;
+
+      openUniversalModal('Pilih Peserta Tidak Hadir Ujian CBT', body, footer, true);
+    }
+
+    function saveAbsentStudentsFromPickerModal() {
+      const examId = document.getElementById('printBaExamSelect')?.value || '';
+      const classId = document.getElementById('printBaClassSelect')?.value || '';
+      const sessionVal = document.getElementById('printBaSessionSelect')?.value || '';
+      const eligible = getEligibleStudentsForBeritaAcara(examId, classId, sessionVal);
+      const stMap = {};
+      eligible.forEach(s => { stMap[String(s.StudentID)] = s; });
+
+      const reasonMap = {};
+      document.querySelectorAll('.ba-modal-abs-reason').forEach(sel => {
+        reasonMap[String(sel.getAttribute('data-student-id'))] = normalizeAbsenceReason(sel.value);
+      });
+
+      const nextList = [];
+      document.querySelectorAll('.ba-modal-abs-chk:checked').forEach(chk => {
+        const sid = String(chk.getAttribute('data-student-id'));
+        const st = stMap[sid];
+        if (st) {
+          nextList.push({
+            StudentID: st.StudentID,
+            NIS: st.NIS || '-',
+            FullName: st.FullName || '-',
+            ClassName: st.ClassName || '-',
+            Session: resolveStudentSession(st, examId) || (sessionVal && sessionVal !== 'UNASSIGNED' ? sessionVal : '-'),
+            Reason: reasonMap[sid] || 'Alpha'
+          });
+        }
+      });
+
+      saveBeritaAcaraAbsentList(examId, classId, sessionVal, nextList);
+      closeUniversalModal();
+      renderBeritaAcaraAbsentEditorTable();
+      updateAutoAttendanceCountField(examId, classId, sessionVal, nextList);
+      showToast(`Daftar peserta tidak hadir diperbarui (${nextList.length} siswa).`, 'success');
+    }
+
+    function updateAbsentStudentReason(idx, newReason) {
+      const examId = document.getElementById('printBaExamSelect')?.value || '';
+      const classId = document.getElementById('printBaClassSelect')?.value || '';
+      const sessionVal = document.getElementById('printBaSessionSelect')?.value || '';
+      const list = loadBeritaAcaraAbsentList(examId, classId, sessionVal).slice();
+      if (!list[idx]) return;
+      list[idx].Reason = normalizeAbsenceReason(newReason);
+      saveBeritaAcaraAbsentList(examId, classId, sessionVal, list);
+      renderBeritaAcaraAbsentEditorTable();
+    }
+
+    function removeAbsentStudent(idx) {
+      const examId = document.getElementById('printBaExamSelect')?.value || '';
+      const classId = document.getElementById('printBaClassSelect')?.value || '';
+      const sessionVal = document.getElementById('printBaSessionSelect')?.value || '';
+      const list = loadBeritaAcaraAbsentList(examId, classId, sessionVal).slice();
+      if (!list[idx]) return;
+      list.splice(idx, 1);
+      saveBeritaAcaraAbsentList(examId, classId, sessionVal, list);
+      renderBeritaAcaraAbsentEditorTable();
+      updateAutoAttendanceCountField(examId, classId, sessionVal, list);
+    }
+
+    async function syncAbsentStudentsFromExamAttendance() {
+      const examId = document.getElementById('printBaExamSelect')?.value || '';
+      if (!examId) {
+        showToast('Pilih jadwal ujian terlebih dahulu.', 'warning');
+        return;
+      }
+      const classId = document.getElementById('printBaClassSelect')?.value || '';
+      const sessionVal = document.getElementById('printBaSessionSelect')?.value || '';
+
+      let presentIds = new Set();
+      try {
+        const monRes = await callBackend('getExamMonitoringData', [STATE.token, examId], 'Memeriksa peserta yang telah login/mengerjakan CBT...');
+        if (monRes && monRes.success && Array.isArray(monRes.rows)) {
+          monRes.rows.forEach(r => {
+            if (r.StudentID) presentIds.add(String(r.StudentID));
+          });
+        }
+      } catch (_) {}
+
+      const eligible = getEligibleStudentsForBeritaAcara(examId, classId, sessionVal);
+      const existingList = loadBeritaAcaraAbsentList(examId, classId, sessionVal);
+      const existingReasonMap = {};
+      existingList.forEach(x => { existingReasonMap[String(x.StudentID)] = normalizeAbsenceReason(x.Reason); });
+
+      const detectedAbsent = eligible
+        .filter(st => !presentIds.has(String(st.StudentID)))
+        .map(st => ({
+          StudentID: st.StudentID,
+          NIS: st.NIS || '-',
+          FullName: st.FullName || '-',
+          ClassName: st.ClassName || '-',
+          Session: resolveStudentSession(st, examId) || (sessionVal && sessionVal !== 'UNASSIGNED' ? sessionVal : '-'),
+          Reason: existingReasonMap[String(st.StudentID)] || 'Alpha'
+        }));
+
+      saveBeritaAcaraAbsentList(examId, classId, sessionVal, detectedAbsent);
+      renderBeritaAcaraAbsentEditorTable();
+      updateAutoAttendanceCountField(examId, classId, sessionVal, detectedAbsent);
+      showToast(`Deteksi selesai: ${detectedAbsent.length} peserta belum tercatat mengikuti CBT.`, 'info');
+    }
+
+    function updateAutoAttendanceCountField(examId, classId = '', sessionVal = '', absentList = null) {
+      const attInput = document.getElementById('baAttendanceCount');
+      if (!attInput || !examId) return;
+      const eligible = getEligibleStudentsForBeritaAcara(examId, classId, sessionVal);
+      const total = eligible.length;
+      if (total <= 0) return;
+      const absList = Array.isArray(absentList) ? absentList : loadBeritaAcaraAbsentList(examId, classId, sessionVal);
+      const absentCount = absList.length;
+      const hadirCount = Math.max(0, total - absentCount);
+      attInput.value = `${hadirCount} / ${total}`;
+    }
+
+    function getAbsentStudentsForBeritaAcaraScope(examId, classId = '', sessionVal = '', scopeStudents = []) {
+      const directList = loadBeritaAcaraAbsentList(examId, classId, sessionVal);
+      if (directList && directList.length > 0) {
+        return directList.map(x => ({
+          NIS: x.NIS || '-',
+          FullName: x.FullName || '-',
+          ClassName: x.ClassName || '-',
+          Reason: normalizeAbsenceReason(x.Reason)
+        }));
+      }
+
+      // Jika sesi spesifik dipilih namun belum ada list khusus sesi, kumpulkan dari list umum/semua sesi untuk siswa dalam scopeStudents
+      const allowedIds = new Set((scopeStudents || []).map(s => String(s.StudentID)));
+      const fallbackMap = new Map();
+
+      const allScopeKey = getBeritaAcaraScopeKey(examId, classId, '');
+      const allScopeList = loadBeritaAcaraAbsentList(examId, classId, '');
+      allScopeList.forEach(item => {
+        if (allowedIds.size === 0 || allowedIds.has(String(item.StudentID))) {
+          fallbackMap.set(String(item.StudentID), {
+            NIS: item.NIS || '-',
+            FullName: item.FullName || '-',
+            ClassName: item.ClassName || '-',
+            Reason: normalizeAbsenceReason(item.Reason)
+          });
+        }
+      });
+
+      return Array.from(fallbackMap.values());
+    }
+
+    function buildAbsentStudentsTableHtml(absentList) {
+      const list = Array.isArray(absentList) ? absentList : [];
+      if (list.length === 0) {
+        return `
+          <div style="margin-top:12px; margin-bottom:14px;">
+            <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Daftar Peserta Tidak Hadir / Tidak Mengikuti Ujian CBT:</div>
+            <table style="width:100%; border-collapse:collapse; font-size:12px;">
+              <thead>
+                <tr style="background:#f1f5f9;">
+                  <th style="border:1px solid #000; padding:6px; width:40px; text-align:center;">No</th>
+                  <th style="border:1px solid #000; padding:6px; width:115px;">NIS</th>
+                  <th style="border:1px solid #000; padding:6px;">Nama Peserta / Siswa</th>
+                  <th style="border:1px solid #000; padding:6px; width:95px; text-align:center;">Kelas</th>
+                  <th style="border:1px solid #000; padding:6px; width:120px; text-align:center;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="5" style="border:1px solid #000; padding:8px; text-align:center; font-style:italic;">Nihil (Seluruh peserta hadir mengikuti ujian)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      const summaryCounts = { Sakit: 0, Izin: 0, Alpha: 0 };
+      list.forEach(x => {
+        const r = normalizeAbsenceReason(x.Reason);
+        summaryCounts[r] = (summaryCounts[r] || 0) + 1;
+      });
+
+      const rowsHtml = list.map((item, idx) => `
+        <tr>
+          <td style="border:1px solid #000; padding:6px; text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #000; padding:6px;">${escapeHtml(item.NIS || '-')}</td>
+          <td style="border:1px solid #000; padding:6px;">${escapeHtml(item.FullName || '-')}</td>
+          <td style="border:1px solid #000; padding:6px; text-align:center;">${escapeHtml(item.ClassName || '-')}</td>
+          <td style="border:1px solid #000; padding:6px; text-align:center;"><strong>${escapeHtml(normalizeAbsenceReason(item.Reason))}</strong></td>
+        </tr>
+      `).join('');
+
+      return `
+        <div style="margin-top:12px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px; font-weight:700; margin-bottom:6px;">
+            <span>Daftar Peserta Tidak Hadir / Tidak Mengikuti Ujian CBT:</span>
+            <span style="font-weight:600; font-size:11.5px;">Total Tidak Hadir: ${list.length} (Sakit: ${summaryCounts.Sakit}, Izin: ${summaryCounts.Izin}, Alpha: ${summaryCounts.Alpha})</span>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #000; padding:6px; width:40px; text-align:center;">No</th>
+                <th style="border:1px solid #000; padding:6px; width:115px;">NIS</th>
+                <th style="border:1px solid #000; padding:6px;">Nama Peserta / Siswa</th>
+                <th style="border:1px solid #000; padding:6px; width:95px; text-align:center;">Kelas</th>
+                <th style="border:1px solid #000; padding:6px; width:120px; text-align:center;">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function onBeritaAcaraScopeChange() {
       syncPrintSessionDropdowns();
+      prefillBeritaAcaraFields();
+      renderBeritaAcaraAbsentEditorTable();
+    }
+
+    function prefillBeritaAcaraFields() {
+      const examId = document.getElementById('printBaExamSelect')?.value || '';
+      const classId = document.getElementById('printBaClassSelect')?.value || '';
+      const sesVal = document.getElementById('printBaSessionSelect')?.value || '';
       const ex = (STATE.master.exams || []).find(e => String(e.ExamID) === String(examId));
       if (ex && ex.TeacherName && !document.getElementById('baProctorName').value) {
         document.getElementById('baProctorName').value = ex.TeacherName;
       }
-      const sesVal = document.getElementById('printBaSessionSelect')?.value || '';
-      if (sesVal && sesVal !== 'UNASSIGNED') {
-        const groups = groupStudentsBySession('', sesVal, examId);
-        const cnt = groups.reduce((acc, g) => acc + g.students.length, 0);
-        if (cnt > 0 && !document.getElementById('baAttendanceCount').value) {
-          document.getElementById('baAttendanceCount').value = `${cnt} / ${cnt}`;
+      if (examId) {
+        const eligible = getEligibleStudentsForBeritaAcara(examId, classId, sesVal);
+        const absList = getAbsentStudentsForBeritaAcaraScope(examId, classId, sesVal, eligible);
+        if (eligible.length > 0) {
+          const hadir = Math.max(0, eligible.length - absList.length);
+          document.getElementById('baAttendanceCount').value = `${hadir} / ${eligible.length}`;
         }
       }
     }
 
     function generateBeritaAcaraBySessionFromManagement() {
       const examId = document.getElementById('printBaExamSelect').value;
+      const classId = document.getElementById('printBaClassSelect')?.value || '';
       const ex = (STATE.master.exams || []).find(e => String(e.ExamID) === String(examId));
       if (!ex) {
         showToast('Pilih jadwal ujian terlebih dahulu.', 'warning');
         return;
       }
       const sessionFilter = document.getElementById('printBaSessionSelect')?.value || '';
-      const groups = groupStudentsBySession('', sessionFilter, examId);
+      const groups = groupStudentsBySession(classId, sessionFilter, examId);
 
       if (!groups.length) {
         showToast('Belum ada siswa yang terbagi pada sesi tersebut di Manajemen Sesi.', 'warning');
@@ -6313,13 +6855,18 @@
       const html = groups.map((grp, idx) => {
         const breakStyle = idx > 0 ? 'page-break-before: always; break-before: page; margin-top: 28px;' : '';
         const totalInSession = grp.students.length;
-        const attText = (sessionFilter && manualAttCnt) ? manualAttCnt : `${totalInSession} / ${totalInSession} Siswa`;
+        const absentInSession = getAbsentStudentsForBeritaAcaraScope(examId, classId, grp.session, grp.students);
+        const hadirInSession = Math.max(0, totalInSession - absentInSession.length);
+        const attText = (sessionFilter && manualAttCnt)
+          ? manualAttCnt
+          : `${hadirInSession} / ${totalInSession} Siswa (Tidak Hadir: ${absentInSession.length})`;
         const roomLabel = groups.length > 1 ? `${baseRoom} (${grp.session})` : baseRoom;
+        const absentTableHtml = buildAbsentStudentsTableHtml(absentInSession);
 
         return `
           <div style="${breakStyle}">
             <div class="no-print" style="background:var(--warning-light); color:#92400e; padding:8px 14px; border-radius:8px; font-weight:800; margin-bottom:12px;">
-              Berita Acara — ${escapeHtml(grp.session)} (${totalInSession} Peserta)
+              Berita Acara — ${escapeHtml(grp.session)} (${totalInSession} Peserta • Tidak Hadir: ${absentInSession.length})
             </div>
             ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER')}
             <p style="font-size:12.5px; line-height:1.7; text-align:justify; margin-bottom:14px;">
@@ -6336,6 +6883,7 @@
               <tr><td style="border:1px solid #000; padding:7px;"><strong>Proktor</strong></td><td style="border:1px solid #000; padding:7px;">${escapeHtml(procName)}</td></tr>
               <tr><td style="border:1px solid #000; padding:7px;"><strong>Catatan Kejadian</strong></td><td style="border:1px solid #000; padding:7px;">${escapeHtml(notes)}</td></tr>
             </table>
+            ${absentTableHtml}
             <p style="font-size:12px; margin-bottom:20px;">Demikian berita acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
             <div style="display:flex; justify-content:space-between; gap:16px; font-size:12px; page-break-inside:avoid;">
               <div style="text-align:center; width:31%;"><div>Pengawas Ruang,</div><div style="height:52px;"></div><div><strong>${escapeHtml(supName)}</strong></div></div>
@@ -6352,6 +6900,8 @@
 
     function generateBeritaAcaraPreview() {
       const examId = document.getElementById('printBaExamSelect').value;
+      const classId = document.getElementById('printBaClassSelect')?.value || '';
+      const sessionVal = document.getElementById('printBaSessionSelect')?.value || '';
       const ex = (STATE.master.exams || []).find(e => e.ExamID === examId);
       if (!ex) {
         showToast('Pilih jadwal ujian terlebih dahulu.', 'warning');
@@ -6360,11 +6910,17 @@
       const s = STATE.settings || {};
       const tzLabel = s.TIMEZONE || 'WIB';
       const room = document.getElementById('baRoomName').value.trim() || 'Ruang 01';
-      const attCnt = document.getElementById('baAttendanceCount').value.trim() || '-';
+      const scopeStudents = getEligibleStudentsForBeritaAcara(examId, classId, sessionVal);
+      const absentList = getAbsentStudentsForBeritaAcaraScope(examId, classId, sessionVal, scopeStudents);
+      const computedAtt = scopeStudents.length > 0
+        ? `${Math.max(0, scopeStudents.length - absentList.length)} / ${scopeStudents.length} Siswa (Tidak Hadir: ${absentList.length})`
+        : '-';
+      const attCnt = document.getElementById('baAttendanceCount').value.trim() || computedAtt;
       const supName = document.getElementById('baSupervisorName').value.trim() || '........................';
       const procName = document.getElementById('baProctorName').value.trim() || ex.TeacherName || '........................';
       const notes = document.getElementById('baNotes').value.trim() || '-';
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
+      const absentTableHtml = buildAbsentStudentsTableHtml(absentList);
 
       document.getElementById('printArea').innerHTML = `
         ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER')}
@@ -6381,6 +6937,7 @@
           <tr><td style="border:1px solid #000; padding:7px;"><strong>Proktor</strong></td><td style="border:1px solid #000; padding:7px;">${escapeHtml(procName)}</td></tr>
           <tr><td style="border:1px solid #000; padding:7px;"><strong>Catatan Kejadian</strong></td><td style="border:1px solid #000; padding:7px;">${escapeHtml(notes)}</td></tr>
         </table>
+        ${absentTableHtml}
         <p style="font-size:12px; margin-bottom:20px;">Demikian berita acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
         <div style="display:flex; justify-content:space-between; gap:16px; font-size:12px; page-break-inside:avoid;">
           <div style="text-align:center; width:31%;"><div>Pengawas Ruang,</div><div style="height:52px;"></div><div><strong>${escapeHtml(supName)}</strong></div></div>
