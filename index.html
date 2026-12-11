@@ -900,8 +900,15 @@
         <button class="nav-btn" data-tab="tabSessionMgmt" onclick="switchTeacherTab('tabSessionMgmt')">
           <i class="fa-solid fa-layer-group"></i> Manajemen Sesi
         </button>
-        <button class="nav-btn" data-tab="tabSessionPrint" onclick="switchTeacherTab('tabSessionPrint')">
-          <i class="fa-solid fa-print"></i> Cetak Persesi
+        <div class="nav-section-label" style="margin-top:8px;">Cetak Persesi</div>
+        <button class="nav-btn" data-tab="tabSessionPrintCards" onclick="openSessionPrintModal('kartu')">
+          <i class="fa-solid fa-id-card"></i> Cetak Kartu Peserta/Siswa
+        </button>
+        <button class="nav-btn" data-tab="tabSessionPrintAttendance" onclick="openSessionPrintModal('absensi')">
+          <i class="fa-solid fa-clipboard-user"></i> Cetak Daftar Hadir Siswa
+        </button>
+        <button class="nav-btn" data-tab="tabSessionPrintBA" onclick="openSessionPrintModal('berita_acara')">
+          <i class="fa-solid fa-file-signature"></i> Cetak Berita Acara Ujian
         </button>
 
         <div class="nav-section-label">Manajemen Soal</div>
@@ -1340,90 +1347,6 @@
                 </tbody>
               </table>
             </div>
-          </div>
-        </section>
-
-        <!-- ==================== TAB CETAK PERSESI (DATA MASTER) ==================== -->
-        <section id="tabSessionPrint" class="teacher-tab hidden">
-          <div class="page-header">
-            <div class="page-title">
-              <h1>Cetak Persesi</h1>
-              <p>Cetak Kartu Peserta/Siswa, Daftar Hadir Siswa, dan Berita Acara Ujian berdasarkan pembagian siswa per sesi di Manajemen Sesi.</p>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-outline" onclick="initSessionPrintView()">
-                <i class="fa-solid fa-arrows-rotate"></i> Muat Ulang Data Sesi
-              </button>
-              <button class="btn btn-primary" onclick="printActiveSessionDocument()">
-                <i class="fa-solid fa-print"></i> Cetak Dokumen
-              </button>
-            </div>
-          </div>
-
-          <div class="card" style="margin-bottom:16px;">
-            <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px;">
-              <div class="form-group">
-                <label>Cakupan Jadwal Ujian</label>
-                <select id="printSessionExamSelect" class="form-control" onchange="onSessionPrintScopeChange()">
-                  <option value="">-- Semua Siswa / Umum --</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Pilih Sesi (Pembagian Sesi)</label>
-                <select id="printSessionSlotSelect" class="form-control" onchange="renderSessionPrintPreview()">
-                  <option value="">-- Pilih Sesi --</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Jenis Dokumen Cetak</label>
-                <select id="printSessionDocType" class="form-control" onchange="renderSessionPrintPreview()">
-                  <option value="kartu">1. Cetak Kartu Peserta / Siswa</option>
-                  <option value="absensi">2. Cetak Daftar Hadir Siswa</option>
-                  <option value="berita-acara">3. Cetak Berita Acara Ujian</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Filter Kelas (Opsional)</label>
-                <select id="printSessionClassSelect" class="form-control" onchange="renderSessionPrintPreview()">
-                  <option value="">-- Semua Kelas --</option>
-                </select>
-              </div>
-            </div>
-
-            <div id="printBaExtraFields" class="hidden" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-              <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:12px;">
-                <div class="form-group">
-                  <label>Hari / Tanggal Pelaksanaan</label>
-                  <input type="date" id="printBaDate" class="form-control" onchange="renderSessionPrintPreview()">
-                </div>
-                <div class="form-group">
-                  <label>Ruang Ujian</label>
-                  <input type="text" id="printBaRoom" class="form-control" placeholder="Contoh: Ruang Lab 1" oninput="renderSessionPrintPreview()">
-                </div>
-                <div class="form-group">
-                  <label>Waktu / Sesi Jam</label>
-                  <input type="text" id="printBaTime" class="form-control" placeholder="Contoh: 07.30 - 09.30 WIB" oninput="renderSessionPrintPreview()">
-                </div>
-                <div class="form-group">
-                  <label>Nama Pengawas Ruang</label>
-                  <input type="text" id="printBaSupervisor" class="form-control" placeholder="Nama Pengawas" oninput="renderSessionPrintPreview()">
-                </div>
-                <div class="form-group">
-                  <label>Nama Proktor / Teknisi</label>
-                  <input type="text" id="printBaProctor" class="form-control" placeholder="Nama Proktor" oninput="renderSessionPrintPreview()">
-                </div>
-              </div>
-              <div class="form-group" style="margin-top:10px;">
-                <label>Catatan Pelaksanaan / Kejadian Khusus</label>
-                <input type="text" id="printBaNotes" class="form-control" placeholder="Contoh: Pelaksanaan ujian berjalan tertib dan lancar." oninput="renderSessionPrintPreview()">
-              </div>
-            </div>
-
-            <div id="printSessionInfoBar" style="margin-top:10px; font-size:13px; color:var(--text-muted);"></div>
-          </div>
-
-          <div class="card">
-            <div id="sessionPrintPreviewContainer" style="background:#f8fafc; padding:18px; border-radius:8px; overflow-x:auto;"></div>
           </div>
         </section>
 
@@ -2831,8 +2754,6 @@
         loadMonitoringData();
       } else if (tabId === 'tabSessionMgmt') {
         initSessionManagementView();
-      } else if (tabId === 'tabSessionPrint') {
-        initSessionPrintView();
       }
     }
 
@@ -6744,396 +6665,329 @@
       document.getElementById('teacherAppView').classList.remove('hidden');
     }
 
+  </script>
 
-    /* ================= FITUR CETAK PERSESI (DATA MASTER) ================= */
-    function getSessionPrintSchoolInfo() {
-      const stg = STATE.settings || {};
-      const sess = STATE.session || {};
-      return {
-        schoolName: stg.SCHOOL_NAME || document.getElementById('sidebarSchoolName')?.textContent?.trim() || 'SATUAN PENDIDIKAN',
-        academicYear: 'TP ' + (stg.ACADEMIC_YEAR || '2026/2027') + ' - ' + (stg.SEMESTER || 'Ganjil'),
-        logo: stg.SCHOOL_LOGO || document.getElementById('sidebarLogo')?.src || '',
-        principal: stg.PRINCIPAL_NAME || stg.HEADMASTER_NAME || 'Kepala Sekolah',
-        nipPrincipal: stg.PRINCIPAL_NIP || stg.HEADMASTER_NIP || '',
-        defaultProctor: sess.FullName || ''
-      };
-    }
+  <!-- ==================== MODAL CETAK PERSESI (DATA MASTER) ==================== -->
+  <div id="sessionPrintModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,.55); display:flex; align-items:center; justify-content:center; z-index:9999; padding:16px;">
+    <div class="card" style="max-width:580px; width:100%; margin:0; max-height:90vh; overflow-y:auto;">
+      <div class="card-header">
+        <div class="card-title" id="sessionPrintModalTitle"><i class="fa-solid fa-print"></i> Cetak Dokumen Persesi</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSessionPrintModal()">&times;</button>
+      </div>
+      <form id="sessionPrintForm" onsubmit="handleSessionPrintSubmit(event)">
+        <input type="hidden" id="sessionPrintMode" value="kartu">
 
-    function loadSessionAllocationData(examId) {
-      const fallback = { slots: ['Sesi 1', 'Sesi 2'], assignments: {} };
-      try {
-        const raw = localStorage.getItem(getSessionStorageKey(examId));
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return {
-          slots: Array.isArray(parsed.slots) && parsed.slots.length ? parsed.slots : ['Sesi 1', 'Sesi 2'],
-          assignments: parsed.assignments && typeof parsed.assignments === 'object' ? parsed.assignments : {}
-        };
-      } catch (e) {
-        return fallback;
-      }
-    }
+        <div class="form-group" id="spFieldExam">
+          <label>Pilih Jadwal Ujian</label>
+          <select id="spExamSelect" class="form-control" onchange="onSessionPrintContextChange()">
+            <option value="">-- Pilih Jadwal Ujian --</option>
+          </select>
+        </div>
 
-    async function initSessionPrintView() {
-      const examSel = document.getElementById('printSessionExamSelect');
-      const clsSel = document.getElementById('printSessionClassSelect');
-      const dateInp = document.getElementById('printBaDate');
-      const proctorInp = document.getElementById('printBaProctor');
+        <div class="form-group" id="spFieldSession">
+          <label>Pilih Sesi</label>
+          <select id="spSessionSelect" class="form-control" onchange="onSessionPrintContextChange()">
+            <option value="">-- Pilih Sesi --</option>
+          </select>
+        </div>
 
-      if (dateInp && !dateInp.value) {
-        dateInp.value = new Date().toISOString().slice(0, 10);
-      }
-      if (proctorInp && !proctorInp.value) {
-        proctorInp.value = getSessionPrintSchoolInfo().defaultProctor;
-      }
+        <div id="spBeritaAcaraFields" class="hidden">
+          <div class="form-grid" style="gap:10px;">
+            <div class="form-group">
+              <label>Ruang / Lab</label>
+              <input type="text" id="spBaRoom" class="form-control" value="Ruang 01" required>
+            </div>
+            <div class="form-group">
+              <label>Peserta Hadir / Total</label>
+              <input type="text" id="spBaAttendance" class="form-control" placeholder="Contoh: 18 / 20" required>
+            </div>
+          </div>
+          <div class="form-grid" style="gap:10px;">
+            <div class="form-group">
+              <label>Nama Pengawas</label>
+              <input type="text" id="spBaSupervisor" class="form-control" placeholder="Nama Pengawas Ruang" required>
+            </div>
+            <div class="form-group">
+              <label>Nama Proktor</label>
+              <input type="text" id="spBaProctor" class="form-control" placeholder="Nama Proktor" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Catatan Kejadian Selama Ujian</label>
+            <textarea id="spBaNotes" class="form-control" rows="3" required>Pelaksanaan ujian berjalan tertib, lancar, dan aman.</textarea>
+          </div>
+        </div>
 
-      if (examSel) {
-        const prevExam = examSel.value || (STATE.sessionMgmt ? STATE.sessionMgmt.examId : '');
-        const exams = (STATE.master && STATE.master.exams) || [];
-        examSel.innerHTML = '<option value="">-- Semua Siswa / Umum --</option>' +
-          exams.map(e => `<option value="${escapeHtml(e.ExamID)}">${escapeHtml(e.ExamTitle || e.Title || e.ExamID)}</option>`).join('');
-        if (prevExam && exams.some(e => String(e.ExamID) === String(prevExam))) {
-          examSel.value = prevExam;
-        }
-      }
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+          <button type="button" class="btn btn-outline" onclick="closeSessionPrintModal()">Batal</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-print"></i> Tampilkan &amp; Cetak
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-      if (clsSel) {
-        const prevCls = clsSel.value;
-        const classes = (STATE.master && STATE.master.classes) || [];
-        clsSel.innerHTML = '<option value="">-- Semua Kelas --</option>' +
-          classes.map(c => `<option value="${escapeHtml(c.ClassID)}">${escapeHtml(c.ClassName || c.ClassID)}</option>`).join('');
-        if (prevCls && classes.some(c => String(c.ClassID) === String(prevCls))) {
-          clsSel.value = prevCls;
-        }
-      }
+  <script>
+    function loadSessionAllocationForPrint(examId = '') {
+      const keysToTry = examId
+        ? [`CBT_PRO_SESSION_MAP_${examId}`, 'CBT_PRO_SESSION_MAP_GENERAL']
+        : ['CBT_PRO_SESSION_MAP_GENERAL'];
 
-      await onSessionPrintScopeChange();
-    }
+      let slots = (typeof STATE !== 'undefined' && Array.isArray(STATE.sessionMgmt?.slots) && STATE.sessionMgmt.slots.length)
+        ? [...STATE.sessionMgmt.slots]
+        : ['Sesi 1', 'Sesi 2'];
+      let assignments = (typeof STATE !== 'undefined' && STATE.sessionMgmt?.assignments && typeof STATE.sessionMgmt.assignments === 'object')
+        ? { ...STATE.sessionMgmt.assignments }
+        : {};
 
-    async function onSessionPrintScopeChange() {
-      const examId = document.getElementById('printSessionExamSelect')?.value || '';
-      let alloc = loadSessionAllocationData(examId);
-
-      if (typeof callSupabaseRpc === 'function' && STATE.token) {
+      for (const key of keysToTry) {
         try {
-          const rpcRes = await callSupabaseRpc('getExamSessionAllocations', [STATE.token, examId || 'GENERAL']);
-          if (rpcRes && rpcRes.success && rpcRes.data) {
-            alloc = {
-              slots: Array.isArray(rpcRes.data.slots) && rpcRes.data.slots.length ? rpcRes.data.slots : alloc.slots,
-              assignments: rpcRes.data.assignments && typeof rpcRes.data.assignments === 'object' ? rpcRes.data.assignments : alloc.assignments
-            };
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.slots) && parsed.slots.length > 0) {
+              slots = parsed.slots;
+            }
+            if (parsed.assignments && typeof parsed.assignments === 'object' && Object.keys(parsed.assignments).length > 0) {
+              assignments = parsed.assignments;
+            }
+            break;
           }
         } catch (_) {}
       }
 
-      const slotSel = document.getElementById('printSessionSlotSelect');
-      if (slotSel) {
-        const prevSlot = slotSel.value;
-        slotSel.innerHTML = '<option value="">-- Pilih Sesi --</option>' +
-          alloc.slots.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-        if (prevSlot && alloc.slots.includes(prevSlot)) {
-          slotSel.value = prevSlot;
-        } else if (alloc.slots.length > 0) {
-          slotSel.value = alloc.slots[0];
+      return { slots, assignments };
+    }
+
+    function getStudentsInSession(sessionName, examId = '') {
+      if (!sessionName) return [];
+      const { assignments } = loadSessionAllocationForPrint(examId);
+      const allStudents = (typeof STATE !== 'undefined' && Array.isArray(STATE.master?.students)) ? STATE.master.students : [];
+
+      return allStudents.filter(st => {
+        const assignedSlot = assignments[String(st.StudentID)] || st.SessionName || st.session_name || '';
+        return String(assignedSlot) === String(sessionName);
+      });
+    }
+
+    function openSessionPrintModal(mode) {
+      const modal = document.getElementById('sessionPrintModal');
+      const modeInput = document.getElementById('sessionPrintMode');
+      const titleEl = document.getElementById('sessionPrintModalTitle');
+      const examGroup = document.getElementById('spFieldExam');
+      const baGroup = document.getElementById('spBeritaAcaraFields');
+      const examSel = document.getElementById('spExamSelect');
+      const sesSel = document.getElementById('spSessionSelect');
+
+      if (!modal || !modeInput) return;
+      modeInput.value = mode;
+
+      if (examSel) {
+        const exams = (typeof STATE !== 'undefined' && Array.isArray(STATE.master?.exams)) ? STATE.master.exams : [];
+        examSel.innerHTML = '<option value="">-- Pilih Jadwal Ujian --</option>' +
+          exams.map(ex => `<option value="${escapeHtml(ex.ExamID)}">${escapeHtml(ex.ExamTitle)} (${escapeHtml(ex.SubjectName || '-')} - ${escapeHtml(ex.ExamDate || '-')})</option>`).join('');
+      }
+
+      const { slots } = loadSessionAllocationForPrint(examSel?.value || '');
+      if (sesSel) {
+        sesSel.innerHTML = '<option value="">-- Pilih Sesi --</option>' +
+          slots.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      }
+
+      if (mode === 'kartu') {
+        titleEl.innerHTML = '<i class="fa-solid fa-id-card"></i> Cetak Kartu Peserta/Siswa (Per Sesi)';
+        examGroup.classList.add('hidden');
+        baGroup.classList.add('hidden');
+      } else if (mode === 'absensi') {
+        titleEl.innerHTML = '<i class="fa-solid fa-clipboard-user"></i> Cetak Daftar Hadir Siswa (Per Sesi)';
+        examGroup.classList.remove('hidden');
+        baGroup.classList.add('hidden');
+      } else {
+        titleEl.innerHTML = '<i class="fa-solid fa-file-signature"></i> Cetak Berita Acara Ujian (Per Sesi)';
+        examGroup.classList.remove('hidden');
+        baGroup.classList.remove('hidden');
+      }
+
+      onSessionPrintContextChange();
+      modal.classList.remove('hidden');
+    }
+
+    function closeSessionPrintModal() {
+      const modal = document.getElementById('sessionPrintModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function onSessionPrintContextChange() {
+      const mode = document.getElementById('sessionPrintMode')?.value;
+      const examId = document.getElementById('spExamSelect')?.value || '';
+      const sesSel = document.getElementById('spSessionSelect');
+      const prevSes = sesSel?.value || '';
+
+      const { slots } = loadSessionAllocationForPrint(examId);
+      if (sesSel) {
+        sesSel.innerHTML = '<option value="">-- Pilih Sesi --</option>' +
+          slots.map(s => `<option value="${escapeHtml(s)}" ${s === prevSes ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+      }
+
+      if (mode === 'berita_acara') {
+        const activeSes = sesSel?.value || '';
+        const sessionStudents = getStudentsInSession(activeSes, examId);
+        const total = sessionStudents.length;
+        const hadir = sessionStudents.filter(st => Boolean(st.IsLoggedIn) || String(st.ExamStatus || '').toUpperCase() === 'COMPLETED').length;
+        const attInput = document.getElementById('spBaAttendance');
+        if (attInput && activeSes) {
+          attInput.value = `${hadir} / ${total}`;
         }
       }
-
-      renderSessionPrintPreview();
     }
 
-    function getStudentsForSelectedPrintSession() {
-      const examId = document.getElementById('printSessionExamSelect')?.value || '';
-      const slotName = document.getElementById('printSessionSlotSelect')?.value || '';
-      const classId = document.getElementById('printSessionClassSelect')?.value || '';
-      if (!slotName) return { slotName: '', students: [], examObj: null };
+    function handleSessionPrintSubmit(event) {
+      event.preventDefault();
+      const mode = document.getElementById('sessionPrintMode')?.value;
+      const sessionName = document.getElementById('spSessionSelect')?.value || '';
+      const examId = document.getElementById('spExamSelect')?.value || '';
 
-      const alloc = loadSessionAllocationData(examId);
-      const scopedStudents = getStudentsForSessionScope(examId, classId);
-      const matched = scopedStudents.filter(st => (alloc.assignments[String(st.StudentID)] || '') === slotName);
-      const examObj = ((STATE.master && STATE.master.exams) || []).find(e => String(e.ExamID) === String(examId)) || null;
-
-      return { slotName, students: matched, examObj };
-    }
-
-    function buildSessionKartuHtml({ slotName, students, examObj, school }) {
-      if (!students.length) {
-        return `<p style="text-align:center; color:#64748b; padding:24px;">Tidak ada siswa yang terplot pada <strong>${escapeHtml(slotName)}</strong> dengan filter saat ini.</p>`;
+      if (!sessionName) {
+        showToast('Silakan pilih sesi terlebih dahulu.', 'warning');
+        return;
       }
 
-      const examLabel = examObj ? (examObj.ExamTitle || examObj.Title || 'Ujian Berbasis Komputer') : 'Ujian Berbasis Komputer (CBT)';
-      const timeLabel = document.getElementById('printBaTime')?.value || '-';
-      const roomLabel = document.getElementById('printBaRoom')?.value || '-';
+      if ((mode === 'absensi' || mode === 'berita_acara') && !examId) {
+        showToast('Silakan pilih jadwal ujian terlebih dahulu.', 'warning');
+        return;
+      }
 
-      const cards = students.map((st, idx) => {
-        const noPeserta = st.NIS || st.Username || `${slotName.replace(/\s+/g, '')}-${String(idx + 1).padStart(3, '0')}`;
-        return `
-          <div class="cetak-kartu-item" style="border:1.5px solid #0f172a; border-radius:8px; padding:12px 14px; background:#ffffff; break-inside:avoid; page-break-inside:avoid;">
-            <div style="display:flex; align-items:center; gap:10px; border-bottom:1.5px solid #0f172a; padding-bottom:8px; margin-bottom:8px;">
-              ${school.logo ? `<img src="${escapeHtml(school.logo)}" alt="Logo" style="width:38px; height:38px; object-fit:contain;">` : ''}
-              <div style="flex:1; text-align:center;">
-                <div style="font-size:10.5px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase;">KARTU PESERTA UJIAN</div>
-                <div style="font-size:12.5px; font-weight:800;">${escapeHtml(school.schoolName)}</div>
-                <div style="font-size:10px; color:#475569;">${escapeHtml(examLabel)} • ${escapeHtml(school.academicYear)}</div>
+      const students = getStudentsInSession(sessionName, examId);
+      const exam = (typeof STATE !== 'undefined' && Array.isArray(STATE.master?.exams))
+        ? STATE.master.exams.find(e => String(e.ExamID) === String(examId))
+        : null;
+      const settings = (typeof STATE !== 'undefined' && STATE.settings) ? STATE.settings : {};
+
+      if (mode === 'kartu') {
+        if (!students.length) {
+          showToast(`Tidak ada siswa pada ${sessionName}.`, 'warning');
+          return;
+        }
+        const cardsHtml = `<div class="print-card-grid">` + students.map(st => `
+          <div class="exam-card-item">
+            <div style="display:flex; align-items:center; gap:10px; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:8px;">
+              <img src="${escapeHtml(settings.SCHOOL_LOGO || '')}" style="width:42px; height:42px; object-fit:contain;">
+              <div style="text-align:center; flex:1;">
+                <div style="font-weight:800; font-size:12px;">KARTU PESERTA UJIAN CBT</div>
+                <div style="font-weight:700; font-size:11px;">${escapeHtml(settings.SCHOOL_NAME || '')}</div>
+                <div style="font-size:10px;">${escapeHtml(sessionName)} • TP ${escapeHtml(settings.ACADEMIC_YEAR || '')}</div>
               </div>
             </div>
-            <table style="width:100%; border-collapse:collapse; font-size:11.5px; line-height:1.5;">
-              <tr><td style="width:95px; color:#475569;">No. Peserta/NIS</td><td>: <strong>${escapeHtml(noPeserta)}</strong></td></tr>
-              <tr><td style="color:#475569;">Nama Siswa</td><td>: <strong>${escapeHtml(st.FullName || '-')}</strong></td></tr>
-              <tr><td style="color:#475569;">NISN</td><td>: ${escapeHtml(st.NISN || '-')}</td></tr>
-              <tr><td style="color:#475569;">Kelas</td><td>: ${escapeHtml(st.ClassName || '-')}</td></tr>
-              <tr><td style="color:#475569;">Sesi / Ruang</td><td>: <strong>${escapeHtml(slotName)}</strong> / ${escapeHtml(roomLabel)}</td></tr>
-              <tr><td style="color:#475569;">Waktu</td><td>: ${escapeHtml(timeLabel)}</td></tr>
+            <table style="width:100%; font-size:11.5px; line-height:1.55;">
+              <tr><td style="width:92px;">Nama Peserta</td><td>: <strong>${escapeHtml(st.FullName)}</strong></td></tr>
+              <tr><td>NIS / NISN</td><td>: ${escapeHtml(st.NIS)} / ${escapeHtml(st.NISN || '-')}</td></tr>
+              <tr><td>Kelas</td><td>: <strong>${escapeHtml(st.ClassName)}</strong></td></tr>
+              <tr><td>Sesi</td><td>: <strong>${escapeHtml(sessionName)}</strong></td></tr>
+              <tr><td>Username</td><td>: <code>${escapeHtml(st.Username)}</code></td></tr>
+              <tr><td>Password</td><td>: <code>${escapeHtml(st.PlainPassword || '(Tersimpan)')}</code></td></tr>
             </table>
-            <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:flex-end; font-size:10.5px;">
-              <div style="width:52px; height:64px; border:1px dashed #64748b; display:flex; align-items:center; justify-content:center; color:#64748b; text-align:center;">Foto<br>3x4</div>
-              <div style="text-align:center; min-width:125px;">
-                <div>Mengetahui,</div>
-                <div>Kepala Sekolah</div>
-                <div style="margin-top:28px; font-weight:700; text-decoration:underline;">${escapeHtml(school.principal)}</div>
+          </div>
+        `).join('') + `</div>`;
+        renderAndPrintSessionHtml(cardsHtml);
+      } else if (mode === 'absensi') {
+        if (!students.length) {
+          showToast(`Tidak ada siswa pada ${sessionName}.`, 'warning');
+          return;
+        }
+        const rowsHtml = students.map((st, idx) => `
+          <tr>
+            <td style="text-align:center; border:1px solid #000; padding:6px;">${idx + 1}</td>
+            <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.NIS)}</td>
+            <td style="border:1px solid #000; padding:6px;">${escapeHtml(st.FullName)}</td>
+            <td style="text-align:center; border:1px solid #000; padding:6px;">${escapeHtml(st.ClassName)}</td>
+            <td style="text-align:center; border:1px solid #000; padding:6px;">${escapeHtml(sessionName)}</td>
+            <td style="border:1px solid #000; padding:6px; width:120px;">${idx % 2 === 0 ? (idx + 1) + '........' : ''}</td>
+            <td style="border:1px solid #000; padding:6px; width:120px;">${idx % 2 === 1 ? (idx + 1) + '........' : ''}</td>
+          </tr>
+        `).join('');
+
+        const html = `
+          ${renderDocumentLetterheadHtml('DAFTAR HADIR PESERTA UJIAN PERSESI')}
+          <table style="width:100%; font-size:12px; margin-bottom:12px;">
+            <tr>
+              <td><strong>Nama Ujian:</strong> ${escapeHtml(exam?.ExamTitle || '-')}</td>
+              <td><strong>Sesi:</strong> ${escapeHtml(sessionName)}</td>
+            </tr>
+            <tr>
+              <td><strong>Mata Pelajaran:</strong> ${escapeHtml(exam?.SubjectName || '-')}</td>
+              <td><strong>Tanggal / Waktu:</strong> ${escapeHtml(exam?.ExamDate || '-')} • ${escapeHtml(exam?.StartTime || '')} - ${escapeHtml(exam?.EndTime || '')}</td>
+            </tr>
+          </table>
+          <table style="width:100%; border-collapse:collapse; font-size:12px;">
+            <thead>
+              <tr style="background:#f1f5f9;">
+                <th style="border:1px solid #000; padding:7px; width:40px; text-align:center;">No</th>
+                <th style="border:1px solid #000; padding:7px; width:105px;">NIS</th>
+                <th style="border:1px solid #000; padding:7px;">Nama Lengkap Siswa</th>
+                <th style="border:1px solid #000; padding:7px; width:80px; text-align:center;">Kelas</th>
+                <th style="border:1px solid #000; padding:7px; width:85px; text-align:center;">Sesi</th>
+                <th colspan="2" style="border:1px solid #000; padding:7px; text-align:center;">Tanda Tangan</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+        renderAndPrintSessionHtml(html);
+      } else if (mode === 'berita_acara') {
+        const room = document.getElementById('spBaRoom')?.value.trim() || '-';
+        const attCount = document.getElementById('spBaAttendance')?.value.trim() || `0 / ${students.length}`;
+        const supervisor = document.getElementById('spBaSupervisor')?.value.trim() || '-';
+        const proctor = document.getElementById('spBaProctor')?.value.trim() || '-';
+        const notes = document.getElementById('spBaNotes')?.value.trim() || '-';
+
+        const html = `
+          ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN PERSESI')}
+          <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
+            <p style="margin-bottom:12px;">
+              Pada hari ini, tanggal <strong>${escapeHtml(exam?.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(settings.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+              telah dilaksanakan ujian pada <strong>${escapeHtml(sessionName)}</strong> dengan rincian sebagai berikut:
+            </p>
+            <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:16px;">
+              <tr><td style="padding:6px; width:220px; border:1px solid #000;">Jadwal Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(exam?.ExamTitle || '-')}</strong> (${escapeHtml(exam?.SubjectName || '-')})</td></tr>
+              <tr><td style="padding:6px; border:1px solid #000;">Sesi</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(sessionName)}</strong></td></tr>
+              <tr><td style="padding:6px; border:1px solid #000;">Ruang / Lab</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
+              <tr><td style="padding:6px; border:1px solid #000;">Peserta Hadir / Total</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(attCount)}</strong></td></tr>
+              <tr><td style="padding:6px; border:1px solid #000;">Nama Pengawas</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(supervisor)}</td></tr>
+              <tr><td style="padding:6px; border:1px solid #000;">Nama Proktor</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(proctor)}</td></tr>
+              <tr><td style="padding:6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
+            </table>
+            <div style="display:flex; justify-content:space-between; margin-top:28px; font-size:12px; page-break-inside:avoid;">
+              <div style="text-align:center; width:220px;">
+                <div>Proktor,</div>
+                <div style="height:56px;"></div>
+                <div><strong>${escapeHtml(proctor)}</strong></div>
+              </div>
+              <div style="text-align:center; width:220px;">
+                <div>Pengawas Ruang,</div>
+                <div style="height:56px;"></div>
+                <div><strong>${escapeHtml(supervisor)}</strong></div>
               </div>
             </div>
           </div>
         `;
-      }).join('');
-
-      return `
-        <div class="cetak-sheet">
-          <div style="text-align:center; margin-bottom:12px;">
-            <h3 style="margin:0; font-size:15px;">KARTU PESERTA — ${escapeHtml(slotName.toUpperCase())}</h3>
-            <div style="font-size:12px; color:#475569;">${escapeHtml(school.schoolName)} • Total Peserta Sesi: ${students.length} Siswa</div>
-          </div>
-          <div class="cetak-kartu-grid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:12px;">
-            ${cards}
-          </div>
-        </div>
-      `;
+        renderAndPrintSessionHtml(html);
+      }
     }
 
-    function buildSessionAbsensiHtml({ slotName, students, examObj, school }) {
-      const examLabel = examObj ? (examObj.ExamTitle || examObj.Title || 'Ujian Berbasis Komputer') : 'Ujian Berbasis Komputer (CBT)';
-      const dateLabel = document.getElementById('printBaDate')?.value || '-';
-      const roomLabel = document.getElementById('printBaRoom')?.value || '-';
-      const timeLabel = document.getElementById('printBaTime')?.value || '-';
-      const supervisorLabel = document.getElementById('printBaSupervisor')?.value || '.................................';
-      const proctorLabel = document.getElementById('printBaProctor')?.value || '.................................';
-
-      const rows = students.length
-        ? students.map((st, idx) => {
-            const signCell = idx % 2 === 0
-              ? `<div style="text-align:left; padding-left:6px;">${idx + 1}. ......................</div>`
-              : `<div style="text-align:right; padding-right:6px;">${idx + 1}. ......................</div>`;
-            return `
-              <tr>
-                <td style="border:1px solid #334155; padding:6px 8px; text-align:center;">${idx + 1}</td>
-                <td style="border:1px solid #334155; padding:6px 8px;">${escapeHtml(st.NIS || '-')}</td>
-                <td style="border:1px solid #334155; padding:6px 8px;">${escapeHtml(st.FullName || '-')}</td>
-                <td style="border:1px solid #334155; padding:6px 8px; text-align:center;">${escapeHtml(st.ClassName || '-')}</td>
-                <td style="border:1px solid #334155; padding:6px 8px; text-align:center;">H / TH</td>
-                <td style="border:1px solid #334155; padding:6px 8px;">${signCell}</td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="6" style="border:1px solid #334155; padding:14px; text-align:center;">Belum ada siswa terdaftar pada ${escapeHtml(slotName)}.</td></tr>`;
-
-      return `
-        <div class="cetak-sheet" style="background:#ffffff; padding:16px;">
-          <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
-            <div style="font-size:16px; font-weight:800; text-transform:uppercase;">DAFTAR HADIR PESERTA UJIAN</div>
-            <div style="font-size:14px; font-weight:700;">${escapeHtml(school.schoolName)}</div>
-            <div style="font-size:11.5px; color:#475569;">${escapeHtml(school.academicYear)}</div>
-          </div>
-
-          <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:12px;">
-            <tr>
-              <td style="width:125px; padding:2px 0;"><strong>Nama Ujian</strong></td>
-              <td>: ${escapeHtml(examLabel)}</td>
-              <td style="width:105px; padding:2px 0;"><strong>Sesi</strong></td>
-              <td>: <strong>${escapeHtml(slotName)}</strong></td>
-            </tr>
-            <tr>
-              <td style="padding:2px 0;"><strong>Tanggal</strong></td>
-              <td>: ${escapeHtml(dateLabel)}</td>
-              <td style="padding:2px 0;"><strong>Ruang / Waktu</strong></td>
-              <td>: ${escapeHtml(roomLabel)} / ${escapeHtml(timeLabel)}</td>
-            </tr>
-          </table>
-
-          <table style="width:100%; border-collapse:collapse; font-size:12px;">
-            <thead>
-              <tr style="background:#f1f5f9;">
-                <th style="border:1px solid #334155; padding:7px 8px; width:44px;">No</th>
-                <th style="border:1px solid #334155; padding:7px 8px; width:120px;">NIS</th>
-                <th style="border:1px solid #334155; padding:7px 8px; text-align:left;">Nama Lengkap Siswa</th>
-                <th style="border:1px solid #334155; padding:7px 8px; width:95px;">Kelas</th>
-                <th style="border:1px solid #334155; padding:7px 8px; width:80px;">Ket.</th>
-                <th style="border:1px solid #334155; padding:7px 8px; width:175px;">Tanda Tangan</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-
-          <div style="margin-top:22px; display:flex; justify-content:space-between; font-size:12px; break-inside:avoid; page-break-inside:avoid;">
-            <div style="width:45%; text-align:center;">
-              <div>Proktor / Teknisi</div>
-              <div style="margin-top:52px; font-weight:700; text-decoration:underline;">${escapeHtml(proctorLabel)}</div>
-            </div>
-            <div style="width:45%; text-align:center;">
-              <div>Pengawas Ruang</div>
-              <div style="margin-top:52px; font-weight:700; text-decoration:underline;">${escapeHtml(supervisorLabel)}</div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function buildSessionBeritaAcaraHtml({ slotName, students, examObj, school }) {
-      const examLabel = examObj ? (examObj.ExamTitle || examObj.Title || 'Ujian Berbasis Komputer') : 'Ujian Berbasis Komputer (CBT)';
-      const dateLabel = document.getElementById('printBaDate')?.value || '-';
-      const roomLabel = document.getElementById('printBaRoom')?.value || '-';
-      const timeLabel = document.getElementById('printBaTime')?.value || '-';
-      const supervisorLabel = document.getElementById('printBaSupervisor')?.value || '.................................';
-      const proctorLabel = document.getElementById('printBaProctor')?.value || '.................................';
-      const notesLabel = document.getElementById('printBaNotes')?.value || 'Pelaksanaan ujian berjalan tertib dan lancar.';
-
-      return `
-        <div class="cetak-sheet" style="background:#ffffff; padding:20px; line-height:1.65; font-size:13px;">
-          <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:16px;">
-            <div style="font-size:16px; font-weight:800; text-transform:uppercase;">BERITA ACARA PELAKSANAAN UJIAN</div>
-            <div style="font-size:14px; font-weight:700;">${escapeHtml(school.schoolName)}</div>
-            <div style="font-size:11.5px; color:#475569;">${escapeHtml(school.academicYear)}</div>
-          </div>
-
-          <p>
-            Pada hari/tanggal <strong>${escapeHtml(dateLabel)}</strong>, pukul <strong>${escapeHtml(timeLabel)}</strong>,
-            telah dilaksanakan <strong>${escapeHtml(examLabel)}</strong> untuk pembagian <strong>${escapeHtml(slotName)}</strong>
-            di ruang <strong>${escapeHtml(roomLabel)}</strong>.
-          </p>
-
-          <table style="width:100%; max-width:470px; border-collapse:collapse; margin:12px 0; font-size:12.5px;">
-            <tr>
-              <td style="border:1px solid #334155; padding:6px 10px;">Jumlah Peserta Terdaftar (${escapeHtml(slotName)})</td>
-              <td style="border:1px solid #334155; padding:6px 10px; text-align:center;"><strong>${students.length}</strong> siswa</td>
-            </tr>
-            <tr>
-              <td style="border:1px solid #334155; padding:6px 10px;">Jumlah Peserta Hadir</td>
-              <td style="border:1px solid #334155; padding:6px 10px; text-align:center;">_______ siswa</td>
-            </tr>
-            <tr>
-              <td style="border:1px solid #334155; padding:6px 10px;">Jumlah Peserta Tidak Hadir</td>
-              <td style="border:1px solid #334155; padding:6px 10px; text-align:center;">_______ siswa</td>
-            </tr>
-          </table>
-
-          <p><strong>Catatan / Kejadian Selama Pelaksanaan:</strong><br>${escapeHtml(notesLabel)}</p>
-          <p>Demikian Berita Acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
-
-          <div style="margin-top:26px; display:flex; justify-content:space-between; font-size:12.5px; break-inside:avoid; page-break-inside:avoid;">
-            <div style="width:45%; text-align:center;">
-              <div>Proktor / Teknisi</div>
-              <div style="margin-top:54px; font-weight:700; text-decoration:underline;">${escapeHtml(proctorLabel)}</div>
-            </div>
-            <div style="width:45%; text-align:center;">
-              <div>Pengawas Ruang</div>
-              <div style="margin-top:54px; font-weight:700; text-decoration:underline;">${escapeHtml(supervisorLabel)}</div>
-            </div>
-          </div>
-
-          <div style="margin-top:24px; text-align:center; font-size:12.5px; break-inside:avoid; page-break-inside:avoid;">
-            <div>Mengetahui, Kepala ${escapeHtml(school.schoolName)}</div>
-            <div style="margin-top:54px; font-weight:700; text-decoration:underline;">${escapeHtml(school.principal)}</div>
-            ${school.nipPrincipal ? `<div style="font-size:11.5px;">NIP. ${escapeHtml(school.nipPrincipal)}</div>` : ''}
-          </div>
-        </div>
-      `;
-    }
-
-    function renderSessionPrintPreview() {
-      const container = document.getElementById('sessionPrintPreviewContainer');
-      const infoBar = document.getElementById('printSessionInfoBar');
-      const baExtra = document.getElementById('printBaExtraFields');
-      const docType = document.getElementById('printSessionDocType')?.value || 'kartu';
-
-      if (baExtra) {
-        baExtra.classList.toggle('hidden', docType !== 'berita-acara');
-      }
-
-      const ctx = getStudentsForSelectedPrintSession();
-      ctx.school = getSessionPrintSchoolInfo();
-
-      if (!ctx.slotName) {
-        if (infoBar) infoBar.textContent = 'Pilih sesi terlebih dahulu untuk melihat pratinjau dokumen.';
-        if (container) container.innerHTML = '<p style="text-align:center; color:#64748b; margin:24px 0;">Belum ada sesi dipilih.</p>';
-        return;
-      }
-
-      if (infoBar) {
-        infoBar.innerHTML = `Sesi aktif: <strong>${escapeHtml(ctx.slotName)}</strong> • Jumlah siswa terplot: <strong>${ctx.students.length}</strong> siswa`;
-      }
-
-      if (!container) return;
-      if (docType === 'kartu') {
-        container.innerHTML = buildSessionKartuHtml(ctx);
-      } else if (docType === 'absensi') {
-        container.innerHTML = buildSessionAbsensiHtml(ctx);
+    function renderAndPrintSessionHtml(html) {
+      closeSessionPrintModal();
+      const wrapper = document.getElementById('printPreviewWrapper');
+      const area = document.getElementById('printArea');
+      if (area) area.innerHTML = html;
+      if (wrapper) wrapper.classList.remove('hidden');
+      if (typeof triggerCustomPrintArea === 'function') {
+        triggerCustomPrintArea();
       } else {
-        container.innerHTML = buildSessionBeritaAcaraHtml(ctx);
+        window.print();
       }
     }
-
-    function printActiveSessionDocument() {
-      const docType = document.getElementById('printSessionDocType')?.value || 'kartu';
-      const ctx = getStudentsForSelectedPrintSession();
-      ctx.school = getSessionPrintSchoolInfo();
-
-      if (!ctx.slotName) {
-        showToast('Pilih sesi terlebih dahulu sebelum mencetak.', 'warning');
-        return;
-      }
-
-      let bodyHtml = '';
-      let docTitle = 'Cetak Persesi';
-      if (docType === 'kartu') {
-        bodyHtml = buildSessionKartuHtml(ctx);
-        docTitle = `Kartu Peserta - ${ctx.slotName}`;
-      } else if (docType === 'absensi') {
-        bodyHtml = buildSessionAbsensiHtml(ctx);
-        docTitle = `Daftar Hadir - ${ctx.slotName}`;
-      } else {
-        bodyHtml = buildSessionBeritaAcaraHtml(ctx);
-        docTitle = `Berita Acara - ${ctx.slotName}`;
-      }
-
-      const printWin = window.open('', '_blank', 'width=920,height=720');
-      if (!printWin) {
-        showToast('Pop-up browser terblokir. Izinkan pop-up untuk mencetak dokumen.', 'warning');
-        return;
-      }
-
-      printWin.document.write(`<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <title>${escapeHtml(docTitle)}</title>
-  <style>
-    @page { size: A4 portrait; margin: 12mm; }
-    body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; padding: 0; }
-    .cetak-kartu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .cetak-kartu-item { break-inside: avoid; page-break-inside: avoid; }
-    .cetak-sheet { break-inside: auto; }
-  </style>
-</head>
-<body>
-  ${bodyHtml}
-  <script>
-    window.onload = function() {
-      setTimeout(function() { window.print(); }, 250);
-    };
-  <\/script>
-</body>
-</html>`);
-      printWin.document.close();
-    }
-
   </script>
+
 </body>
 </html>
