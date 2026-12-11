@@ -1827,7 +1827,7 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 14: CETAK KARTU PESERTA & DAFTAR HADIR ==================== -->
+       <!-- ==================== TAB 14: CETAK KARTU PESERTA & DAFTAR HADIR ==================== -->
         <section id="tabPrintAdmin" class="teacher-tab hidden">
           <div class="page-header no-print">
             <div class="page-title">
@@ -1849,15 +1849,26 @@
                 </select>
               </div>
               <div class="form-group">
+                <label>Pilih Sesi (Sesuai Manajemen Sesi)</label>
+                <select id="printCardSessionSelect" class="form-control">
+                  <option value="">-- Semua Sesi --</option>
+                </select>
+              </div>
+              <div class="form-group">
                 <label>Link Ujian pada Kartu (Opsional - Otomatis Tersimpan)</label>
                 <input type="url" id="printCardExamUrl" class="form-control" placeholder="https://username.github.io/cbt-pro/">
               </div>
               <label style="display:flex;align-items:center;gap:8px;margin:8px 0 12px;cursor:pointer;font-size:12.5px;">
                 <input type="checkbox" id="printCardResetPassword"> Generate &amp; ganti password baru (kosongkan untuk langsung pakai password tersimpan)
               </label>
-              <button class="btn btn-primary btn-block" onclick="generateExamCardsPreview()">
-                <i class="fa-solid fa-eye"></i> Tampilkan Preview Kartu Peserta
-              </button>
+              <div style="display:flex; gap:8px; flex-direction:column;">
+                <button class="btn btn-primary btn-block" onclick="generateExamCardsPreview()">
+                  <i class="fa-solid fa-eye"></i> Tampilkan Preview Kartu Peserta
+                </button>
+                <button class="btn btn-secondary btn-block" onclick="generateCardsBySessionFromManagement()">
+                  <i class="fa-solid fa-layer-group"></i> Cetak Kartu Sesuai Sesi (Manajemen Sesi)
+                </button>
+              </div>
             </div>
 
             <div class="card">
@@ -1874,9 +1885,20 @@
                   <option value="">-- Semua Kelas --</option>
                 </select>
               </div>
-              <button class="btn btn-success btn-block" onclick="generateAttendanceSheetPreview()">
-                <i class="fa-solid fa-eye"></i> Tampilkan Preview Daftar Hadir
-              </button>
+              <div class="form-group">
+                <label>Pilih Sesi (Sesuai Manajemen Sesi)</label>
+                <select id="printAttSessionSelect" class="form-control">
+                  <option value="">-- Semua Sesi --</option>
+                </select>
+              </div>
+              <div style="display:flex; gap:8px; flex-direction:column;">
+                <button class="btn btn-success btn-block" onclick="generateAttendanceSheetPreview()">
+                  <i class="fa-solid fa-eye"></i> Tampilkan Preview Daftar Hadir
+                </button>
+                <button class="btn btn-secondary btn-block" onclick="generateAttendanceBySessionFromManagement()">
+                  <i class="fa-solid fa-layer-group"></i> Cetak Daftar Hadir Sesuai Sesi (Manajemen Sesi)
+                </button>
+              </div>
             </div>
 
             <div class="card">
@@ -1931,7 +1953,6 @@
       </main>
     </div>
   </div>
-
   <!-- =====================================================================
        3. VIEW: DASHBOARD SISWA
        ===================================================================== -->
