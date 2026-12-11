@@ -897,6 +897,9 @@
         <button class="nav-btn" data-tab="tabStudents" onclick="switchTeacherTab('tabStudents')">
           <i class="fa-solid fa-user-graduate"></i> Data Siswa & Impor
         </button>
+        <button class="nav-btn" data-tab="tabSessionMgmt" onclick="switchTeacherTab('tabSessionMgmt')">
+          <i class="fa-solid fa-layer-group"></i> Manajemen Sesi
+        </button>
 
         <div class="nav-section-label">Manajemen Soal</div>
         <button class="nav-btn" data-tab="tabBanks" onclick="switchTeacherTab('tabBanks')">
@@ -1248,6 +1251,90 @@
                   </tr>
                 </thead>
                 <tbody id="studentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB MANAJEMEN SESI (DATA MASTER) ==================== -->
+        <section id="tabSessionMgmt" class="teacher-tab hidden">
+          <div class="page-header">
+            <div class="page-title">
+              <h1>Manajemen Sesi Siswa</h1>
+              <p>Atur pembagian sesi ujian, kelompokkan siswa per sesi secara otomatis atau manual, dan pantau kuota tiap sesi.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="addNewSessionSlot()">
+                <i class="fa-solid fa-plus"></i> Tambah Sesi
+              </button>
+              <button class="btn btn-warning" onclick="autoDistributeStudentsToSessions()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Bagi Otomatis Merata
+              </button>
+              <button class="btn btn-primary" onclick="saveSessionAllocations()">
+                <i class="fa-solid fa-floppy-disk"></i> Simpan Pembagian Sesi
+              </button>
+            </div>
+          </div>
+
+          <div id="sessionSummaryCards" class="form-grid" style="margin-bottom:16px;"></div>
+
+          <div class="card">
+            <div class="toolbar-filter" style="flex-wrap:wrap; gap:10px;">
+              <div style="min-width:230px; flex:1;">
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Cakupan Jadwal Ujian (Opsional)</label>
+                <select id="sessionExamSelect" class="form-control" onchange="onSessionFilterChange()">
+                  <option value="">-- Semua Siswa / Umum --</option>
+                </select>
+              </div>
+              <div style="min-width:190px;">
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Filter Kelas</label>
+                <select id="sessionClassSelect" class="form-control" onchange="renderSessionAssignmentTable()">
+                  <option value="">-- Semua Kelas --</option>
+                </select>
+              </div>
+              <div style="min-width:170px;">
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Filter Sesi</label>
+                <select id="sessionFilterSelect" class="form-control" onchange="renderSessionAssignmentTable()">
+                  <option value="">-- Semua Sesi --</option>
+                  <option value="UNASSIGNED">Belum Terbagi</option>
+                </select>
+              </div>
+              <div style="min-width:200px; flex:1;">
+                <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Cari Siswa</label>
+                <input type="text" id="sessionSearchStudent" class="form-control" placeholder="Cari NIS atau Nama Siswa..." oninput="renderSessionAssignmentTable()">
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; padding:10px 12px; background:#f8fafc; border:1px solid var(--border); border-radius:8px; margin:12px 0;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:12.5px; font-weight:600;">Pindahkan siswa terpilih ke:</span>
+                <select id="bulkTargetSessionSelect" class="form-control" style="width:auto; min-width:170px;">
+                  <option value="">-- Pilih Sesi Tujuan --</option>
+                </select>
+                <button class="btn btn-sm btn-outline" onclick="applyBulkSessionAssignment()">
+                  <i class="fa-solid fa-check-double"></i> Terapkan ke Terpilih
+                </button>
+              </div>
+              <div id="sessionSlotEditorList" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"></div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:38px; text-align:center;">
+                      <input type="checkbox" id="selectAllSessionStudents" onchange="toggleSelectAllSessionStudents(this.checked)">
+                    </th>
+                    <th style="width:50px;">No</th>
+                    <th>NIS</th>
+                    <th>Nama Lengkap Siswa</th>
+                    <th>Kelas</th>
+                    <th style="width:210px;">Pembagian Sesi</th>
+                  </tr>
+                </thead>
+                <tbody id="sessionAssignmentTableBody">
+                  <tr><td colspan="6" style="text-align:center; padding:20px;">Memuat daftar siswa...</td></tr>
+                </tbody>
               </table>
             </div>
           </div>
@@ -1792,60 +1879,42 @@
               </button>
             </div>
 
-<div class="card">
-  <div class="card-title" style="margin-bottom:14px;">
-    <i class="fa-solid fa-file-signature" style="color:var(--warning);"></i> Cetak Berita Acara Ujian
-  </div>
-  <div class="form-grid" style="gap:8px;">
-    <div class="form-group" style="margin-bottom:8px;">
-      <label>Pilih Jadwal Ujian</label>
-      <select id="printBaExamSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
-        <option value="">-- Pilih Ujian --</option>
-      </select>
-    </div>
-    <div class="form-group" style="margin-bottom:8px;">
-      <label>Filter Kelas</label>
-      <select id="printBaClassSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
-        <option value="">-- Semua Kelas Ujian --</option>
-      </select>
-    </div>
-  </div>
-  <div class="form-grid" style="gap:8px; grid-template-columns: 1.2fr 0.9fr 0.9fr 0.9fr;">
-    <div class="form-group" style="margin-bottom:8px;">
-      <label>Ruang / Lab</label>
-      <input type="text" id="baRoomName" class="form-control" value="Ruang 01">
-    </div>
-    <div class="form-group" style="margin-bottom:8px;">
-      <label>Terdaftar</label>
-      <input type="number" id="baTotalCount" class="form-control" min="0" value="0" oninput="recalcBaAbsentCount()">
-    </div>
-    <div class="form-group" style="margin-bottom:8px;">
-      <label>Hadir</label>
-      <input type="number" id="baPresentCount" class="form-control" min="0" value="0" oninput="recalcBaAbsentCount()">
-    </div>
-    <div class="form-group" style="margin-bottom:8px;">
-      <label>Tidak Hadir</label>
-      <input type="number" id="baAbsentCount" class="form-control" min="0" value="0" readonly style="background:#f8fafc; font-weight:700;">
-    </div>
-  </div>
-  <div class="form-grid" style="gap:8px;">
-    <div class="form-group" style="margin-bottom:8px;">
-      <label>Nama Pengawas</label>
-      <input type="text" id="baSupervisorName" class="form-control" placeholder="Nama Pengawas Ruang">
-    </div>
-    <div class="form-group" style="margin-bottom:8px;">
-      <label>Nama Proktor</label>
-      <input type="text" id="baProctorName" class="form-control" placeholder="Nama Proktor">
-    </div>
-  </div>
-  <div class="form-group" style="margin-bottom:10px;">
-    <label>Catatan Kejadian Selama Ujian</label>
-    <input type="text" id="baNotes" class="form-control" value="Pelaksanaan ujian berjalan tertib, lancar, dan aman.">
-  </div>
-  <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
-    <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
-  </button>
-</div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:14px;"><i class="fa-solid fa-file-signature" style="color:var(--warning);"></i> Cetak Berita Acara Ujian</div>
+              <div class="form-group">
+                <label>Pilih Jadwal Ujian</label>
+                <select id="printBaExamSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
+                  <option value="">-- Pilih Ujian --</option>
+                </select>
+              </div>
+              <div class="form-grid" style="gap:8px;">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Ruang / Lab</label>
+                  <input type="text" id="baRoomName" class="form-control" value="Ruang 01">
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Peserta Hadir / Total</label>
+                  <input type="text" id="baAttendanceCount" class="form-control" placeholder="Contoh: 30 / 32">
+                </div>
+              </div>
+              <div class="form-grid" style="gap:8px;">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Nama Pengawas</label>
+                  <input type="text" id="baSupervisorName" class="form-control" placeholder="Nama Pengawas Ruang">
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label>Nama Proktor</label>
+                  <input type="text" id="baProctorName" class="form-control" placeholder="Nama Proktor">
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label>Catatan Kejadian Selama Ujian</label>
+                <input type="text" id="baNotes" class="form-control" value="Pelaksanaan ujian berjalan tertib, lancar, dan aman.">
+              </div>
+              <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
+                <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
+              </button>
+            </div>
           </div>
 
           <div id="printPreviewWrapper" class="card hidden">
@@ -2636,7 +2705,7 @@
         const isAdmin = STATE.session.IsAdmin !== false;
         const roleLabel = isAdmin ? 'Administrator' : 'Guru Mapel';
         document.getElementById('topbarTeacherName').innerHTML = `<i class="fa-solid fa-user-tie"></i> ${escapeHtml(STATE.session.FullName)} (${roleLabel})`;
-        const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabPrintAdmin'];
+        const adminOnlyTabs = ['tabSettings', 'tabTeachers', 'tabSubjects', 'tabClasses', 'tabStudents', 'tabSessionMgmt', 'tabPrintAdmin'];
         document.querySelectorAll('.sidebar-nav .nav-btn').forEach(btn => {
           const t = btn.getAttribute('data-tab');
           btn.classList.toggle('hidden', !isAdmin && adminOnlyTabs.includes(t));
@@ -2673,6 +2742,8 @@
         loadFilteredQuestions();
       } else if (tabId === 'tabMonitoring') {
         loadMonitoringData();
+      } else if (tabId === 'tabSessionMgmt') {
+        initSessionManagementView();
       }
     }
 
@@ -2758,9 +2829,21 @@
 
       const attCls = document.getElementById('printAttClassSelect');
       if (attCls) attCls.innerHTML = clsFilter.innerHTML;
-      const baCls = document.getElementById('printBaClassSelect');
-      if (baCls) baCls.innerHTML = '<option value="">-- Semua Kelas Ujian --</option>' +
-  STATE.master.classes.map(c => `<option value="${c.ClassID}">${escapeHtml(c.ClassName)} (Kelas ${escapeHtml(c.Grade)})</option>`).join('');
+
+      const sesEx = document.getElementById('sessionExamSelect');
+      if (sesEx) {
+        const prevEx = sesEx.value;
+        sesEx.innerHTML = '<option value="">-- Semua Siswa / Umum --</option>' +
+          STATE.master.exams.map(ex => `<option value="${ex.ExamID}">${escapeHtml(ex.ExamTitle)} (${escapeHtml(ex.SubjectName)} - ${escapeHtml(ex.ExamDate)})</option>`).join('');
+        if (prevEx) sesEx.value = prevEx;
+      }
+      const sesCls = document.getElementById('sessionClassSelect');
+      if (sesCls) {
+        const prevCls = sesCls.value;
+        sesCls.innerHTML = '<option value="">-- Semua Kelas --</option>' +
+          STATE.master.classes.map(c => `<option value="${c.ClassID}">${escapeHtml(c.ClassName)} (Kelas ${escapeHtml(c.GradeLevel)})</option>`).join('');
+        if (prevCls) sesCls.value = prevCls;
+      }
     }
 
     /* ================= PENGATURAN IDENTITAS SEKOLAH ================= */
@@ -3073,6 +3156,324 @@
         showToast(res.message, 'success');
         refreshTeacherData();
       }
+    }
+
+    /* ================= MANAJEMEN SESI (PEMBAGIAN SISWA PER SESI) ================= */
+    STATE.sessionMgmt = {
+      examId: '',
+      slots: ['Sesi 1', 'Sesi 2'],
+      assignments: {}
+    };
+
+    function getSessionStorageKey(examId) {
+      return `CBT_PRO_SESSION_MAP_${String(examId || 'GENERAL')}`;
+    }
+
+    function getStudentsForSessionScope(examId, classIdFilter = '') {
+      let baseStudents = STATE.master.students || [];
+      if (examId) {
+        const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
+        if (ex) {
+          const examClsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
+          baseStudents = baseStudents.filter(st =>
+            examClsIds.length === 0 || examClsIds.includes('ALL') || examClsIds.includes(String(st.ClassID))
+          );
+        }
+      }
+      if (classIdFilter) {
+        baseStudents = baseStudents.filter(st => String(st.ClassID) === String(classIdFilter));
+      }
+      return baseStudents;
+    }
+
+    async function initSessionManagementView() {
+      await onSessionFilterChange();
+    }
+
+    async function onSessionFilterChange() {
+      const examId = document.getElementById('sessionExamSelect')?.value || '';
+      STATE.sessionMgmt.examId = examId;
+      STATE.sessionMgmt.slots = ['Sesi 1', 'Sesi 2'];
+      STATE.sessionMgmt.assignments = {};
+
+      try {
+        const raw = localStorage.getItem(getSessionStorageKey(examId));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.slots) && parsed.slots.length > 0) {
+            STATE.sessionMgmt.slots = parsed.slots;
+          }
+          if (parsed.assignments && typeof parsed.assignments === 'object') {
+            STATE.sessionMgmt.assignments = parsed.assignments;
+          }
+        }
+      } catch (e) {
+        console.warn('Gagal membaca data sesi lokal:', e);
+      }
+
+      if (typeof callSupabaseRpc === 'function' && STATE.token) {
+        try {
+          const rpcRes = await callSupabaseRpc('getExamSessionAllocations', [STATE.token, examId || 'GENERAL']);
+          if (rpcRes && rpcRes.success && rpcRes.data) {
+            if (Array.isArray(rpcRes.data.slots) && rpcRes.data.slots.length > 0) {
+              STATE.sessionMgmt.slots = rpcRes.data.slots;
+            }
+            if (rpcRes.data.assignments && typeof rpcRes.data.assignments === 'object') {
+              STATE.sessionMgmt.assignments = rpcRes.data.assignments;
+            }
+          }
+        } catch (_) {}
+      }
+
+      renderSessionSlotControls();
+      renderSessionSummaryCards();
+      renderSessionAssignmentTable();
+    }
+
+    function addNewSessionSlot() {
+      const nextNum = STATE.sessionMgmt.slots.length + 1;
+      const label = prompt('Masukkan nama/label sesi baru:', `Sesi ${nextNum}`);
+      if (!label || !label.trim()) return;
+      const cleanLabel = label.trim();
+      if (STATE.sessionMgmt.slots.includes(cleanLabel)) {
+        showToast('Nama sesi tersebut sudah ada.', 'warning');
+        return;
+      }
+      STATE.sessionMgmt.slots.push(cleanLabel);
+      renderSessionSlotControls();
+      renderSessionSummaryCards();
+      renderSessionAssignmentTable();
+    }
+
+    function removeSessionSlot(slotName) {
+      if (STATE.sessionMgmt.slots.length <= 1) {
+        showToast('Minimal harus ada 1 sesi.', 'warning');
+        return;
+      }
+      STATE.sessionMgmt.slots = STATE.sessionMgmt.slots.filter(s => s !== slotName);
+      Object.keys(STATE.sessionMgmt.assignments).forEach(stId => {
+        if (STATE.sessionMgmt.assignments[stId] === slotName) {
+          delete STATE.sessionMgmt.assignments[stId];
+        }
+      });
+      renderSessionSlotControls();
+      renderSessionSummaryCards();
+      renderSessionAssignmentTable();
+    }
+
+    function renderSessionSlotControls() {
+      const filterSel = document.getElementById('sessionFilterSelect');
+      const bulkSel = document.getElementById('bulkTargetSessionSelect');
+      const chipBox = document.getElementById('sessionSlotEditorList');
+
+      if (filterSel) {
+        const prev = filterSel.value;
+        filterSel.innerHTML =
+          '<option value="">-- Semua Sesi --</option>' +
+          '<option value="UNASSIGNED">Belum Terbagi</option>' +
+          STATE.sessionMgmt.slots.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        filterSel.value = prev;
+      }
+
+      if (bulkSel) {
+        const prevBulk = bulkSel.value;
+        bulkSel.innerHTML =
+          '<option value="">-- Pilih Sesi Tujuan --</option>' +
+          STATE.sessionMgmt.slots.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('') +
+          '<option value="__CLEAR__">Kosongkan Sesi</option>';
+        bulkSel.value = prevBulk;
+      }
+
+      if (chipBox) {
+        chipBox.innerHTML = STATE.sessionMgmt.slots.map(s => `
+          <span class="badge badge-blue" style="display:inline-flex; align-items:center; gap:6px; padding:5px 10px;">
+            ${escapeHtml(s)}
+            ${STATE.sessionMgmt.slots.length > 1
+              ? `<button type="button" onclick="removeSessionSlot('${escapeHtml(s)}')" style="background:none; border:none; color:inherit; cursor:pointer; padding:0; font-weight:700;" title="Hapus Sesi">&times;</button>`
+              : ''}
+          </span>
+        `).join('');
+      }
+    }
+
+    function autoDistributeStudentsToSessions() {
+      const examId = document.getElementById('sessionExamSelect')?.value || '';
+      const clsFilter = document.getElementById('sessionClassSelect')?.value || '';
+      const targetStudents = getStudentsForSessionScope(examId, clsFilter);
+      const slots = STATE.sessionMgmt.slots;
+
+      if (targetStudents.length === 0) {
+        showToast('Tidak ada siswa pada cakupan kelas/ujian yang dipilih.', 'warning');
+        return;
+      }
+      if (slots.length === 0) {
+        showToast('Tambahkan minimal satu sesi terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const total = targetStudents.length;
+      const baseSize = Math.floor(total / slots.length);
+      const remainder = total % slots.length;
+
+      let idx = 0;
+      slots.forEach((slotName, slotIdx) => {
+        const countForSlot = baseSize + (slotIdx < remainder ? 1 : 0);
+        for (let k = 0; k < countForSlot && idx < total; k++, idx++) {
+          const st = targetStudents[idx];
+          STATE.sessionMgmt.assignments[String(st.StudentID)] = slotName;
+        }
+      });
+
+      renderSessionSummaryCards();
+      renderSessionAssignmentTable();
+      showToast(`Pembagian otomatis selesai untuk ${total} siswa ke ${slots.length} sesi.`, 'success');
+    }
+
+    function assignStudentSession(studentId, slotValue) {
+      const key = String(studentId);
+      if (slotValue && slotValue !== '__CLEAR__') {
+        STATE.sessionMgmt.assignments[key] = slotValue;
+      } else {
+        delete STATE.sessionMgmt.assignments[key];
+      }
+      renderSessionSummaryCards();
+    }
+
+    function toggleSelectAllSessionStudents(checked) {
+      document.querySelectorAll('.session-student-chk').forEach(chk => {
+        chk.checked = checked;
+      });
+    }
+
+    function applyBulkSessionAssignment() {
+      const targetSlot = document.getElementById('bulkTargetSessionSelect')?.value || '';
+      if (!targetSlot) {
+        showToast('Pilih sesi tujuan terlebih dahulu.', 'warning');
+        return;
+      }
+      const checkedBoxes = Array.from(document.querySelectorAll('.session-student-chk:checked'));
+      if (checkedBoxes.length === 0) {
+        showToast('Centang minimal satu siswa terlebih dahulu.', 'warning');
+        return;
+      }
+
+      checkedBoxes.forEach(chk => {
+        const stId = chk.getAttribute('data-student-id');
+        assignStudentSession(stId, targetSlot);
+      });
+
+      const masterChk = document.getElementById('selectAllSessionStudents');
+      if (masterChk) masterChk.checked = false;
+
+      renderSessionSummaryCards();
+      renderSessionAssignmentTable();
+      showToast(`${checkedBoxes.length} siswa diperbarui ke ${targetSlot === '__CLEAR__' ? 'tanpa sesi' : targetSlot}.`, 'success');
+    }
+
+    function renderSessionSummaryCards() {
+      const box = document.getElementById('sessionSummaryCards');
+      if (!box) return;
+
+      const examId = document.getElementById('sessionExamSelect')?.value || '';
+      const allScopeStudents = getStudentsForSessionScope(examId, '');
+      const counts = {};
+      STATE.sessionMgmt.slots.forEach(s => { counts[s] = 0; });
+      let unassigned = 0;
+
+      allScopeStudents.forEach(st => {
+        const assigned = STATE.sessionMgmt.assignments[String(st.StudentID)];
+        if (assigned && counts[assigned] !== undefined) {
+          counts[assigned]++;
+        } else {
+          unassigned++;
+        }
+      });
+
+      const slotCards = STATE.sessionMgmt.slots.map(slotName => `
+        <div class="card" style="padding:14px; margin-bottom:0;">
+          <div style="font-size:12px; color:var(--text-muted); font-weight:600;">${escapeHtml(slotName)}</div>
+          <div style="font-size:22px; font-weight:800; color:var(--primary-dark); margin-top:4px;">${counts[slotName]} <span style="font-size:12px; font-weight:500;">Siswa</span></div>
+        </div>
+      `).join('');
+
+      const unCards = `
+        <div class="card" style="padding:14px; margin-bottom:0;">
+          <div style="font-size:12px; color:var(--text-muted); font-weight:600;">Belum Terbagi</div>
+          <div style="font-size:22px; font-weight:800; color:${unassigned > 0 ? 'var(--warning)' : 'var(--success)'}; margin-top:4px;">${unassigned} <span style="font-size:12px; font-weight:500;">Siswa</span></div>
+        </div>
+      `;
+
+      box.innerHTML = slotCards + unCards;
+    }
+
+    function renderSessionAssignmentTable() {
+      const tbody = document.getElementById('sessionAssignmentTableBody');
+      if (!tbody) return;
+
+      const examId = document.getElementById('sessionExamSelect')?.value || '';
+      const clsFilter = document.getElementById('sessionClassSelect')?.value || '';
+      const slotFilter = document.getElementById('sessionFilterSelect')?.value || '';
+      const q = (document.getElementById('sessionSearchStudent')?.value || '').trim().toLowerCase();
+
+      const list = getStudentsForSessionScope(examId, clsFilter).filter(st => {
+        const assigned = STATE.sessionMgmt.assignments[String(st.StudentID)] || '';
+        if (slotFilter === 'UNASSIGNED' && assigned) return false;
+        if (slotFilter && slotFilter !== 'UNASSIGNED' && assigned !== slotFilter) return false;
+        if (!q) return true;
+        return String(st.FullName || '').toLowerCase().includes(q) ||
+               String(st.NIS || '').toLowerCase().includes(q) ||
+               String(st.ClassName || '').toLowerCase().includes(q);
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">Tidak ada data siswa sesuai filter yang dipilih.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((st, idx) => {
+        const curSlot = STATE.sessionMgmt.assignments[String(st.StudentID)] || '';
+        const optionsHtml = '<option value="">-- Belum Diatur --</option>' +
+          STATE.sessionMgmt.slots.map(s =>
+            `<option value="${escapeHtml(s)}" ${curSlot === s ? 'selected' : ''}>${escapeHtml(s)}</option>`
+          ).join('');
+
+        return `
+          <tr>
+            <td style="text-align:center;">
+              <input type="checkbox" class="session-student-chk" data-student-id="${escapeHtml(st.StudentID)}">
+            </td>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(st.NIS || '-')}</strong></td>
+            <td>${escapeHtml(st.FullName || '-')}</td>
+            <td><span class="badge badge-blue">${escapeHtml(st.ClassName || '-')}</span></td>
+            <td>
+              <select class="form-control" style="padding:5px 8px; font-size:12.5px;" onchange="assignStudentSession('${escapeHtml(st.StudentID)}', this.value)">
+                ${optionsHtml}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function saveSessionAllocations() {
+      const examId = document.getElementById('sessionExamSelect')?.value || '';
+      const payload = {
+        examId: examId || 'GENERAL',
+        slots: STATE.sessionMgmt.slots,
+        assignments: STATE.sessionMgmt.assignments,
+        updatedAt: new Date().toISOString()
+      };
+
+      localStorage.setItem(getSessionStorageKey(examId), JSON.stringify(payload));
+
+      if (typeof callSupabaseRpc === 'function' && STATE.token) {
+        try {
+          await callSupabaseRpc('saveExamSessionAllocations', [STATE.token, examId || 'GENERAL', payload]);
+        } catch (_) {}
+      }
+
+      showToast('Pembagian sesi siswa berhasil disimpan.', 'success');
     }
 
     /* ================= CRUD 4: DATA SISWA & IMPOR EXCEL ================= */
@@ -5732,182 +6133,49 @@
       document.getElementById('printPreviewWrapper').classList.remove('hidden');
     }
 
-   // Simpan daftar peserta tidak hadir hasil kalkulasi sistem
-    window._baAbsentStudentsCache = [];
-
-    function formatTanggalIndonesia(dateStr, includeHari = true) {
-      if (!dateStr) return '-';
-      const hariList = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-      const bulanList = [
-        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-      ];
-      const parts = String(dateStr).split('-');
-      if (parts.length !== 3) return dateStr;
-      const year = parseInt(parts[0], 10);
-      const month = parseInt(parts[1], 10) - 1;
-      const day = parseInt(parts[2], 10);
-      const d = new Date(year, month, day);
-      if (isNaN(d.getTime())) return dateStr;
-
-      const namaHari = hariList[d.getDay()];
-      const namaBulan = bulanList[month] || parts[1];
-      if (includeHari) {
-        return `Hari <strong>${namaHari}</strong> tanggal <strong>${day} ${namaBulan} ${year}</strong>`;
-      }
-      return `${day} ${namaBulan} ${year}`;
-    }
-
-    function recalcBaAbsentCount() {
-      const total = parseInt(document.getElementById('baTotalCount').value, 10) || 0;
-      const present = parseInt(document.getElementById('baPresentCount').value, 10) || 0;
-      const absent = Math.max(0, total - present);
-      document.getElementById('baAbsentCount').value = absent;
-    }
-
-    async function prefillBeritaAcaraFields() {
+    function prefillBeritaAcaraFields() {
       const examId = document.getElementById('printBaExamSelect').value;
-      const selectedClassId = document.getElementById('printBaClassSelect').value;
       const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
-      if (!ex) {
-        window._baAbsentStudentsCache = [];
-        return;
-      }
-
-      // 1. Filter siswa terdaftar sesuai jadwal ujian & pilihan filter kelas
-      const examClsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
-      const eligibleStudents = STATE.master.students.filter(st => {
-        const inExam = examClsIds.length === 0 || examClsIds.includes('ALL') || examClsIds.includes(String(st.ClassID));
-        const inSelectedClass = !selectedClassId || String(st.ClassID) === String(selectedClassId);
-        return inExam && inSelectedClass;
-      });
-
-      // 2. Ambil data peserta aktual yang benar-benar mengerjakan/login dari backend (Monitoring & Hasil)
-      const activeStudentIds = new Set();
-      try {
-        const [monRes, repRes] = await Promise.all([
-          callBackend('getExamMonitoringData', [STATE.token, examId]),
-          callBackend('calculateExamItemAnalysis', [STATE.token, examId])
-        ]);
-
-        if (monRes && monRes.success && Array.isArray(monRes.monitoring)) {
-          monRes.monitoring.forEach(m => {
-            if (m.StudentID) activeStudentIds.add(String(m.StudentID));
-          });
-        }
-        if (repRes && repRes.success && Array.isArray(repRes.participantResults)) {
-          repRes.participantResults.forEach(r => {
-            if (r.StudentID) activeStudentIds.add(String(r.StudentID));
-          });
-        }
-      } catch (err) {
-        console.warn('Gagal mengambil data kehadiran live, menggunakan fallback:', err);
-      }
-
-      // 3. Hitung siswa hadir & daftar siswa tidak hadir secara dinamis
-      const presentStudents = eligibleStudents.filter(st => activeStudentIds.has(String(st.StudentID)));
-      const absentStudents = eligibleStudents.filter(st => !activeStudentIds.has(String(st.StudentID)));
-
-      const totalReg = eligibleStudents.length;
-      const presentCount = activeStudentIds.size > 0
-        ? presentStudents.length
-        : (!selectedClassId ? (ex.CompletedCount || 0) : 0);
-      const absentCount = Math.max(0, totalReg - presentCount);
-
-      window._baAbsentStudentsCache = activeStudentIds.size > 0 ? absentStudents : [];
-
-      document.getElementById('baTotalCount').value = totalReg;
-      document.getElementById('baPresentCount').value = presentCount;
-      document.getElementById('baAbsentCount').value = absentCount;
+      if (!ex) return;
+      const clsIds = String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
+      const totalReg = STATE.master.students.filter(s => clsIds.length === 0 || clsIds.includes('ALL') || clsIds.includes(String(s.ClassID))).length;
+      const attended = ex.CompletedCount || 0;
+      const attEl = document.getElementById('baAttendanceCount');
+      if (attEl) attEl.value = `${attended} / ${totalReg}`;
     }
 
-    async function generateBeritaAcaraPreview() {
+    function generateBeritaAcaraPreview() {
       const examId = document.getElementById('printBaExamSelect').value;
       const ex = STATE.master.exams.find(e => String(e.ExamID) === String(examId));
       if (!ex) {
         showToast('Pilih jadwal ujian terlebih dahulu untuk membuat Berita Acara.', 'warning');
         return;
       }
-
-      // Pastikan data sudah terhitung jika user langsung klik Preview
-      if (document.getElementById('baTotalCount').value === '0') {
-        await prefillBeritaAcaraFields();
-      }
-
       const s = STATE.settings || {};
       const tzLabel = s.TIMEZONE || 'WIB';
       const room = document.getElementById('baRoomName').value.trim() || 'Ruang 01';
-      const selectedClassId = document.getElementById('printBaClassSelect').value;
-      const clsObj = STATE.master.classes.find(c => String(c.ClassID) === String(selectedClassId));
-      const classLabel = clsObj ? clsObj.ClassName : 'Semua Kelas Peserta Ujian';
-
-      const totalCount = parseInt(document.getElementById('baTotalCount').value, 10) || 0;
-      const presentCount = parseInt(document.getElementById('baPresentCount').value, 10) || 0;
-      const absentCount = Math.max(0, totalCount - presentCount);
-
+      const attText = document.getElementById('baAttendanceCount').value.trim() || '-';
       const supName = document.getElementById('baSupervisorName').value.trim() || '( ________________________ )';
       const procName = document.getElementById('baProctorName').value.trim() || '( ________________________ )';
       const notes = document.getElementById('baNotes').value.trim() || '-';
       const showSign = document.getElementById('printIncludePrincipalSign') ? document.getElementById('printIncludePrincipalSign').checked : true;
       const cityPrefix = s.SCHOOL_CITY ? (escapeHtml(s.SCHOOL_CITY) + ', ') : '';
 
-      const tglPembuka = formatTanggalIndonesia(ex.ExamDate, true);
-      const tglBiasa = formatTanggalIndonesia(ex.ExamDate, false);
-
-      // Tabel Daftar Peserta Tidak Hadir otomatis dari sistem
-      const absentList = window._baAbsentStudentsCache || [];
-      let absentTableHtml = '';
-      if (absentCount > 0) {
-        const rows = absentList.length > 0
-          ? absentList.map((st, idx) => `
-              <tr>
-                <td style="border:1px solid #000; padding:5px; text-align:center;">${idx + 1}</td>
-                <td style="border:1px solid #000; padding:5px;">${escapeHtml(st.NIS || '-')}</td>
-                <td style="border:1px solid #000; padding:5px;">${escapeHtml(st.FullName || '-')}</td>
-                <td style="border:1px solid #000; padding:5px; text-align:center;">${escapeHtml(st.ClassName || '-')}</td>
-                <td style="border:1px solid #000; padding:5px;">Tidak Mengerjakan / Tanpa Keterangan</td>
-              </tr>
-            `).join('')
-          : `<tr><td colspan="5" style="border:1px solid #000; padding:6px; text-align:center; font-style:italic;">Terdapat ${absentCount} peserta tidak hadir (input manual / belum ada data login).</td></tr>`;
-
-        absentTableHtml = `
-          <div style="margin-top:14px; margin-bottom:14px; page-break-inside:avoid;">
-            <div style="font-weight:700; font-size:12.5px; margin-bottom:6px;">Daftar Peserta Tidak Hadir:</div>
-            <table style="width:100%; border-collapse:collapse; font-size:12px;">
-              <thead>
-                <tr style="background:#f1f5f9;">
-                  <th style="border:1px solid #000; padding:6px; width:36px; text-align:center;">No</th>
-                  <th style="border:1px solid #000; padding:6px; width:105px;">NIS</th>
-                  <th style="border:1px solid #000; padding:6px;">Nama Lengkap Siswa</th>
-                  <th style="border:1px solid #000; padding:6px; width:90px; text-align:center;">Kelas</th>
-                  <th style="border:1px solid #000; padding:6px; width:175px;">Keterangan</th>
-                </tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
-          </div>
-        `;
-      }
-
       document.getElementById('printArea').innerHTML = `
         ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER')}
         <div style="font-size:13px; line-height:1.75; text-align:justify; margin-top:12px;">
           <p style="margin-bottom:12px;">
-            Pada hari ini, ${tglPembuka}, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
+            Pada hari ini, tanggal <strong>${escapeHtml(ex.ExamDate || '-')}</strong>, bertempat di <strong>${escapeHtml(s.SCHOOL_NAME || '-')}</strong> (${escapeHtml(room)}),
             telah diselenggarakan Ujian Berbasis Komputer (CBT) Tahun Pelajaran <strong>${escapeHtml(s.ACADEMIC_YEAR || '-')}</strong> Semester <strong>${escapeHtml(s.SEMESTER || '-')}</strong> dengan rincian sebagai berikut:
           </p>
-          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:14px;">
-            <tr><td style="padding:6px; width:220px; border:1px solid #000;">Nama Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
+          <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:16px;">
+            <tr><td style="padding:6px; width:210px; border:1px solid #000;">Nama Ujian</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(ex.ExamTitle)}</strong></td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Mata Pelajaran</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.SubjectName || '-')}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Kelas / Peserta</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(classLabel)}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Hari, Tanggal &amp; Waktu</td><td style="padding:6px; border:1px solid #000;">${tglPembuka.replace(/<\/?strong>/g, '')} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
+            <tr><td style="padding:6px; border:1px solid #000;">Tanggal &amp; Waktu Pelaksanaan</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(ex.ExamDate)} • Pukul ${escapeHtml(ex.StartTime)} - ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Ruang / Laboratorium</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(room)}</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Seharusnya</td><td style="padding:6px; border:1px solid #000;"><strong>${totalCount}</strong> Siswa</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Hadir</td><td style="padding:6px; border:1px solid #000;"><strong>${presentCount}</strong> Siswa</td></tr>
-            <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Tidak Hadir</td><td style="padding:6px; border:1px solid #000;"><strong>${absentCount}</strong> Siswa</td></tr>
+            <tr><td style="padding:6px; border:1px solid #000;">Jumlah Peserta Hadir / Total</td><td style="padding:6px; border:1px solid #000;"><strong>${escapeHtml(attText)}</strong></td></tr>
             <tr><td style="padding:6px; border:1px solid #000;">Catatan Kejadian Selama Ujian</td><td style="padding:6px; border:1px solid #000;">${escapeHtml(notes)}</td></tr>
           </table>
-          ${absentTableHtml}
           <p style="margin-bottom:24px;">Demikian berita acara ini dibuat dengan sesungguhnya untuk dapat dipergunakan sebagaimana mestinya.</p>
         </div>
         <div style="display:flex; justify-content:space-between; margin-top:20px; font-size:12px; page-break-inside:avoid;">
@@ -5917,7 +6185,7 @@
             <div><strong>${escapeHtml(procName)}</strong></div>
           </div>
           <div style="text-align:center; width:210px;">
-            <div>${cityPrefix}${escapeHtml(tglBiasa)}</div>
+            <div>${cityPrefix}${escapeHtml(ex.ExamDate || '')}</div>
             <div>Pengawas Ruang,</div>
             <div style="height:44px;"></div>
             <div><strong>${escapeHtml(supName)}</strong></div>
