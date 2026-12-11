@@ -1909,6 +1909,12 @@
                   <option value="">-- Pilih Ujian --</option>
                 </select>
               </div>
+              <div class="form-group">
+                <label>Pilih Sesi (Sesuai Manajemen Sesi)</label>
+                <select id="printBaSessionSelect" class="form-control" onchange="prefillBeritaAcaraFields()">
+                  <option value="">-- Semua Sesi --</option>
+                </select>
+              </div>
               <div class="form-grid" style="gap:8px;">
                 <div class="form-group" style="margin-bottom:8px;">
                   <label>Ruang / Lab</label>
@@ -1933,9 +1939,14 @@
                 <label>Catatan Kejadian Selama Ujian</label>
                 <input type="text" id="baNotes" class="form-control" value="Pelaksanaan ujian berjalan tertib, lancar, dan aman.">
               </div>
-              <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
-                <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
-              </button>
+              <div style="display:flex; gap:8px; flex-direction:column;">
+                <button class="btn btn-warning btn-block" onclick="generateBeritaAcaraPreview()">
+                  <i class="fa-solid fa-eye"></i> Tampilkan Preview Berita Acara
+                </button>
+                <button class="btn btn-outline btn-block" onclick="generateBeritaAcaraBySessionFromManagement()">
+                  <i class="fa-solid fa-layer-group"></i> Cetak Berita Acara Sesuai Sesi (Manajemen Sesi)
+                </button>
+              </div>
             </div>
           </div>
 
@@ -6260,10 +6271,83 @@
 
     function prefillBeritaAcaraFields() {
       const examId = document.getElementById('printBaExamSelect').value;
-      const ex = (STATE.master.exams || []).find(e => e.ExamID === examId);
+      syncPrintSessionDropdowns();
+      const ex = (STATE.master.exams || []).find(e => String(e.ExamID) === String(examId));
       if (ex && ex.TeacherName && !document.getElementById('baProctorName').value) {
         document.getElementById('baProctorName').value = ex.TeacherName;
       }
+      const sesVal = document.getElementById('printBaSessionSelect')?.value || '';
+      if (sesVal && sesVal !== 'UNASSIGNED') {
+        const groups = groupStudentsBySession('', sesVal, examId);
+        const cnt = groups.reduce((acc, g) => acc + g.students.length, 0);
+        if (cnt > 0 && !document.getElementById('baAttendanceCount').value) {
+          document.getElementById('baAttendanceCount').value = `${cnt} / ${cnt}`;
+        }
+      }
+    }
+
+    function generateBeritaAcaraBySessionFromManagement() {
+      const examId = document.getElementById('printBaExamSelect').value;
+      const ex = (STATE.master.exams || []).find(e => String(e.ExamID) === String(examId));
+      if (!ex) {
+        showToast('Pilih jadwal ujian terlebih dahulu.', 'warning');
+        return;
+      }
+      const sessionFilter = document.getElementById('printBaSessionSelect')?.value || '';
+      const groups = groupStudentsBySession('', sessionFilter, examId);
+
+      if (!groups.length) {
+        showToast('Belum ada siswa yang terbagi pada sesi tersebut di Manajemen Sesi.', 'warning');
+        return;
+      }
+
+      const s = STATE.settings || {};
+      const tzLabel = s.TIMEZONE || 'WIB';
+      const baseRoom = document.getElementById('baRoomName').value.trim() || 'Ruang 01';
+      const manualAttCnt = document.getElementById('baAttendanceCount').value.trim();
+      const supName = document.getElementById('baSupervisorName').value.trim() || '........................';
+      const procName = document.getElementById('baProctorName').value.trim() || ex.TeacherName || '........................';
+      const notes = document.getElementById('baNotes').value.trim() || '-';
+      const showSign = document.getElementById('printIncludePrincipalSign')?.checked ?? true;
+
+      const html = groups.map((grp, idx) => {
+        const breakStyle = idx > 0 ? 'page-break-before: always; break-before: page; margin-top: 28px;' : '';
+        const totalInSession = grp.students.length;
+        const attText = (sessionFilter && manualAttCnt) ? manualAttCnt : `${totalInSession} / ${totalInSession} Siswa`;
+        const roomLabel = groups.length > 1 ? `${baseRoom} (${grp.session})` : baseRoom;
+
+        return `
+          <div style="${breakStyle}">
+            <div class="no-print" style="background:var(--warning-light); color:#92400e; padding:8px 14px; border-radius:8px; font-weight:800; margin-bottom:12px;">
+              Berita Acara — ${escapeHtml(grp.session)} (${totalInSession} Peserta)
+            </div>
+            ${renderDocumentLetterheadHtml('BERITA ACARA PELAKSANAAN UJIAN BERBASIS KOMPUTER')}
+            <p style="font-size:12.5px; line-height:1.7; text-align:justify; margin-bottom:14px;">
+              Pada hari ini tanggal <strong>${escapeHtml(ex.ExamDate)}</strong> pukul <strong>${escapeHtml(ex.StartTime)} s.d. ${escapeHtml(ex.EndTime)} ${escapeHtml(tzLabel)}</strong>,
+              telah dilaksanakan ujian <strong>${escapeHtml(ex.ExamTitle)}</strong> mata pelajaran <strong>${escapeHtml(ex.SubjectName)}</strong>
+              pada <strong>${escapeHtml(grp.session)}</strong> di <strong>${escapeHtml(roomLabel)}</strong> pada <strong>${escapeHtml(s.SCHOOL_NAME || '')}</strong> dengan rincian sebagai berikut:
+            </p>
+            <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:14px;">
+              <tr><td style="border:1px solid #000; padding:7px; width:220px;"><strong>Sesi Ujian</strong></td><td style="border:1px solid #000; padding:7px;"><strong>${escapeHtml(grp.session)}</strong></td></tr>
+              <tr><td style="border:1px solid #000; padding:7px;"><strong>Mata Pelajaran</strong></td><td style="border:1px solid #000; padding:7px;">${escapeHtml(ex.SubjectName)}</td></tr>
+              <tr><td style="border:1px solid #000; padding:7px;"><strong>Ruang / Laboratorium</strong></td><td style="border:1px solid #000; padding:7px;">${escapeHtml(roomLabel)}</td></tr>
+              <tr><td style="border:1px solid #000; padding:7px;"><strong>Jumlah Peserta Hadir / Total</strong></td><td style="border:1px solid #000; padding:7px;">${escapeHtml(attText)}</td></tr>
+              <tr><td style="border:1px solid #000; padding:7px;"><strong>Pengawas Ruang</strong></td><td style="border:1px solid #000; padding:7px;">${escapeHtml(supName)}</td></tr>
+              <tr><td style="border:1px solid #000; padding:7px;"><strong>Proktor</strong></td><td style="border:1px solid #000; padding:7px;">${escapeHtml(procName)}</td></tr>
+              <tr><td style="border:1px solid #000; padding:7px;"><strong>Catatan Kejadian</strong></td><td style="border:1px solid #000; padding:7px;">${escapeHtml(notes)}</td></tr>
+            </table>
+            <p style="font-size:12px; margin-bottom:20px;">Demikian berita acara ini dibuat dengan sebenarnya untuk dipergunakan sebagaimana mestinya.</p>
+            <div style="display:flex; justify-content:space-between; gap:16px; font-size:12px; page-break-inside:avoid;">
+              <div style="text-align:center; width:31%;"><div>Pengawas Ruang,</div><div style="height:52px;"></div><div><strong>${escapeHtml(supName)}</strong></div></div>
+              <div style="text-align:center; width:31%;"><div>Proktor,</div><div style="height:52px;"></div><div><strong>${escapeHtml(procName)}</strong></div></div>
+              ${showSign ? `<div style="text-align:center; width:31%;"><div>Mengetahui,<br>Kepala Sekolah</div><div style="height:40px;"></div><div><strong>${escapeHtml(s.PRINCIPAL_NAME || '-')}</strong></div><div>NIP. ${escapeHtml(s.PRINCIPAL_NIP || '-')}</div></div>` : '<div style="width:31%;"></div>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('printArea').innerHTML = html;
+      document.getElementById('printPreviewWrapper').classList.remove('hidden');
     }
 
     function generateBeritaAcaraPreview() {
@@ -6366,13 +6450,14 @@
     }
 
     function syncPrintSessionDropdowns() {
+      const baExamId = document.getElementById('printBaExamSelect')?.value || '';
       const attExamId = document.getElementById('printAttExamSelect')?.value || '';
-      const list = collectSessionsFromManagement(attExamId);
+      const list = collectSessionsFromManagement(baExamId || attExamId);
       const optionsHtml = `<option value="">-- Semua Sesi --</option>` +
         list.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('') +
         `<option value="UNASSIGNED">-- Belum Terbagi Sesi --</option>`;
 
-      ['printCardSessionSelect', 'printAttSessionSelect'].forEach(id => {
+      ['printCardSessionSelect', 'printAttSessionSelect', 'printBaSessionSelect'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         const prev = el.value;
