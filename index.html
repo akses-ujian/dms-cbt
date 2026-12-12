@@ -7127,6 +7127,324 @@
     }
 
   </script>
+  <!-- =====================================================================
+     MODUL GABUNGAN FITUR & MENU LENGKAP v5.2 (NON-DESTRUCTIVE PATCH)
+     ===================================================================== -->
+<div id="adminResetPasswordModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,.72); z-index:99995; display:flex; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; max-width:420px; width:100%; border-radius:14px; padding:24px; box-shadow:0 20px 40px rgba(0,0,0,.25);">
+    <h3 style="font-size:17px; font-weight:800; margin-bottom:6px;"><i class="fa-solid fa-key" style="color:var(--primary);"></i> Reset Password Administrator</h3>
+    <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:14px;">Masukkan Username Admin, Kode Pemulihan Sekolah (atau NIP Kepala Sekolah), dan Password Baru.</p>
+    <div class="form-group">
+      <label>Username Admin</label>
+      <input type="text" id="rstAdmUsername" class="form-control" value="admin" placeholder="admin">
+    </div>
+    <div class="form-group">
+      <label>Kode Pemulihan Admin</label>
+      <input type="password" id="rstAdmRecoveryCode" class="form-control" placeholder="Kode Pemulihan / NIP Kepsek">
+    </div>
+    <div class="form-group">
+      <label>Password Baru (Min. 6 Karakter)</label>
+      <input type="password" id="rstAdmNewPassword" class="form-control" placeholder="Masukkan password baru">
+    </div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('adminResetPasswordModal').classList.add('hidden')">Batal</button>
+      <button type="button" class="btn btn-primary" onclick="submitResetAdminPassword()"><i class="fa-solid fa-check"></i> Reset Password</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  /* 1. TOMBOL LUPA PASSWORD ADMIN DI HALAMAN LOGIN */
+  const loginForm = document.getElementById('loginForm');
+  if (loginForm && !document.getElementById('btnOpenAdminReset')) {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'margin-top:10px; text-align:right;';
+    wrap.innerHTML = `<a href="javascript:void(0)" id="btnOpenAdminReset" style="font-size:12.5px; font-weight:600; color:var(--primary); text-decoration:none;"><i class="fa-solid fa-key"></i> Lupa Password Admin?</a>`;
+    loginForm.appendChild(wrap);
+    document.getElementById('btnOpenAdminReset').onclick = () => {
+      document.getElementById('adminResetPasswordModal').classList.remove('hidden');
+    };
+  }
+
+  window.submitResetAdminPassword = async function () {
+    const username = document.getElementById('rstAdmUsername').value.trim();
+    const recoveryCode = document.getElementById('rstAdmRecoveryCode').value.trim();
+    const newPassword = document.getElementById('rstAdmNewPassword').value.trim();
+    const res = await callBackend('resetAdminPassword', [{ username, recoveryCode, newPassword }], 'Mereset password admin...');
+    showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+    if (res && res.success) {
+      document.getElementById('adminResetPasswordModal').classList.add('hidden');
+      document.getElementById('rstAdmRecoveryCode').value = '';
+      document.getElementById('rstAdmNewPassword').value = '';
+    }
+  };
+
+  /* 2. HELPER IMPOR & TEMPLATE EXCEL UNTUK GURU, MAPEL, DAN KELAS */
+  function downloadTemplateXlsx(rows, sheetName, fileName) {
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    XLSX.writeFile(wb, fileName);
+  }
+
+  function parseExcelFile(file, callback) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+      callback(rows);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  // 2A. Impor Guru
+  const tabTeachersHeader = document.querySelector('#tabTeachers .page-header');
+  if (tabTeachersHeader && !document.getElementById('btnImportTeachersXlsx')) {
+    const btnGroup = document.createElement('div');
+    btnGroup.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px;';
+    btnGroup.innerHTML = `
+      <button type="button" class="btn btn-outline btn-sm" onclick="downloadTeacherTemplate()"><i class="fa-solid fa-file-arrow-down"></i> Template Guru</button>
+      <label id="btnImportTeachersXlsx" class="btn btn-success btn-sm" style="cursor:pointer; margin:0;">
+        <i class="fa-solid fa-file-excel"></i> Impor Guru (.xlsx)
+        <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportTeachersExcel(event)">
+      </label>
+    `;
+    tabTeachersHeader.appendChild(btnGroup);
+  }
+
+  window.downloadTeacherTemplate = function () {
+    downloadTemplateXlsx([
+      { NIP: '198501012010011001', Nama_Lengkap: 'Budi Santoso, S.Pd', Username: 'budi.guru', Password: '', Kode_Mapel: 'MTK,IPA', No_HP: '08123456789' }
+    ], 'Template_Guru', 'Template_Impor_Guru.xlsx');
+  };
+
+  window.handleImportTeachersExcel = function (ev) {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    parseExcelFile(file, async (rows) => {
+      if (!rows.length) { showToast('File Excel kosong.', 'warning'); return; }
+      const res = await callBackend('importTeachersBatch', [STATE.token, rows], 'Mengimpor data guru...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) await refreshTeacherData();
+    });
+  };
+
+  // 2B. Impor Mata Pelajaran
+  const tabSubjectsHeader = document.querySelector('#tabSubjects .page-header');
+  if (tabSubjectsHeader && !document.getElementById('btnImportSubjectsXlsx')) {
+    const btnGroup = document.createElement('div');
+    btnGroup.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px;';
+    btnGroup.innerHTML = `
+      <button type="button" class="btn btn-outline btn-sm" onclick="downloadSubjectTemplate()"><i class="fa-solid fa-file-arrow-down"></i> Template Mapel</button>
+      <label id="btnImportSubjectsXlsx" class="btn btn-success btn-sm" style="cursor:pointer; margin:0;">
+        <i class="fa-solid fa-file-excel"></i> Impor Mapel (.xlsx)
+        <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportSubjectsExcel(event)">
+      </label>
+    `;
+    tabSubjectsHeader.appendChild(btnGroup);
+  }
+
+  window.downloadSubjectTemplate = function () {
+    downloadTemplateXlsx([
+      { Kode_Mapel: 'INF', Nama_Mapel: 'Informatika' },
+      { Kode_Mapel: 'MTK', Nama_Mapel: 'Matematika' }
+    ], 'Template_Mapel', 'Template_Impor_Mapel.xlsx');
+  };
+
+  window.handleImportSubjectsExcel = function (ev) {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    parseExcelFile(file, async (rows) => {
+      if (!rows.length) { showToast('File Excel kosong.', 'warning'); return; }
+      const res = await callBackend('importSubjectsBatch', [STATE.token, rows], 'Mengimpor mata pelajaran...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) await refreshTeacherData();
+    });
+  };
+
+  // 2C. Impor Kelas
+  const tabClassesHeader = document.querySelector('#tabClasses .page-header');
+  if (tabClassesHeader && !document.getElementById('btnImportClassesXlsx')) {
+    const btnGroup = document.createElement('div');
+    btnGroup.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px;';
+    btnGroup.innerHTML = `
+      <button type="button" class="btn btn-outline btn-sm" onclick="downloadClassTemplate()"><i class="fa-solid fa-file-arrow-down"></i> Template Kelas</button>
+      <label id="btnImportClassesXlsx" class="btn btn-success btn-sm" style="cursor:pointer; margin:0;">
+        <i class="fa-solid fa-file-excel"></i> Impor Kelas (.xlsx)
+        <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleImportClassesExcel(event)">
+      </label>
+    `;
+    tabClassesHeader.appendChild(btnGroup);
+  }
+
+  window.downloadClassTemplate = function () {
+    downloadTemplateXlsx([
+      { Nama_Kelas: 'X TKJ 1', Tingkat: '10', Jurusan: 'Teknik Komputer dan Jaringan' },
+      { Nama_Kelas: 'XI IPA 1', Tingkat: '11', Jurusan: 'IPA' }
+    ], 'Template_Kelas', 'Template_Impor_Kelas.xlsx');
+  };
+
+  window.handleImportClassesExcel = function (ev) {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    parseExcelFile(file, async (rows) => {
+      if (!rows.length) { showToast('File Excel kosong.', 'warning'); return; }
+      const res = await callBackend('importClassesBatch', [STATE.token, rows], 'Mengimpor data kelas...');
+      showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+      if (res && res.success) await refreshTeacherData();
+    });
+  };
+
+  /* 3. RESET LOGIN MASSAL SISWA (TAB SISWA & MONITORING) */
+  const studentsToolbar = document.querySelector('#tabStudents .toolbar-filter');
+  if (studentsToolbar && !document.getElementById('btnBulkResetStudentLogin')) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnBulkResetStudentLogin';
+    btn.className = 'btn btn-outline btn-sm';
+    btn.innerHTML = '<i class="fa-solid fa-unlock-keyhole"></i> Reset Login Massal';
+    btn.onclick = () => bulkResetStudentLoginFromFilter();
+    studentsToolbar.appendChild(btn);
+  }
+
+  window.bulkResetStudentLoginFromFilter = async function () {
+    const clsId = document.getElementById('filterStudentClass')?.value || '';
+    const msg = clsId
+      ? 'Lepas semua sesi login aktif untuk siswa pada kelas yang dipilih?'
+      : 'Lepas SEMUA sesi login aktif seluruh siswa di sekolah?';
+    if (!confirm(msg)) return;
+    const payload = clsId ? { classId: clsId } : { scope: 'ALL' };
+    const res = await callBackend('resetStudentLoginBulk', [STATE.token, payload], 'Mereset sesi login massal...');
+    showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+    if (res && res.success) await refreshTeacherData();
+  };
+
+  /* 4. FORCE SUBMIT (HENTIKAN PAKSA UJIAN) DI MONITORING */
+  const monActions = document.querySelector('#tabMonitoring .page-header div:last-child');
+  if (monActions && !document.getElementById('btnForceSubmitExamAll')) {
+    const btnForce = document.createElement('button');
+    btnForce.type = 'button';
+    btnForce.id = 'btnForceSubmitExamAll';
+    btnForce.className = 'btn btn-danger';
+    btnForce.innerHTML = '<i class="fa-solid fa-stop-circle"></i> Hentikan Paksa Ujian Aktif';
+    btnForce.onclick = () => handleForceSubmitExam();
+    monActions.appendChild(btnForce);
+  }
+
+  window.handleForceSubmitExam = async function (participantId) {
+    const examId = document.getElementById('monitoringExamSelect')?.value || '';
+    const confirmMsg = participantId
+      ? 'Hentikan paksa ujian peserta ini dan hitung nilainya sekarang?'
+      : (examId ? 'Hentikan paksa SEMUA peserta IN_PROGRESS pada ujian terpilih?' : 'Hentikan paksa SEMUA peserta IN_PROGRESS di seluruh ujian aktif?');
+    if (!confirm(confirmMsg)) return;
+    const payload = participantId ? { participantId } : (examId ? { examId } : {});
+    const res = await callBackend('forceSubmitParticipants', [STATE.token, payload], 'Menghentikan paksa & menghitung nilai...');
+    showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+    if (res && res.success && typeof loadMonitoringData === 'function') loadMonitoringData();
+  };
+
+  /* 5. HAPUS HISTORI UJIAN PESERTA / JADWAL DI TAB LAPORAN HASIL */
+  const repActions = document.querySelector('#tabResults .page-header div:last-child');
+  if (repActions && !document.getElementById('btnDeleteExamHistory')) {
+    const btnDelHist = document.createElement('button');
+    btnDelHist.type = 'button';
+    btnDelHist.id = 'btnDeleteExamHistory';
+    btnDelHist.className = 'btn btn-warning';
+    btnDelHist.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> Reset Histori Ujian (Izinkan Ulang)';
+    btnDelHist.onclick = () => handleDeleteExamHistory();
+    repActions.appendChild(btnDelHist);
+  }
+
+  window.handleDeleteExamHistory = async function (participantId) {
+    const examId = document.getElementById('reportExamSelect')?.value || '';
+    if (!participantId && !examId) {
+      showToast('Pilih jadwal ujian terlebih dahulu.', 'warning');
+      return;
+    }
+    const msg = participantId
+      ? 'Hapus histori ujian peserta ini agar dapat mengerjakan ulang dari awal?'
+      : 'Hapus SELURUH histori & jawaban peserta pada jadwal ujian ini agar semua peserta bisa mengulang?';
+    if (!confirm(msg)) return;
+    const payload = participantId ? { participantId } : { examId };
+    const res = await callBackend('deleteExamHistory', [STATE.token, payload], 'Menghapus histori ujian...');
+    showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+    if (res && res.success && typeof loadExamResultsAndAnalysis === 'function') loadExamResultsAndAnalysis('RESULTS');
+  };
+
+  /* 6. PANEL BACKUP & RESTORE DATABASE UNIVERSAL DI TAB PENGATURAN */
+  const tabSettings = document.getElementById('tabSettings');
+  if (tabSettings && !document.getElementById('cardBackupRestoreDb')) {
+    const card = document.createElement('div');
+    card.id = 'cardBackupRestoreDb';
+    card.className = 'card admin-only-action';
+    card.style.marginTop = '18px';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="card-title"><i class="fa-solid fa-database" style="color:var(--primary);"></i> Backup &amp; Restore Database Universal (JSON v5.2)</div>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+        Cadangkan seluruh data master, bank soal, jadwal, dan hasil ujian ke file <code>.json</code> atau pulihkan database dari file backup.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+        <button type="button" class="btn btn-primary" onclick="handleExportDatabaseBackup()">
+          <i class="fa-solid fa-download"></i> Unduh Backup Database (.json)
+        </button>
+        <select id="restoreDbMode" class="form-control" style="width:auto; min-width:210px;">
+          <option value="MERGE">Mode MERGE (Gabung / Update Data)</option>
+          <option value="REPLACE">Mode REPLACE (Timpa Total Data Lama)</option>
+        </select>
+        <label class="btn btn-warning" style="cursor:pointer; margin:0;">
+          <i class="fa-solid fa-upload"></i> Restore Database (.json)
+          <input type="file" accept=".json" style="display:none;" onchange="handleImportDatabaseRestore(event)">
+        </label>
+      </div>
+    `;
+    tabSettings.appendChild(card);
+  }
+
+  window.handleExportDatabaseBackup = async function () {
+    const res = await callBackend('exportDatabaseBackup', [STATE.token], 'Mengekspor backup database...');
+    if (!res || !res.success) {
+      showToast((res && res.message) ? res.message : 'Gagal mengekspor backup.', 'error');
+      return;
+    }
+    const blob = new Blob([JSON.stringify(res, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Backup_DAP_CBT_' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('File backup database (.json) berhasil diunduh.', 'success');
+  };
+
+  window.handleImportDatabaseRestore = function (ev) {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    const mode = document.getElementById('restoreDbMode')?.value || 'MERGE';
+    const warn = mode === 'REPLACE'
+      ? 'PERINGATAN: Mode REPLACE akan MENGHAPUS SELURUH data saat ini lalu menggantinya dengan isi file backup! Lanjutkan?'
+      : 'Pulihkan dan gabungkan data dari file backup ke database saat ini?';
+    if (!confirm(warn)) return;
+    const reader = new FileReader();
+    reader.onload = async function (e) {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const tables = parsed.tables || parsed;
+        const res = await callBackend('importDatabaseRestore', [STATE.token, { mode, tables }], 'Memulihkan database (mohon tunggu)...');
+        showToast((res && res.message) ? res.message : 'Selesai', (res && res.success) ? 'success' : 'error');
+        if (res && res.success) setTimeout(() => location.reload(), 1200);
+      } catch (err) {
+        showToast('File JSON backup tidak valid: ' + err.message, 'error');
+      }
+    };
+    reader.readAsText(file);
+  };
+})();
+</script>
 <!-- =====================================================================
      FITUR TAMBAHAN: KAMERA PENGAWAS UJIAN (PROCTORING) — NON-DESTRUCTIVE
      ===================================================================== -->
