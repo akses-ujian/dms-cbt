@@ -7127,8 +7127,8 @@
     }
 
   </script>
-  <!-- =====================================================================
-     ADD-ON: PENGAWASAN KAMERA PESERTA UJIAN (ON/OFF + POJOK KIRI ATAS)
+<!-- =====================================================================
+     ADD-ON: KAMERA PENGAWAS PER UJIAN (ADMIN/PENGAWAS & PESERTA)
      Tempelkan kode ini tepat sebelum tag </body> tanpa mengubah kode lama
      ===================================================================== -->
 <style>
@@ -7138,8 +7138,8 @@
     top: 14px;
     left: 14px;
     z-index: 99999;
-    width: 215px;
-    background: rgba(15, 23, 42, 0.94);
+    width: 190px;
+    background: rgba(15, 23, 42, 0.92);
     border: 2px solid #3b82f6;
     border-radius: 12px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
@@ -7149,23 +7149,11 @@
     display: none;
   }
 
-  #cbt-cam-widget.cam-off {
-    width: auto;
-    border-color: #64748b;
-    border-radius: 999px;
-  }
-
-  #cbt-cam-widget.cam-off #cbt-cam-body,
-  #cbt-cam-widget.cam-off #cbt-cam-toggle-btn {
-    display: none;
-  }
-
   #cbt-cam-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
-    padding: 6px 8px;
+    padding: 5px 8px;
     background: #1e293b;
     color: #f8fafc;
     font-size: 11px;
@@ -7177,19 +7165,13 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #94a3b8;
+    background: #ef4444;
     margin-right: 5px;
-    flex-shrink: 0;
+    animation: cbtCamPulse 1.5s infinite;
   }
 
   .cbt-cam-status-dot.active {
     background: #22c55e;
-    animation: cbtCamPulse 1.5s infinite;
-  }
-
-  .cbt-cam-status-dot.error {
-    background: #ef4444;
-    animation: cbtCamPulse 1.5s infinite;
   }
 
   @keyframes cbtCamPulse {
@@ -7197,13 +7179,8 @@
     50% { opacity: 0.35; }
   }
 
-  .cbt-cam-controls {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .cbt-cam-btn {
+  #cbt-cam-toggle-btn {
+    background: rgba(255, 255, 255, 0.14);
     border: none;
     color: #fff;
     font-size: 10px;
@@ -7211,31 +7188,10 @@
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
-    line-height: 1.3;
-  }
-
-  #cbt-cam-toggle-btn {
-    background: rgba(255, 255, 255, 0.14);
   }
 
   #cbt-cam-toggle-btn:hover {
     background: rgba(255, 255, 255, 0.28);
-  }
-
-  #cbt-cam-enable-btn {
-    background: #16a34a;
-  }
-
-  #cbt-cam-enable-btn:hover {
-    background: #15803d;
-  }
-
-  #cbt-cam-enable-btn.is-on {
-    background: #dc2626;
-  }
-
-  #cbt-cam-enable-btn.is-on:hover {
-    background: #b91c1c;
   }
 
   #cbt-cam-body {
@@ -7253,7 +7209,6 @@
     display: block;
   }
 
-  /* Mode Tersembunyi (Minimized) saat Kamera ON */
   #cbt-cam-widget.minimized {
     width: auto;
     border-radius: 999px;
@@ -7265,7 +7220,7 @@
   }
 
   #cbt-cam-widget.minimized #cbt-cam-header {
-    padding: 6px 10px;
+    padding: 6px 12px;
     gap: 8px;
   }
 
@@ -7307,12 +7262,6 @@
     color: #475569;
   }
 
-  .cbt-cam-modal-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
   #cbt-cam-retry-btn {
     background: #2563eb;
     color: #fff;
@@ -7329,34 +7278,56 @@
     background: #1d4ed8;
   }
 
-  #cbt-cam-skip-btn {
-    background: #e2e8f0;
-    color: #334155;
-    border: none;
-    padding: 9px 16px;
-    border-radius: 8px;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-    width: 100%;
+  /* Kontrol Pengawas / Admin Per Ujian */
+  .cbt-per-exam-cam-box {
+    margin-top: 12px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    font-family: system-ui, -apple-system, sans-serif;
   }
 
-  #cbt-cam-skip-btn:hover {
-    background: #cbd5e1;
+  .cbt-per-exam-cam-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .cbt-per-exam-cam-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .cbt-per-exam-cam-desc {
+    font-size: 11.5px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  .cbt-per-exam-cam-select {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #94a3b8;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
   }
 </style>
 
-<!-- Elemen UI Kamera -->
+<!-- Elemen UI Kamera Peserta -->
 <div id="cbt-cam-widget" title="Pengawasan Kamera Ujian">
   <div id="cbt-cam-header">
-    <div style="display:flex;align-items:center;min-width:0;">
+    <div style="display:flex;align-items:center;">
       <span id="cbt-cam-dot" class="cbt-cam-status-dot"></span>
-      <span id="cbt-cam-label">Kamera OFF</span>
+      <span id="cbt-cam-label">Kamera Aktif</span>
     </div>
-    <div class="cbt-cam-controls">
-      <button type="button" id="cbt-cam-enable-btn" class="cbt-cam-btn">Aktifkan</button>
-      <button type="button" id="cbt-cam-toggle-btn" class="cbt-cam-btn">Sembunyikan</button>
-    </div>
+    <button type="button" id="cbt-cam-toggle-btn">Sembunyikan</button>
   </div>
   <div id="cbt-cam-body">
     <video id="cbt-cam-video" autoplay playsinline muted></video>
@@ -7368,109 +7339,207 @@
   <div class="cbt-cam-modal-card">
     <h3>📷 Izin Kamera Diperlukan</h3>
     <p id="cbt-cam-blocked-msg">
-      Fitur kamera sedang diaktifkan. Silakan klik tombol di bawah lalu pilih <b>"Izinkan" (Allow)</b> pada popup browser, atau pilih lanjut tanpa kamera jika diperbolehkan.
+      Ujian ini mewajibkan kamera aktif untuk mencegah kecurangan. Silakan klik tombol di bawah lalu pilih <b>"Izinkan" (Allow)</b> pada popup browser.
     </p>
-    <div class="cbt-cam-modal-actions">
-      <button type="button" id="cbt-cam-retry-btn">Izinkan & Aktifkan Kamera</button>
-      <button type="button" id="cbt-cam-skip-btn">Tidak Pakai Kamera (Matikan Fitur)</button>
-    </div>
+    <button type="button" id="cbt-cam-retry-btn">Izinkan & Aktifkan Kamera</button>
   </div>
 </div>
 
 <script>
 (function () {
-  const STORAGE_KEY = 'dap_cbt_camera_enabled';
+  const STORAGE_KEY = 'cbt_exam_camera_config_v1';
+  const DEFAULT_ENABLED = true;
+
   let camStream = null;
   let isExamActive = false;
   let camMonitorInterval = null;
-  let cameraEnabled = localStorage.getItem(STORAGE_KEY) !== 'false'; // Default: aktif (true)
+  let currentEditingExamKey = null;
 
   const widget = document.getElementById('cbt-cam-widget');
   const videoEl = document.getElementById('cbt-cam-video');
   const toggleBtn = document.getElementById('cbt-cam-toggle-btn');
-  const enableBtn = document.getElementById('cbt-cam-enable-btn');
   const dotEl = document.getElementById('cbt-cam-dot');
   const labelEl = document.getElementById('cbt-cam-label');
   const blockedModal = document.getElementById('cbt-cam-blocked-modal');
   const blockedMsg = document.getElementById('cbt-cam-blocked-msg');
   const retryBtn = document.getElementById('cbt-cam-retry-btn');
-  const skipBtn = document.getElementById('cbt-cam-skip-btn');
 
-  function syncToggleButtons() {
-    if (cameraEnabled) {
-      widget.classList.remove('cam-off');
-      enableBtn.textContent = 'Matikan';
-      enableBtn.classList.add('is-on');
-      enableBtn.title = 'Matikan fitur pengawasan kamera';
-    } else {
-      widget.classList.remove('minimized');
-      widget.classList.add('cam-off');
-      enableBtn.textContent = 'Pakai Kamera';
-      enableBtn.classList.remove('is-on');
-      enableBtn.title = 'Aktifkan fitur pengawasan kamera';
-      dotEl.classList.remove('active', 'error');
-      labelEl.textContent = 'Kamera OFF';
+  // --- Penyimpanan Konfigurasi Per Ujian ---
+  function loadCameraConfigMap() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
     }
   }
 
-  function setCameraEnabled(enabled, showWidgetIfExam) {
-    cameraEnabled = Boolean(enabled);
-    localStorage.setItem(STORAGE_KEY, String(cameraEnabled));
-    syncToggleButtons();
+  function saveCameraConfigMap(map) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
 
-    if (!cameraEnabled) {
-      stopMediaStreamOnly();
-      blockedModal.style.display = 'none';
-      if (isExamActive) {
-        widget.style.display = 'block';
+  function normalizeKey(raw) {
+    return String(raw || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, '_');
+  }
+
+  function setExamCameraEnabled(examKey, enabled) {
+    const key = normalizeKey(examKey) || '__default_exam__';
+    const map = loadCameraConfigMap();
+    map[key] = Boolean(enabled);
+    saveCameraConfigMap(map);
+  }
+
+  function isExamCameraEnabled(examKey) {
+    const map = loadCameraConfigMap();
+    const key = normalizeKey(examKey);
+    if (key && Object.prototype.hasOwnProperty.call(map, key)) {
+      return Boolean(map[key]);
+    }
+    if (Object.prototype.hasOwnProperty.call(map, '__default_exam__')) {
+      return Boolean(map['__default_exam__']);
+    }
+    return DEFAULT_ENABLED;
+  }
+
+  // Deteksi identitas ujian aktif pada runner
+  function detectActiveRunnerExamKey() {
+    const runner = document.getElementById('view-exam-runner');
+    if (!runner) return '__default_exam__';
+
+    // Cari elemen judul/nama ujian di dalam area runner
+    const candidates = runner.querySelectorAll('h1, h2, h3, h4, [id*="exam"], [id*="title"], [class*="exam-title"]');
+    for (const el of candidates) {
+      const txt = (el.textContent || '').trim();
+      if (txt && txt.length >= 3 && txt.length <= 140) {
+        const lower = txt.toLowerCase();
+        if (!lower.includes('soal no') && !lower.includes('sisa waktu')) {
+          return normalizeKey(txt);
+        }
       }
-      return;
     }
 
-    if (showWidgetIfExam && isExamActive) {
-      widget.style.display = 'block';
-      startExamCamera();
+    // Fallback ke select ujian jika ada
+    const examSelect = document.querySelector('select[id*="exam"], select[name*="exam"]');
+    if (examSelect && examSelect.value) {
+      return normalizeKey(examSelect.value);
     }
+
+    return '__default_exam__';
   }
 
-  // Tombol pilih menggunakan / tidak menggunakan kamera
-  enableBtn.addEventListener('click', function () {
-    setCameraEnabled(!cameraEnabled, true);
-  });
+  // --- UI Pengawas / Admin Per Ujian ---
+  function findExamFormContainers() {
+    const containers = [];
+    const allContainers = document.querySelectorAll('form, [role="dialog"], .modal, [id*="modal"], [id*="exam"]');
+    allContainers.forEach(function (el) {
+      if (el.id === 'view-exam-runner' || el.id === 'cbt-cam-blocked-modal') return;
+      if (el.offsetParent === null) return;
 
-  // Tombol lanjut tanpa kamera dari modal
-  skipBtn.addEventListener('click', function () {
-    setCameraEnabled(false, true);
-  });
+      const text = (el.innerText || '').toLowerCase();
+      const hasExamField =
+        el.querySelector('input[id*="exam"], input[name*="exam"], input[id*="judul"], input[name*="judul"], input[id*="nama_ujian"], select[id*="exam"]');
+      const hasSaveBtn = Array.from(el.querySelectorAll('button')).some(function (b) {
+        const bt = (b.textContent || '').toLowerCase();
+        return bt.includes('simpan') || bt.includes('buat ujian') || bt.includes('save');
+      });
 
-  // Tombol Sembunyikan / Tampilkan pratinjau kamera
+      if ((hasExamField && hasSaveBtn) || (text.includes('ujian') && hasSaveBtn && el.querySelector('input, select'))) {
+        containers.push(el);
+      }
+    });
+    return containers;
+  }
+
+  function extractFormExamKey(container) {
+    const hiddenId = container.querySelector('input[type="hidden"][id*="id"], input[type="hidden"][name*="id"]');
+    const titleInput = container.querySelector(
+      'input[id*="exam"], input[name*="exam"], input[id*="judul"], input[name*="judul"], input[id*="nama"], input[name*="nama"], input[type="text"]'
+    );
+    const idVal = hiddenId ? hiddenId.value.trim() : '';
+    const titleVal = titleInput ? titleInput.value.trim() : '';
+    if (idVal && titleVal) return normalizeKey(idVal + '_' + titleVal);
+    if (titleVal) return normalizeKey(titleVal);
+    if (idVal) return normalizeKey(idVal);
+    return '__default_exam__';
+  }
+
+  function injectAdminCameraControls() {
+    const containers = findExamFormContainers();
+    containers.forEach(function (container) {
+      let box = container.querySelector('.cbt-per-exam-cam-box');
+      const examKey = extractFormExamKey(container);
+
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'cbt-per-exam-cam-box';
+        box.innerHTML =
+          '<div class="cbt-per-exam-cam-row">' +
+            '<div>' +
+              '<div class="cbt-per-exam-cam-title">📷 Kamera Pengawas Ujian Ini</div>' +
+              '<div class="cbt-per-exam-cam-desc">Atur apakah peserta wajib mengaktifkan kamera pada ujian ini</div>' +
+            '</div>' +
+            '<select class="cbt-per-exam-cam-select" aria-label="Status Kamera Ujian">' +
+              '<option value="on">Aktif</option>' +
+              '<option value="off">Nonaktif</option>' +
+            '</select>' +
+          '</div>';
+
+        const submitBtn = Array.from(container.querySelectorAll('button')).find(function (b) {
+          const bt = (b.textContent || '').toLowerCase();
+          return bt.includes('simpan') || bt.includes('buat ujian') || bt.includes('save');
+        });
+
+        if (submitBtn && submitBtn.parentElement) {
+          submitBtn.parentElement.insertBefore(box, submitBtn);
+        } else {
+          container.appendChild(box);
+        }
+
+        const selectEl = box.querySelector('.cbt-per-exam-cam-select');
+        selectEl.addEventListener('change', function () {
+          const keyNow = extractFormExamKey(container);
+          setExamCameraEnabled(keyNow, selectEl.value === 'on');
+        });
+      }
+
+      const selectEl = box.querySelector('.cbt-per-exam-cam-select');
+      if (selectEl && document.activeElement !== selectEl) {
+        selectEl.value = isExamCameraEnabled(examKey) ? 'on' : 'off';
+      }
+    });
+  }
+
+  // Simpan nilai select kamera saat tombol simpan ujian diklik
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const txt = (btn.textContent || '').toLowerCase();
+    if (txt.includes('simpan') || txt.includes('buat ujian') || txt.includes('save')) {
+      const container = btn.closest('form, [role="dialog"], .modal, [id*="modal"], [id*="exam"]') || document.body;
+      const selectEl = container.querySelector('.cbt-per-exam-cam-select');
+      if (selectEl) {
+        const keyNow = extractFormExamKey(container);
+        setExamCameraEnabled(keyNow, selectEl.value === 'on');
+      }
+    }
+  }, true);
+
+  // --- Kontrol Kamera Peserta ---
   toggleBtn.addEventListener('click', function () {
-    if (!cameraEnabled) return;
     const isMinimized = widget.classList.toggle('minimized');
     toggleBtn.textContent = isMinimized ? 'Tampilkan' : 'Sembunyikan';
     labelEl.textContent = isMinimized ? 'Kamera' : 'Kamera Aktif';
   });
 
-  function stopMediaStreamOnly() {
-    clearInterval(camMonitorInterval);
-    if (camStream) {
-      camStream.getTracks().forEach(function (track) {
-        track.stop();
-      });
-      camStream = null;
-    }
-    videoEl.srcObject = null;
-  }
-
   async function startExamCamera() {
-    if (!cameraEnabled || !isExamActive) return;
-
-    syncToggleButtons();
-    widget.style.display = 'block';
+    if (!isExamActive) return;
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      dotEl.classList.remove('active');
-      dotEl.classList.add('error');
       blockedMsg.innerHTML =
         'Browser Anda tidak mendukung akses kamera atau halaman tidak dibuka melalui <b>HTTPS / localhost</b>.';
       blockedModal.style.display = 'flex';
@@ -7482,8 +7551,6 @@
         try {
           const perm = await navigator.permissions.query({ name: 'camera' });
           if (perm.state === 'denied') {
-            dotEl.classList.remove('active');
-            dotEl.classList.add('error');
             blockedMsg.innerHTML =
               'Akses kamera saat ini <b>diblokir</b> oleh browser Anda.<br><br>' +
               'Klik ikon <b>Gembok / Pengaturan Situs</b> di sebelah kiri kolom alamat URL atas, ubah izin <b>Kamera menjadi Izinkan (Allow)</b>, lalu tekan tombol di bawah.';
@@ -7492,8 +7559,6 @@
           }
         } catch (_) {}
       }
-
-      stopMediaStreamOnly();
 
       camStream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -7504,8 +7569,8 @@
         audio: false
       });
 
-      if (!cameraEnabled || !isExamActive) {
-        stopMediaStreamOnly();
+      if (!isExamActive) {
+        stopExamCamera();
         return;
       }
 
@@ -7513,25 +7578,22 @@
       await videoEl.play();
 
       blockedModal.style.display = 'none';
-      dotEl.classList.remove('error');
+      widget.style.display = 'block';
       dotEl.classList.add('active');
       labelEl.textContent = widget.classList.contains('minimized') ? 'Kamera' : 'Kamera Aktif';
 
       const videoTrack = camStream.getVideoTracks()[0];
       if (videoTrack) {
         videoTrack.onended = function () {
-          if (cameraEnabled && isExamActive) {
-            handleCameraLost('Kamera dimatikan atau terputus saat ujian berlangsung!');
-          }
+          handleCameraLost('Kamera dimatikan atau terputus saat ujian berlangsung!');
         };
       }
 
       startHealthCheck();
     } catch (err) {
-      if (!cameraEnabled || !isExamActive) return;
+      if (!isExamActive) return;
       dotEl.classList.remove('active');
-      dotEl.classList.add('error');
-      labelEl.textContent = 'Izin Diblokir';
+      widget.style.display = 'block';
       blockedMsg.innerHTML =
         'Browser memblokir atau Anda menolak izin kamera.<br><br>' +
         '1. Pilih <b>Izinkan (Allow)</b> pada popup izin browser.<br>' +
@@ -7541,9 +7603,8 @@
   }
 
   function handleCameraLost(reason) {
-    if (!cameraEnabled || !isExamActive) return;
+    if (!isExamActive) return;
     dotEl.classList.remove('active');
-    dotEl.classList.add('error');
     blockedMsg.textContent = reason + ' Aktifkan kembali kamera untuk melanjutkan ujian.';
     blockedModal.style.display = 'flex';
 
@@ -7557,7 +7618,7 @@
   function startHealthCheck() {
     clearInterval(camMonitorInterval);
     camMonitorInterval = setInterval(function () {
-      if (!cameraEnabled || !isExamActive) return;
+      if (!isExamActive) return;
       if (!camStream || !camStream.active) {
         handleCameraLost('Sinyal kamera terhenti.');
       }
@@ -7565,17 +7626,26 @@
   }
 
   function stopExamCamera() {
-    stopMediaStreamOnly();
+    clearInterval(camMonitorInterval);
+    if (camStream) {
+      camStream.getTracks().forEach(function (track) {
+        track.stop();
+      });
+      camStream = null;
+    }
+    videoEl.srcObject = null;
     widget.style.display = 'none';
     blockedModal.style.display = 'none';
-    dotEl.classList.remove('active', 'error');
+    dotEl.classList.remove('active');
   }
 
   retryBtn.addEventListener('click', function () {
-    setCameraEnabled(true, true);
+    startExamCamera();
   });
 
   function checkExamViewState() {
+    injectAdminCameraControls();
+
     const runnerView = document.getElementById('view-exam-runner');
     if (!runnerView) return;
 
@@ -7584,15 +7654,24 @@
       runnerView.style.display !== 'none' &&
       runnerView.offsetParent !== null;
 
-    if (visible && !isExamActive) {
-      isExamActive = true;
-      syncToggleButtons();
-      widget.style.display = 'block';
-      if (cameraEnabled) {
+    if (visible) {
+      const examKey = detectActiveRunnerExamKey();
+      const cameraRequired = isExamCameraEnabled(examKey);
+
+      if (!cameraRequired) {
+        isExamActive = false;
+        stopExamCamera();
+        return;
+      }
+
+      if (!isExamActive || currentEditingExamKey !== examKey) {
+        currentEditingExamKey = examKey;
+        isExamActive = true;
         startExamCamera();
       }
     } else if (!visible && isExamActive) {
       isExamActive = false;
+      currentEditingExamKey = null;
       stopExamCamera();
     }
   }
@@ -7613,7 +7692,6 @@
     }
   });
 
-  syncToggleButtons();
   window.addEventListener('load', checkExamViewState);
 })();
 </script>
