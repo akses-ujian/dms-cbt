@@ -7818,5 +7818,242 @@
   });
 })();
 </script>
+<!-- =====================================================================
+     FITUR TAMBAHAN: OPSI AKTIF/NONAKTIF PROCTORING CAMERA (NON-DESTRUCTIVE)
+     ===================================================================== -->
+<script>
+(function () {
+  const PROCTOR_PREF_KEY = 'CBT_PRO_CAMERA_ENABLED_DEFAULT';
+  const EXAM_PROCTOR_MAP_KEY = 'CBT_PRO_EXAM_CAMERA_MAP';
+
+  function parseBoolFlag(val, fallback = true) {
+    if (val === undefined || val === null || val === '') return fallback;
+    if (typeof val === 'boolean') return val;
+    const s = String(val).trim().toUpperCase();
+    if (['TRUE', '1', 'YA', 'YES', 'ON', 'AKTIF'].includes(s)) return true;
+    if (['FALSE', '0', 'TIDAK', 'NO', 'OFF', 'NONAKTIF'].includes(s)) return false;
+    return fallback;
+  }
+
+  function getDefaultProctorEnabled() {
+    if (window.STATE && STATE.settings && STATE.settings.PROCTOR_CAMERA_ENABLED !== undefined) {
+      return parseBoolFlag(STATE.settings.PROCTOR_CAMERA_ENABLED, true);
+    }
+    const localVal = localStorage.getItem(PROCTOR_PREF_KEY);
+    if (localVal !== null) return parseBoolFlag(localVal, true);
+    return true;
+  }
+
+  function getExamProctorMap() {
+    try {
+      return JSON.parse(localStorage.getItem(EXAM_PROCTOR_MAP_KEY) || '{}') || {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function setExamProctorFlag(examId, enabled) {
+    if (!examId) return;
+    const map = getExamProctorMap();
+    map[String(examId)] = Boolean(enabled);
+    localStorage.setItem(EXAM_PROCTOR_MAP_KEY, JSON.stringify(map));
+  }
+
+  function getEffectiveProctorEnabledForExam(examObj) {
+    const defaultEnabled = getDefaultProctorEnabled();
+    if (!examObj) return defaultEnabled;
+    if (examObj.ProctorCameraEnabled !== undefined && examObj.ProctorCameraEnabled !== null && examObj.ProctorCameraEnabled !== '') {
+      return parseBoolFlag(examObj.ProctorCameraEnabled, defaultEnabled);
+    }
+    const map = getExamProctorMap();
+    if (examObj.ExamID && Object.prototype.hasOwnProperty.call(map, String(examObj.ExamID))) {
+      return Boolean(map[String(examObj.ExamID)]);
+    }
+    return defaultEnabled;
+  }
+
+  /* 1. Inject kontrol Proctoring Camera di Tab Identitas Sekolah */
+  function injectSchoolProctorControl() {
+    const form = document.getElementById('schoolSettingsForm');
+    if (!form || document.getElementById('setProctorCameraEnabled')) return;
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border); margin-top:12px;';
+    wrap.innerHTML = `
+      <div class="form-group" style="margin:0;">
+        <label><i class="fa-solid fa-video" style="color:var(--primary);"></i> Pengawasan Kamera Siswa (Proctoring Camera Default)</label>
+        <select id="setProctorCameraEnabled" class="form-control">
+          <option value="TRUE">Aktif (Wajibkan Kamera Pengawas Saat Ujian)</option>
+          <option value="FALSE">Nonaktif (Tidak Menggunakan Kamera Pengawas)</option>
+        </select>
+      </div>
+    `;
+    const submitBtnWrap = form.querySelector('button[type="submit"]')?.parentElement;
+    if (submitBtnWrap) {
+      form.insertBefore(wrap, submitBtnWrap);
+    } else {
+      form.appendChild(wrap);
+    }
+    syncSchoolProctorSelectUI();
+  }
+
+  function syncSchoolProctorSelectUI() {
+    const sel = document.getElementById('setProctorCameraEnabled');
+    if (!sel) return;
+    sel.value = getDefaultProctorEnabled() ? 'TRUE' : 'FALSE';
+  }
+
+  const _origApplyBranding = window.applySchoolBranding;
+  if (typeof _origApplyBranding === 'function') {
+    window.applySchoolBranding = function () {
+      const res = _origApplyBranding.apply(this, arguments);
+      injectSchoolProctorControl();
+      syncSchoolProctorSelectUI();
+      return res;
+    };
+  }
+
+  const _origSaveSchoolSettings = window.handleSaveSchoolSettings;
+  if (typeof _origSaveSchoolSettings === 'function') {
+    window.handleSaveSchoolSettings = async function (e) {
+      const sel = document.getElementById('setProctorCameraEnabled');
+      const chosenEnabled = sel ? (sel.value === 'TRUE') : getDefaultProctorEnabled();
+      localStorage.setItem(PROCTOR_PREF_KEY, chosenEnabled ? 'TRUE' : 'FALSE');
+      if (window.STATE) {
+        STATE.settings = STATE.settings || {};
+        STATE.settings.PROCTOR_CAMERA_ENABLED = chosenEnabled ? 'TRUE' : 'FALSE';
+      }
+
+      const _origCallBackend = window.callBackend;
+      let hooked = false;
+      if (typeof _origCallBackend === 'function') {
+        hooked = true;
+        window.callBackend = function (funcName, args, loadingMsg) {
+          if (funcName === 'saveSchoolSettings' && Array.isArray(args) && args[1] && typeof args[1] === 'object') {
+            args[1].PROCTOR_CAMERA_ENABLED = chosenEnabled ? 'TRUE' : 'FALSE';
+          }
+          return _origCallBackend.apply(this, arguments);
+        };
+      }
+
+      try {
+        return await _origSaveSchoolSettings.apply(this, arguments);
+      } finally {
+        if (hooked && _origCallBackend) {
+          window.callBackend = _origCallBackend;
+        }
+      }
+    };
+  }
+
+  /* 2. Inject kontrol Proctoring Camera di Modal Buat / Edit Ujian */
+  const _origOpenExamModal = window.openExamModal;
+  if (typeof _origOpenExamModal === 'function') {
+    window.openExamModal = async function (examId = '') {
+      const ret = await _origOpenExamModal.apply(this, arguments);
+      const modalBody = document.getElementById('universalModalBody');
+      if (modalBody && !document.getElementById('mdlExProctorCamera')) {
+        const ex = (window.STATE && STATE.master && Array.isArray(STATE.master.exams))
+          ? STATE.master.exams.find(x => String(x.ExamID) === String(examId))
+          : null;
+        const effective = getEffectiveProctorEnabledForExam(ex);
+
+        const fieldDiv = document.createElement('div');
+        fieldDiv.className = 'form-group';
+        fieldDiv.innerHTML = `
+          <label><i class="fa-solid fa-video" style="color:var(--primary);"></i> Proctoring Camera Ujian Ini</label>
+          <select id="mdlExProctorCamera" class="form-control">
+            <option value="TRUE" ${effective ? 'selected' : ''}>Aktifkan Kamera Pengawas</option>
+            <option value="FALSE" ${!effective ? 'selected' : ''}>Nonaktifkan Kamera Pengawas</option>
+          </select>
+        `;
+
+        const statusSelect = document.getElementById('mdlExStatus');
+        const statusGroup = statusSelect ? statusSelect.closest('.form-group') : null;
+        if (statusGroup && statusGroup.parentElement) {
+          statusGroup.parentElement.appendChild(fieldDiv);
+        } else {
+          modalBody.appendChild(fieldDiv);
+        }
+      }
+      return ret;
+    };
+  }
+
+  const _origSubmitExamModal = window.submitExamModal;
+  if (typeof _origSubmitExamModal === 'function') {
+    window.submitExamModal = async function (examId) {
+      const camSel = document.getElementById('mdlExProctorCamera');
+      const camEnabled = camSel ? (camSel.value === 'TRUE') : getDefaultProctorEnabled();
+      if (examId) {
+        setExamProctorFlag(examId, camEnabled);
+      }
+
+      const _origCallBackend = window.callBackend;
+      let hooked = false;
+      if (typeof _origCallBackend === 'function') {
+        hooked = true;
+        window.callBackend = function (funcName, args, loadingMsg) {
+          if (funcName === 'saveExam' && Array.isArray(args) && args[1] && typeof args[1] === 'object') {
+            args[1].ProctorCameraEnabled = camEnabled ? 'TRUE' : 'FALSE';
+          }
+          return _origCallBackend.apply(this, arguments);
+        };
+      }
+
+      try {
+        const res = await _origSubmitExamModal.apply(this, arguments);
+        if (!examId && window.STATE && STATE.master && Array.isArray(STATE.master.exams) && STATE.master.exams.length) {
+          const latest = STATE.master.exams[STATE.master.exams.length - 1];
+          if (latest && latest.ExamID) {
+            setExamProctorFlag(latest.ExamID, camEnabled);
+          }
+        }
+        return res;
+      } finally {
+        if (hooked && _origCallBackend) {
+          window.callBackend = _origCallBackend;
+        }
+      }
+    };
+  }
+
+  /* 3. Hormati pengaturan Proctoring Camera saat sesi ujian siswa berjalan */
+  const _origLaunchExam = window.launchExamSession;
+  if (typeof _origLaunchExam === 'function') {
+    window.launchExamSession = async function (examId, examToken) {
+      await _origLaunchExam.apply(this, arguments);
+      const runnerVisible = !document.getElementById('examRunnerView').classList.contains('hidden');
+      if (!runnerVisible || !window.STATE || !STATE.examRunner || STATE.examRunner.isPreview) return;
+
+      const enabled = getEffectiveProctorEnabledForExam(STATE.examRunner.exam);
+      if (!enabled && typeof window.stopProctorCameraStream === 'function') {
+        window.stopProctorCameraStream();
+      }
+    };
+  }
+
+  const _origRequestCam = window.requestProctorCameraStream;
+  if (typeof _origRequestCam === 'function') {
+    window.requestProctorCameraStream = async function () {
+      const runnerVisible = !document.getElementById('examRunnerView').classList.contains('hidden');
+      if (runnerVisible && window.STATE && STATE.examRunner && !STATE.examRunner.isPreview) {
+        const enabled = getEffectiveProctorEnabledForExam(STATE.examRunner.exam);
+        if (!enabled) {
+          if (typeof window.stopProctorCameraStream === 'function') {
+            window.stopProctorCameraStream();
+          }
+          return;
+        }
+      }
+      return await _origRequestCam.apply(this, arguments);
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    injectSchoolProctorControl();
+  });
+})();
+</script>
 </body>
 </html>
