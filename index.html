@@ -7742,5 +7742,81 @@
     }
   })();
 </script>
+<!-- =====================================================================
+     INDIKATOR PROCTORING CAMERA DI TABEL MANAJEMEN UJIAN (NON-DESTRUCTIVE)
+     ===================================================================== -->
+<script>
+(function () {
+  function isProctorEnabledForExam(examObj) {
+    const defaultEnabled = (() => {
+      if (window.STATE && STATE.settings && STATE.settings.PROCTOR_CAMERA_ENABLED !== undefined) {
+        const v = String(STATE.settings.PROCTOR_CAMERA_ENABLED).trim().toUpperCase();
+        if (['FALSE', '0', 'TIDAK', 'NO', 'OFF', 'NONAKTIF'].includes(v)) return false;
+        if (['TRUE', '1', 'YA', 'YES', 'ON', 'AKTIF'].includes(v)) return true;
+      }
+      const localVal = localStorage.getItem('CBT_PRO_CAMERA_ENABLED_DEFAULT');
+      if (localVal !== null) {
+        return !['FALSE', '0', 'TIDAK', 'NO', 'OFF', 'NONAKTIF'].includes(String(localVal).trim().toUpperCase());
+      }
+      return true;
+    })();
+
+    if (!examObj) return defaultEnabled;
+    if (examObj.ProctorCameraEnabled !== undefined && examObj.ProctorCameraEnabled !== null && examObj.ProctorCameraEnabled !== '') {
+      const v = String(examObj.ProctorCameraEnabled).trim().toUpperCase();
+      if (['FALSE', '0', 'TIDAK', 'NO', 'OFF', 'NONAKTIF'].includes(v)) return false;
+      if (['TRUE', '1', 'YA', 'YES', 'ON', 'AKTIF'].includes(v)) return true;
+    }
+
+    try {
+      const map = JSON.parse(localStorage.getItem('CBT_PRO_EXAM_CAMERA_MAP') || '{}') || {};
+      if (examObj.ExamID && Object.prototype.hasOwnProperty.call(map, String(examObj.ExamID))) {
+        return Boolean(map[String(examObj.ExamID)]);
+      }
+    } catch (_) {}
+
+    return defaultEnabled;
+  }
+
+  function decorateExamsTableWithProctorBadge() {
+    const tbody = document.getElementById('examsTableBody');
+    const exams = (window.STATE && STATE.master && Array.isArray(STATE.master.exams))
+      ? STATE.master.exams
+      : [];
+    if (!tbody || !exams.length) return;
+
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    rows.forEach((tr, idx) => {
+      const ex = exams[idx];
+      if (!ex) return;
+      const cfgCell = tr.cells && tr.cells[5];
+      if (!cfgCell || cfgCell.querySelector('.proctor-status-badge')) return;
+
+      const enabled = isProctorEnabledForExam(ex);
+      const badgeClass = enabled ? 'badge-green' : 'badge-gray';
+      const iconClass = enabled ? 'fa-video' : 'fa-video-slash';
+      const labelText = enabled ? 'Kamera: Aktif' : 'Kamera: Nonaktif';
+
+      const line = document.createElement('div');
+      line.style.marginTop = '3px';
+      line.innerHTML = `<span class="badge ${badgeClass} proctor-status-badge"><i class="fa-solid ${iconClass}"></i> ${labelText}</span>`;
+      cfgCell.appendChild(line);
+    });
+  }
+
+  const _origRenderExamsTable = window.renderExamsTable;
+  if (typeof _origRenderExamsTable === 'function') {
+    window.renderExamsTable = function () {
+      const res = _origRenderExamsTable.apply(this, arguments);
+      decorateExamsTableWithProctorBadge();
+      return res;
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    decorateExamsTableWithProctorBadge();
+  });
+})();
+</script>
 </body>
 </html>
