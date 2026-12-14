@@ -7445,5 +7445,502 @@
   };
 })();
 </script>
+<!-- =====================================================================
+     PATCH INTEGRASI FITUR v5.1 (RUANG, PENGAWAS, TOKEN 5 MENIT, EXAMBRO, EKSPOR WORD)
+     Tempelkan blok ini tepat sebelum </body> pada index 2.html
+     ===================================================================== -->
+<style>
+  #cheatAlertToast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: #dc2626;
+    color: #ffffff;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 12px 28px rgba(220, 38, 38, 0.45);
+    z-index: 999999;
+    text-align: center;
+    max-width: 92%;
+    pointer-events: none;
+    opacity: 0;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+  #cheatAlertToast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+</style>
+
+<div id="cheatAlertToast"></div>
+
+<script>
+(function () {
+  /* 1. ZERO-SQL CONFIG (V51_MARKER PADA SCHOOL_CITY) */
+  const V51_MARKER = '||V51:';
+
+  window.getCleanSchoolCity = function () {
+    const raw = String((STATE.settings && STATE.settings.SCHOOL_CITY) || '');
+    const idx = raw.indexOf(V51_MARKER);
+    return idx >= 0 ? raw.substring(0, idx).trim() : raw.trim();
+  };
+
+  window.parseV51Config = function () {
+    const def = { sec: 1, tok: 0, t: '', tokAt: 0, rooms: [], proctors: {} };
+    const raw = String((STATE.settings && STATE.settings.SCHOOL_CITY) || '');
+    const idx = raw.indexOf(V51_MARKER);
+    if (idx < 0) return def;
+    try {
+      const parsed = JSON.parse(raw.substring(idx + V51_MARKER.length));
+      return Object.assign(def, parsed || {});
+    } catch (e) {
+      return def;
+    }
+  };
+
+  window.encodeSchoolCityWithV51 = function (cleanCity, cfgObj) {
+    return String(cleanCity || '').trim() + V51_MARKER + JSON.stringify(cfgObj || {});
+  };
+
+  window.persistV51Config = async function (cfgObj, loadingText) {
+    const encoded = encodeSchoolCityWithV51(getCleanSchoolCity(), cfgObj);
+    const res = await callBackend('saveSchoolSettings', [STATE.token, { SCHOOL_CITY: encoded }], loadingText || null);
+    if (res && res.success && res.settings) {
+      STATE.settings = res.settings;
+    }
+    return res;
+  };
+
+  window.getCurrentProctorInfo = function () {
+    if (!STATE.session || STATE.session.Role !== 'GURU') return null;
+    const uname = String(STATE.session.Username || '').toLowerCase();
+    if (!uname || uname === 'admin') return null;
+    const cfg = parseV51Config();
+    return (cfg.proctors && cfg.proctors[uname]) ? cfg.proctors[uname] : null;
+  };
+
+  window.getActiveGlobalTokenForExam = function () {
+    const cfg = parseV51Config();
+    if (!cfg.tok || !cfg.t) return '';
+    try { return atob(cfg.t); } catch (e) { return ''; }
+  };
+
+  function generateRandomTokenCodeV51(len) {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < (len || 6); i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
+  }
+
+  async function syncTokenToAllActiveExams(newTokenStr) {
+    const activeExams = (STATE.master.exams || []).filter(e => e.Status === 'Aktif');
+    for (let i = 0; i < activeExams.length; i++) {
+      const ex = activeExams[i];
+      const payload = {
+        ExamID: ex.ExamID,
+        ExamTitle: ex.ExamTitle,
+        SubjectID: ex.SubjectID,
+        ClassIDs: String(ex.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean),
+        ExamDate: ex.ExamDate,
+        StartTime: ex.StartTime,
+        EndTime: ex.EndTime,
+        DurationMinutes: parseInt(ex.DurationMinutes, 10) || 60,
+        MinSubmitMinutes: parseInt(ex.MinSubmitMinutes, 10) || 0,
+        BankID: ex.BankID,
+        SelectionMethod: ex.SelectionMethod || 'RANDOM',
+        QuestionCount: parseInt(ex.QuestionCount, 10) || 20,
+        SelectedQuestionIDs: [],
+        Token: newTokenStr,
+        MaxAttempts: parseInt(ex.MaxAttempts, 10) || 1,
+        MaxCheatViolations: parseInt(ex.MaxCheatViolations, 10) || 0,
+        KKM: parseFloat(ex.KKM) || 75,
+        MaxNonEssayScore: parseFloat(ex.MaxNonEssayScore) || 100,
+        RandomizeQuestions: String(ex.RandomizeQuestions).toUpperCase() === 'TRUE',
+        RandomizeOptions: String(ex.RandomizeOptions).toUpperCase() === 'TRUE',
+        ShowScore: String(ex.ShowScore).toUpperCase() === 'TRUE',
+        ShowDiscussion: String(ex.ShowDiscussion).toUpperCase() === 'TRUE',
+        Status: ex.Status
+      };
+      await callBackend('saveExam', [STATE.token, payload], null).catch(() => {});
+      ex.Token = newTokenStr;
+    }
+  }
+
+  /* 2. INJEKSI MENU SIDEBAR & SECTION TAB RUANG & PENGAWAS */
+  const navBtnStudents = document.querySelector('.nav-btn[data-tab="tabStudents"]');
+  if (navBtnStudents && !document.querySelector('.nav-btn[data-tab="tabRooms"]')) {
+    const btnRooms = document.createElement('button');
+    btnRooms.className = 'nav-btn';
+    btnRooms.setAttribute('data-tab', 'tabRooms');
+    btnRooms.setAttribute('onclick', "switchTeacherTab('tabRooms')");
+    btnRooms.innerHTML = '<i class="fa-solid fa-building-user"></i> Ruang & Pengawas';
+    navBtnStudents.insertAdjacentElement('afterend', btnRooms);
+  }
+
+  const tabStudentsSec = document.getElementById('tabStudents');
+  if (tabStudentsSec && !document.getElementById('tabRooms')) {
+    const secRooms = document.createElement('section');
+    secRooms.id = 'tabRooms';
+    secRooms.className = 'teacher-tab hidden';
+    secRooms.innerHTML = `
+      <div class="page-header">
+        <div class="page-title">
+          <h1>Manajemen Ruang Ujian & Pengawas Ruang</h1>
+          <p>Kelola ruang ujian beserta akun Pengawas Ruang yang hanya memiliki akses ke menu Monitoring &amp; Reset Login.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button class="btn btn-primary" onclick="openRoomModal()"><i class="fa-solid fa-door-closed"></i> Tambah Ruang Ujian</button>
+          <button class="btn btn-success" onclick="openSupervisorModal()"><i class="fa-solid fa-user-shield"></i> Tambah Pengawas Ruang</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fa-solid fa-door-closed" style="color:var(--primary);"></i> Daftar Ruang Ujian</div></div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Nama Ruang</th><th>Kelas Peserta di Ruang Ini</th><th>Kapasitas</th><th style="width:120px;">Aksi</th></tr></thead>
+            <tbody id="roomsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fa-solid fa-user-shield" style="color:var(--success);"></i> Daftar Akun Pengawas Ruang</div></div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead><tr><th>Nama Pengawas</th><th>Username Login</th><th>Ruang Tugas</th><th>No. HP</th><th style="width:120px;">Aksi</th></tr></thead>
+            <tbody id="supervisorsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    tabStudentsSec.insertAdjacentElement('afterend', secRooms);
+  }
+
+  /* 3. PANEL TOKEN 5 MENIT, MODE EXAMBRO & FILTER KELAS/RUANG DI TAB MONITORING */
+  const tabMon = document.getElementById('tabMonitoring');
+  if (tabMon && !document.getElementById('monTokenCodeDisplay')) {
+    const monHeader = tabMon.querySelector('.page-header');
+    const panel = document.createElement('div');
+    panel.className = 'form-grid';
+    panel.style.marginBottom = '18px';
+    panel.innerHTML = `
+      <div class="card" style="margin-bottom:0; background:linear-gradient(135deg,#eff6ff,#ffffff); border-color:#bfdbfe;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="font-weight:800; color:var(--primary-dark);"><i class="fa-solid fa-key"></i> Token Ujian (Rotasi 5 Menit)</div>
+          <span id="monTokenStatusBadge" class="badge badge-gray">NONAKTIF</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:10px;">
+          <div id="monTokenCodeDisplay" style="font-family:monospace; font-size:28px; font-weight:800; letter-spacing:5px; color:var(--primary-dark); background:#fff; padding:6px 16px; border:2px dashed var(--primary); border-radius:10px;">OFF</div>
+          <div style="font-size:12.5px; color:var(--text-muted);"><div id="monTokenCountdownText">Token tidak aktif (siswa masuk tanpa token)</div></div>
+        </div>
+        <div class="admin-only-action" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btnToggleTokenActive" class="btn btn-primary btn-sm" onclick="handleToggleGlobalToken()"><i class="fa-solid fa-power-off"></i> Aktifkan Token</button>
+          <button id="btnRotateTokenNow" class="btn btn-outline btn-sm hidden" onclick="handleForceRotateToken()"><i class="fa-solid fa-rotate"></i> Ganti Token Sekarang</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="font-weight:800; color:var(--text-main);"><i class="fa-solid fa-shield-halved"></i> Keamanan Browser CBT (Mode Exambro)</div>
+          <span id="monSecurityStatusBadge" class="badge badge-green">AKTIF (Browser Biasa)</span>
+        </div>
+        <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">Nonaktifkan keamanan browser jika siswa mengerjakan menggunakan aplikasi <strong>Exambro</strong>.</p>
+        <div class="admin-only-action">
+          <button id="btnToggleSecurityMode" class="btn btn-warning btn-sm" onclick="handleToggleSecurityMode()"><i class="fa-solid fa-mobile-screen-button"></i> Nonaktifkan Keamanan (Pakai Exambro)</button>
+        </div>
+      </div>
+    `;
+    monHeader.insertAdjacentElement('afterend', panel);
+
+    const monFilterBar = tabMon.querySelector('.toolbar-filter');
+    if (monFilterBar) {
+      const selCls = document.createElement('select');
+      selCls.id = 'monitoringClassSelect';
+      selCls.className = 'form-control';
+      selCls.style.minWidth = '180px';
+      selCls.innerHTML = '<option value="">-- Semua Kelas --</option>';
+      selCls.onchange = () => renderMonitoringTableFiltered();
+
+      const selRm = document.createElement('select');
+      selRm.id = 'monitoringRoomSelect';
+      selRm.className = 'form-control';
+      selRm.style.minWidth = '180px';
+      selRm.innerHTML = '<option value="">-- Semua Ruang --</option>';
+      selRm.onchange = () => renderMonitoringTableFiltered();
+
+      monFilterBar.appendChild(selCls);
+      monFilterBar.appendChild(selRm);
+    }
+  }
+
+  /* 4. TOMBOL EKSPOR SOAL KE WORD (.DOCX) */
+  const qHeaderBtns = document.querySelector('#tabQuestions .page-header div:last-child');
+  if (qHeaderBtns && !document.getElementById('btnExportQuestionsDocx')) {
+    const btnExp = document.createElement('button');
+    btnExp.id = 'btnExportQuestionsDocx';
+    btnExp.className = 'btn btn-success';
+    btnExp.innerHTML = '<i class="fa-solid fa-file-export"></i> Ekspor Soal ke Word (.docx)';
+    btnExp.onclick = () => exportQuestionsToWord();
+    qHeaderBtns.insertAdjacentElement('afterbegin', btnExp);
+  }
+
+  /* 5. LOGIKA TOKEN, KEAMANAN, RUANG, PENGAWAS & EKSPOR */
+  let _tokenCountdownTimer = null;
+
+  window.applyTokenStatusUI = function () {
+    const cfg = parseV51Config();
+    const isOn = Boolean(cfg.tok);
+    const curTok = getActiveGlobalTokenForExam();
+    const badge = document.getElementById('monTokenStatusBadge');
+    const codeEl = document.getElementById('monTokenCodeDisplay');
+    const cdEl = document.getElementById('monTokenCountdownText');
+    const btnTog = document.getElementById('btnToggleTokenActive');
+    const btnRot = document.getElementById('btnRotateTokenNow');
+    if (badge) { badge.textContent = isOn ? 'AKTIF (ROTASI 5 MENIT)' : 'NONAKTIF'; badge.className = 'badge ' + (isOn ? 'badge-green' : 'badge-gray'); }
+    if (codeEl) codeEl.textContent = isOn ? (curTok || '------') : 'OFF';
+    if (btnTog) {
+      btnTog.innerHTML = isOn ? '<i class="fa-solid fa-power-off"></i> Nonaktifkan Token' : '<i class="fa-solid fa-power-off"></i> Aktifkan Token';
+      btnTog.className = 'btn btn-sm ' + (isOn ? 'btn-danger' : 'btn-primary');
+    }
+    if (btnRot) btnRot.classList.toggle('hidden', !isOn);
+    if (_tokenCountdownTimer) { clearInterval(_tokenCountdownTimer); _tokenCountdownTimer = null; }
+    if (isOn) {
+      const tick = () => {
+        const rem = Math.max(0, 300 - Math.floor((Date.now() - (cfg.tokAt || 0)) / 1000));
+        if (cdEl) cdEl.innerHTML = 'Token otomatis berganti dalam <strong>' + String(Math.floor(rem / 60)).padStart(2, '0') + ':' + String(rem % 60).padStart(2, '0') + '</strong>';
+        if (rem <= 0 && !document.getElementById('tabMonitoring').classList.contains('hidden')) {
+          clearInterval(_tokenCountdownTimer); _tokenCountdownTimer = null;
+          if (!getCurrentProctorInfo() && STATE.session && STATE.session.IsAdmin !== false) handleForceRotateToken(true);
+        }
+      };
+      tick();
+      _tokenCountdownTimer = setInterval(tick, 1000);
+    } else if (cdEl) {
+      cdEl.textContent = 'Token tidak aktif (siswa langsung masuk ujian tanpa token)';
+    }
+  };
+
+  window.handleToggleGlobalToken = async function () {
+    const cfg = parseV51Config();
+    const nextOn = !Boolean(cfg.tok);
+    const newTok = nextOn ? generateRandomTokenCodeV51(6) : '';
+    cfg.tok = nextOn ? 1 : 0; cfg.t = newTok ? btoa(newTok) : ''; cfg.tokAt = nextOn ? Date.now() : 0;
+    await persistV51Config(cfg, 'Memperbarui status token...');
+    await syncTokenToAllActiveExams(newTok);
+    applyTokenStatusUI();
+    showToast(nextOn ? ('Token Ujian AKTIF: ' + newTok) : 'Token Ujian DINONAKTIFKAN.', 'success');
+  };
+
+  window.handleForceRotateToken = async function (silent) {
+    const cfg = parseV51Config();
+    const newTok = generateRandomTokenCodeV51(6);
+    cfg.tok = 1; cfg.t = btoa(newTok); cfg.tokAt = Date.now();
+    await persistV51Config(cfg, silent ? null : 'Mengganti token ujian...');
+    await syncTokenToAllActiveExams(newTok);
+    applyTokenStatusUI();
+    if (!silent) showToast('Token baru berhasil dibuat: ' + newTok, 'success');
+  };
+
+  window.updateSecurityStatusUI = function () {
+    const isOn = (parseV51Config().sec !== 0);
+    const badge = document.getElementById('monSecurityStatusBadge');
+    const btn = document.getElementById('btnToggleSecurityMode');
+    if (badge) { badge.textContent = isOn ? 'AKTIF (Browser Biasa)' : 'NONAKTIF (Mode Exambro)'; badge.className = 'badge ' + (isOn ? 'badge-green' : 'badge-yellow'); }
+    if (btn) {
+      btn.innerHTML = isOn ? '<i class="fa-solid fa-mobile-screen-button"></i> Nonaktifkan Keamanan (Pakai Exambro)' : '<i class="fa-solid fa-shield-halved"></i> Aktifkan Keamanan Browser CBT';
+      btn.className = 'btn btn-sm ' + (isOn ? 'btn-warning' : 'btn-success');
+    }
+  };
+
+  window.handleToggleSecurityMode = async function () {
+    const cfg = parseV51Config();
+    cfg.sec = (cfg.sec === 0) ? 1 : 0;
+    await persistV51Config(cfg, 'Memperbarui mode keamanan...');
+    updateSecurityStatusUI();
+    showToast(cfg.sec ? 'Keamanan Browser CBT DIAKTIFKAN.' : 'Keamanan Browser DINONAKTIFKAN (Mode Exambro).', 'success');
+  };
+
+  window.renderRoomsTable = function () {
+    const tbody = document.getElementById('roomsTableBody');
+    if (!tbody) return;
+    const rooms = parseV51Config().rooms || [];
+    if (!rooms.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:18px;">Belum ada ruang ujian.</td></tr>'; return; }
+    const clsMap = {}; (STATE.master.classes || []).forEach(c => { clsMap[c.ClassID] = c.ClassName; });
+    tbody.innerHTML = rooms.map(r => {
+      const cNames = String(r.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean).map(id => clsMap[id] || id).join(', ');
+      return `<tr><td><strong>${escapeHtml(r.RoomName)}</strong></td><td>${cNames ? `<span class="badge badge-blue">${escapeHtml(cNames)}</span>` : 'Semua Kelas'}</td><td>${r.Capacity || 40} Peserta</td><td><button class="btn btn-outline btn-sm" onclick="openRoomModal('${r.RoomID}')"><i class="fa-solid fa-pen"></i></button> <button class="btn btn-danger btn-sm" onclick="confirmDeleteRoom('${r.RoomID}','${escapeHtml(r.RoomName)}')"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+    }).join('');
+  };
+
+  window.openRoomModal = function (roomId = '') {
+    const r = (parseV51Config().rooms || []).find(x => x.RoomID === roomId) || {};
+    const sel = String(r.ClassIDs || '').split(',').map(x => x.trim()).filter(Boolean);
+    const chks = (STATE.master.classes || []).map(c => `<label style="display:inline-flex;align-items:center;gap:6px;margin-right:14px;"><input type="checkbox" name="rmClsChk" value="${c.ClassID}" ${sel.includes(c.ClassID) ? 'checked' : ''}> ${escapeHtml(c.ClassName)}</label>`).join('');
+    openUniversalModal(roomId ? 'Edit Ruang Ujian' : 'Tambah Ruang Ujian Baru',
+      `<div class="form-grid"><div class="form-group"><label>Nama Ruang *</label><input type="text" id="mdlRoomName" class="form-control" value="${escapeHtml(r.RoomName || '')}"></div><div class="form-group"><label>Kapasitas</label><input type="number" id="mdlRoomCap" class="form-control" value="${r.Capacity || 40}"></div></div><div class="form-group"><label>Kelas Peserta di Ruang Ini</label><div style="padding:10px;border:1px solid var(--border);border-radius:8px;">${chks || 'Belum ada data kelas'}</div></div>`,
+      `<button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button><button class="btn btn-primary" onclick="submitRoomModal('${roomId}')">Simpan Ruang</button>`);
+  };
+
+  window.submitRoomModal = async function (roomId) {
+    const name = document.getElementById('mdlRoomName').value.trim();
+    if (!name) return showToast('Nama ruang wajib diisi.', 'warning');
+    const cids = Array.from(document.querySelectorAll('input[name="rmClsChk"]:checked')).map(el => el.value).join(',');
+    const cap = parseInt(document.getElementById('mdlRoomCap').value, 10) || 40;
+    const cfg = parseV51Config(); cfg.rooms = cfg.rooms || [];
+    if (roomId) cfg.rooms = cfg.rooms.map(r => r.RoomID === roomId ? { RoomID: roomId, RoomName: name, ClassIDs: cids, Capacity: cap } : r);
+    else cfg.rooms.push({ RoomID: 'RM-' + Date.now(), RoomName: name, ClassIDs: cids, Capacity: cap });
+    await persistV51Config(cfg, 'Menyimpan ruang...');
+    closeUniversalModal(); renderRoomsTable(); renderSupervisorsTable(); showToast('Ruang ujian disimpan!', 'success');
+  };
+
+  window.confirmDeleteRoom = async function (roomId, name) {
+    if (!confirm('Hapus ruang "' + name + '"?')) return;
+    const cfg = parseV51Config(); cfg.rooms = (cfg.rooms || []).filter(r => r.RoomID !== roomId);
+    await persistV51Config(cfg, 'Menghapus ruang...'); renderRoomsTable(); renderSupervisorsTable();
+  };
+
+  window.renderSupervisorsTable = function () {
+    const tbody = document.getElementById('supervisorsTableBody');
+    if (!tbody) return;
+    const cfg = parseV51Config();
+    const sups = (STATE.master.teachers || []).filter(t => String(t.NIP || '').indexOf('PROCTOR:') === 0);
+    if (!sups.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:18px;">Belum ada akun Pengawas Ruang.</td></tr>'; return; }
+    tbody.innerHTML = sups.map(s => {
+      const pMeta = (cfg.proctors && cfg.proctors[String(s.Username || '').toLowerCase()]) || {};
+      return `<tr><td><strong>${escapeHtml(s.FullName)}</strong></td><td><span class="badge badge-blue">${escapeHtml(s.Username)}</span></td><td><span class="badge badge-green">${escapeHtml(pMeta.RoomName || 'Semua Ruang')}</span></td><td>${escapeHtml(s.Phone || '-')}</td><td><button class="btn btn-outline btn-sm" onclick="openSupervisorModal('${s.TeacherID}')"><i class="fa-solid fa-pen"></i></button> <button class="btn btn-danger btn-sm" onclick="confirmDeleteSupervisor('${s.TeacherID}','${escapeHtml(s.Username)}','${escapeHtml(s.FullName)}')"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+    }).join('');
+  };
+
+  window.openSupervisorModal = function (supId = '') {
+    const s = (STATE.master.teachers || []).find(x => x.TeacherID === supId) || {};
+    const cfg = parseV51Config();
+    const pMeta = (s.Username && cfg.proctors && cfg.proctors[String(s.Username).toLowerCase()]) || {};
+    const rmOpts = '<option value="">-- Semua Ruang --</option>' + (cfg.rooms || []).map(r => `<option value="${r.RoomID}" ${String(pMeta.RoomID) === String(r.RoomID) ? 'selected' : ''}>${escapeHtml(r.RoomName)}</option>`).join('');
+    openUniversalModal(supId ? 'Edit Pengawas Ruang' : 'Tambah Pengawas Ruang',
+      `<div class="form-grid"><div class="form-group"><label>Nama Pengawas *</label><input type="text" id="mdlSupName" class="form-control" value="${escapeHtml(s.FullName || '')}"></div><div class="form-group"><label>Ruang Tugas</label><select id="mdlSupRoom" class="form-control">${rmOpts}</select></div><div class="form-group"><label>Username *</label><input type="text" id="mdlSupUser" class="form-control" value="${escapeHtml(s.Username || '')}"></div><div class="form-group"><label>Password ${supId ? '(Opsional)' : '*'}</label><input type="password" id="mdlSupPass" class="form-control"></div><div class="form-group"><label>No. HP</label><input type="text" id="mdlSupPhone" class="form-control" value="${escapeHtml(s.Phone || '')}"></div></div>`,
+      `<button class="btn btn-outline" onclick="closeUniversalModal()">Batal</button><button class="btn btn-success" onclick="submitSupervisorModal('${supId}','${escapeHtml(s.Username || '')}')">Simpan Pengawas</button>`);
+  };
+
+  window.submitSupervisorModal = async function (supId, oldU) {
+    const name = document.getElementById('mdlSupName').value.trim();
+    const user = document.getElementById('mdlSupUser').value.trim();
+    const pass = document.getElementById('mdlSupPass').value.trim();
+    const roomId = document.getElementById('mdlSupRoom').value;
+    const phone = document.getElementById('mdlSupPhone').value.trim();
+    if (!name || !user) return showToast('Nama dan username wajib diisi.', 'warning');
+    const res = await callBackend('saveTeacher', [STATE.token, { TeacherID: supId, FullName: name, NIP: 'PROCTOR:' + roomId, Username: user, Password: pass, Phone: phone, SubjectIDs: 'ALL' }], 'Menyimpan pengawas...');
+    if (!res || !res.success) return showToast((res && res.message) || 'Gagal menyimpan.', 'error');
+    const cfg = parseV51Config(); cfg.proctors = cfg.proctors || {};
+    if (oldU && oldU.toLowerCase() !== user.toLowerCase()) delete cfg.proctors[oldU.toLowerCase()];
+    const rmObj = (cfg.rooms || []).find(r => String(r.RoomID) === String(roomId));
+    cfg.proctors[user.toLowerCase()] = { RoomID: roomId, RoomName: rmObj ? rmObj.RoomName : 'Semua Ruang' };
+    await persistV51Config(cfg, null);
+    closeUniversalModal(); refreshTeacherData(); showToast('Pengawas Ruang tersimpan!', 'success');
+  };
+
+  window.confirmDeleteSupervisor = async function (supId, username, name) {
+    if (!confirm('Hapus pengawas "' + name + '"?')) return;
+    const res = await callBackend('deleteTeacher', [STATE.token, supId], 'Menghapus pengawas...');
+    if (res && res.success) {
+      const cfg = parseV51Config();
+      if (cfg.proctors && username) delete cfg.proctors[username.toLowerCase()];
+      await persistV51Config(cfg, null);
+      refreshTeacherData();
+    }
+  };
+
+  window.exportQuestionsToWord = async function () {
+    const list = STATE.questionsList || [];
+    if (!list.length) return showToast('Tidak ada soal pada daftar saat ini untuk diekspor.', 'warning');
+    const escXml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const stripHtml = s => String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').trim();
+    const mkP = (txt, bold) => '<w:p><w:r>' + (bold ? '<w:rPr><w:b/></w:rPr>' : '') + '<w:t xml:space="preserve">' + escXml(txt) + '</w:t></w:r></w:p>';
+    let body = mkP('EKSPOR BANK SOAL — ' + ((STATE.settings && STATE.settings.SCHOOL_NAME) || 'DAP CBT'), true);
+    list.forEach((q, idx) => {
+      body += mkP('[SOAL]\nNO: ' + (idx + 1) + '\nJENIS: ' + (q.QuestionType || 'PG') + '\nSOAL: ' + stripHtml(q.QuestionText), false);
+      (q.Options || []).forEach(o => { body += mkP((o.OptionLabel || '') + '. ' + stripHtml(o.OptionText), false); });
+      if (q.AnswerKey) body += mkP('KUNCI: ' + (typeof q.AnswerKey === 'object' ? JSON.stringify(q.AnswerKey) : q.AnswerKey), true);
+      body += mkP('', false);
+    });
+    const zip = new JSZip();
+    zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+    zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+    zip.file('word/document.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '</w:body></w:document>');
+    const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Ekspor_Soal_DAP_CBT.docx';
+    document.body.appendChild(a); a.click(); a.remove();
+    showToast('Berhasil mengekspor ' + list.length + ' soal ke Word (.docx)!', 'success');
+  };
+
+  /* 6. HOOK PEMBARUAN DATA & MONITORING TERFILTER */
+  window.renderMonitoringTableFiltered = function () {
+    const tbody = document.getElementById('monitoringTableBody');
+    const clsFilter = document.getElementById('monitoringClassSelect')?.value || '';
+    const pInfo = getCurrentProctorInfo();
+    const rmFilter = (pInfo && pInfo.RoomID) ? pInfo.RoomID : (document.getElementById('monitoringRoomSelect')?.value || '');
+    const cfgRooms = parseV51Config().rooms || [];
+    let roomAllowedClasses = null;
+    if (rmFilter) {
+      const rmObj = cfgRooms.find(r => String(r.RoomID) === String(rmFilter));
+      if (rmObj && rmObj.ClassIDs) roomAllowedClasses = String(rmObj.ClassIDs).split(',').map(x => x.trim()).filter(Boolean);
+    }
+    const clsNameToId = {}; (STATE.master.classes || []).forEach(c => { clsNameToId[String(c.ClassName)] = String(c.ClassID); });
+    const filtered = (window._monitoringCache || []).map((m, origIdx) => ({ m, origIdx })).filter(({ m }) => {
+      const mCid = m.ClassID ? String(m.ClassID) : (clsNameToId[String(m.ClassName)] || '');
+      if (clsFilter && mCid !== String(clsFilter)) return false;
+      if (roomAllowedClasses && roomAllowedClasses.length > 0 && (!mCid || !roomAllowedClasses.includes(mCid))) return false;
+      return true;
+    });
+    if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:20px;">Belum ada peserta aktif sesuai filter.</td></tr>'; return; }
+    const isAdmin = Boolean(STATE.session && !pInfo && STATE.session.IsAdmin !== false);
+    tbody.innerHTML = filtered.map(({ m, origIdx }) => `
+      <tr>
+        <td><strong>${escapeHtml(m.StudentName)}</strong><div style="font-size:11.5px; color:var(--text-muted);">NIS: ${escapeHtml(m.NIS)}</div></td>
+        <td><span class="badge badge-blue">${escapeHtml(m.ClassName)}</span></td>
+        <td style="font-size:12.5px;">${escapeHtml(m.ExamTitle)}</td>
+        <td><span class="badge ${m.Status === 'SUBMITTED' ? 'badge-green' : 'badge-yellow'}">${escapeHtml(m.Status)}</span></td>
+        <td>${m.IsLoggedIn ? '<span class="badge badge-green">Aktif / Terkunci</span>' : '<span class="badge badge-gray">Offline</span>'}</td>
+        <td>${m.CheatCount > 0 ? `<span class="badge badge-red" style="cursor:pointer;" onclick="openCheatLogDetailModal(${origIdx})"><i class="fa-solid fa-triangle-exclamation"></i> ${m.CheatCount}x Pelanggaran</span>` : '<span class="badge badge-green">Aman (0)</span>'}</td>
+        <td>
+          <button class="btn btn-warning btn-sm" onclick="handleResetStudentLogin('${m.StudentID}', '${escapeHtml(m.StudentName)}')"><i class="fa-solid fa-unlock-keyhole"></i> Reset Login</button>
+          ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="handleResetCheatViolations('${m.ParticipantID}', '${escapeHtml(m.StudentName)}')"><i class="fa-solid fa-rotate-left"></i> Reset Pelanggaran</button>` : ''}
+        </td>
+      </tr>
+    `).join('');
+  };
+
+  const origRefresh = window.refreshTeacherData;
+  if (typeof origRefresh === 'function') {
+    window.refreshTeacherData = async function () {
+      await origRefresh.apply(this, arguments);
+      renderRoomsTable();
+      renderSupervisorsTable();
+      applyTokenStatusUI();
+      updateSecurityStatusUI();
+      const monCls = document.getElementById('monitoringClassSelect');
+      if (monCls) monCls.innerHTML = '<option value="">-- Semua Kelas --</option>' + (STATE.master.classes || []).map(c => `<option value="${c.ClassID}">${escapeHtml(c.ClassName)}</option>`).join('');
+      const monRm = document.getElementById('monitoringRoomSelect');
+      if (monRm) monRm.innerHTML = '<option value="">-- Semua Ruang --</option>' + (parseV51Config().rooms || []).map(r => `<option value="${r.RoomID}">${escapeHtml(r.RoomName)}</option>`).join('');
+      const pInfo = getCurrentProctorInfo();
+      if (pInfo) {
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('hidden', btn.getAttribute('data-tab') !== 'tabMonitoring'));
+        if (monRm && pInfo.RoomID) { monRm.value = pInfo.RoomID; monRm.disabled = true; }
+        switchTeacherTab('tabMonitoring');
+      }
+    };
+  }
+
+  const origLoadMon = window.loadMonitoringData;
+  if (typeof origLoadMon === 'function') {
+    window.loadMonitoringData = async function () {
+      await origLoadMon.apply(this, arguments);
+      applyTokenStatusUI();
+      updateSecurityStatusUI();
+      renderMonitoringTableFiltered();
+    };
+  }
+})();
+</script>
 </body>
 </html>
